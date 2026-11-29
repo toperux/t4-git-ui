@@ -19,7 +19,7 @@ and report. Nothing else is authorised.
 
 ## Where the version lives
 
-Three files must agree, or the `version` job fails the run before anything builds:
+These files must agree, or the `version` job fails the run before anything builds:
 
 - `Cargo.toml` — `[workspace.package] version`, the source of truth. `src-tauri` inherits it
   and `tauri.conf.json` carries none of its own.
@@ -80,7 +80,7 @@ carries no version.
    ```
 
    Then the open Dependabot alerts and PRs. Each one goes to the owner to fix, defer or accept
-   before tagging: v0.10.21 shipped with two alerts and their PRs two days old, unseen.
+   before tagging, so that none ships unseen.
 
    ```sh
    gh api 'repos/toperux/t4-git-ui/dependabot/alerts?state=open' --jq '.[] | [.number, .security_advisory.severity, .dependency.package.name] | @tsv'
@@ -117,11 +117,11 @@ carries no version.
 4. **Push `main`, wait for its CI run, then push the tag.** Push `main` first: the tag's run
    checks out the commit, and a tag that arrives before its commit points at nothing on the
    remote. Then wait for the CI run of that push to go green on all three OS. The local gate
-   runs on Windows only, and Windows clippy never compiles `#[cfg(unix)]` code — the 14-commit
-   push of 2026-09-13 went red on Linux and macOS after a green local gate (fixed in `db99d93`).
-   A red leg on the tag's own `checks` means moving a `v*` tag (the ruleset off and on again,
-   under *When it goes wrong*) or giving up the number. About 15 minutes. The run can take a few
-   seconds to register: if `gh run list` comes back empty, run it again.
+   runs on Windows only, and Windows clippy never compiles `#[cfg(unix)]` code, so a green local
+   gate can still go red on Linux and macOS. A red leg on the tag's own `checks` means moving a
+   `v*` tag (the ruleset off and on again, under *When it goes wrong*) or giving up the number.
+   About 15 minutes. The run can take a few seconds to register: if `gh run list` comes back
+   empty, run it again.
 
    ```sh
    git -C "<repo>" push origin main
@@ -173,8 +173,8 @@ carries no version.
 - **`publish` failed on the Actions spending limit.** The bundles are already on the run.
   Raise the limit, then re-run the failed job — do not rebuild, and do not retag.
 - **A tag that should never have shipped.** Delete it locally and on the remote, and delete
-  the release if one was created. `v0.1.1` went this way. Never reuse the number.
-- **The `version` job failed.** The three files disagree, or the tag is not plain `x.y.z`.
+  the release if one was created. Never reuse the number.
+- **The `version` job failed.** The version files disagree, or the tag is not plain `x.y.z`.
   Nothing was built; fix the bump commit, move the tag, push again.
 - **The push of a `v*` tag delete or move.** The *Protect release tags* ruleset blocks both, but
   it has an admin bypass for the owner, so the owner's push goes through and shows GitHub's
@@ -234,7 +234,7 @@ carries no version.
   tag stays.
 - **The build legs fail at once on a dispatch from a branch.** The `signing` environment allows
   only `main` and `v*`. Add the branch as a deployment-branch policy for the run and remove it
-  after, both on the owner's word (decided in close-out Phase 1b, D3):
+  after, both on the owner's word:
 
   ```sh
   R=toperux/t4-git-ui
