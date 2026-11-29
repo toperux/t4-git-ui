@@ -30,13 +30,17 @@ Follow these steps in order. Don't skip a step, and don't merge two steps into o
    - Rehearse the squash in a throwaway worktree first, and check that the final tree is identical before moving
      the branch.
    - **Ask explicitly before every push, PR, tag and release.** Never do any of them on your own. A go on the task
-     is not a go to push; each needs the owner's go-ahead at that moment.
+     is not a go to push; each needs the owner's go-ahead at that moment. The one exception is a release (the release
+     skill): the go for its push of `main` also covers its tag, pushed once CI is green.
 
 ## Decisions
 
 The owner makes every decision: review rulings, skipped findings, accepted limits, deferrals and plan changes. A
 reviewer's "leave it" or "fine as is" is a recommendation to put to the owner, not a decision. Ask with a
-recommendation; never rule alone.
+recommendation; never rule alone. The one exception is a review item with an obvious answer: take the recommendation,
+record it as taken, and list it in the next report so the owner can overturn it. Still ask on a real tradeoff, on
+equally viable options, on any behaviour change, accepted limit or deferral, and when unsure whether the answer is
+obvious.
 
 Explain each decision so it can be made without digging, even by someone who has been away from the work:
 

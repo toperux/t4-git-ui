@@ -12,7 +12,10 @@ code-signed; Linux is not.
 
 The user must ask for the release. Pushing `main` and pushing a tag are both outward
 actions, and a published release cannot be quietly withdrawn. A request naming a version
-("release v0.1.4") authorises both pushes for that version only; nothing else does.
+("release v0.1.4") starts the release for that version only. Ask once, before the push of
+`main`, and list the commits that push carries. That go covers the tag too: push it when
+the CI run of that push is green on all three OS, without asking again. If CI is red, stop
+and report. Nothing else is authorised.
 
 ## Where the version lives
 
@@ -105,8 +108,8 @@ carries no version.
    ruling on whether it needs a walk before it ships.
 
 2. **Bump.** Edit `Cargo.toml` and `package.json`, then `cargo check` and `npm install` to
-   pull the two lock files along. Update the version in `docs/smoke/smoke-test.md` too — it names
-   the installer path and the start-screen header.
+   pull the two lock files along. Update the version in `docs/smoke/smoke-test.md` too — its
+   start-screen header names it (the installer path there is a `<version>` placeholder).
 
 3. **Commit the bump alone**, subject `Bump the version to x.y.z`, body one line per topic that landed since the last
    tag, as `CLAUDE.md` → *Commit messages* says. Nothing else in that commit.
@@ -222,8 +225,8 @@ carries no version.
   `gh release delete dry-run-<id> --yes --repo toperux/t4-git-ui`, and the tag ref if one exists
   (`gh api -X DELETE repos/toperux/t4-git-ui/git/refs/tags/dry-run-<id>`).
 - **The build legs fail at once on a tag, before any step runs, with an environment protection
-  rules annotation.** The `signing` environment's `v*` tag policy is wrong or missing (the release
-  after v0.10.14 is its first run). Nothing was built or published. On the owner's word, list the
+  rules annotation.** The `signing` environment's `v*` tag policy is wrong or missing. Nothing was
+  built or published. On the owner's word, list the
   policies (the `gh api … --jq` line in the next bullet's block, with `R` set) and, if `tag v*` is
   missing, add it:
   `gh api -X POST repos/toperux/t4-git-ui/environments/signing/deployment-branch-policies -f name='v*' -f type=tag`.
