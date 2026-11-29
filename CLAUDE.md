@@ -4,6 +4,9 @@
 
 Follow these steps in order. Don't skip a step, and don't merge two steps into one.
 
+Records (a walk record, an open-items row) and edits to a doc or instruction file whose exact text the owner has
+approved skip steps 2 and 3. Every other step applies.
+
 1. **Prompt.** The owner says what needs to happen or be implemented.
 2. **Plan.** Write a plan in `docs/plans/YYYY-MM-DD-<name>-plan.md` for the owner to review and refine.
 3. **Plan review loop.** Review the plan against the code, fix what the review finds, and review again. Repeat until

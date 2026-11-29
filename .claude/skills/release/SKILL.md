@@ -141,12 +141,12 @@ carries no version.
    gh api -X POST repos/$R/actions/runs/<run-id>/pending_deployments -F "environment_ids[]=$env" -f state=approved -f comment="<why>"
    ```
 
-   One approval covers the three legs (the Phase 1b dry run 36674994686 took one). A re-run of a
+   One approval covers the three legs. A re-run of a
    `build` job waits for approval again. Nine jobs: `version`, three `build`, three `checks`, then
    `verify` (every updater `.sig`, after the builds) and `publish`, which waits for all of them.
    Builds and checks run side by side. Around thirty minutes when the cache is cold, which a tag run
    nearly always is: the Tauri CLI (~10 min) and, on Windows, `ssign` (~3 min) build from source
-   (measured on that dry run: legs 07:16–07:45Z). On a warm cache cargo prints `Ignored package … is
+   (measured on a dry run). On a warm cache cargo prints `Ignored package … is
    already installed` instead of `Installed package …`, or `Replaced package …` when the cache
    held an older CLI; any of them is fine.
 
@@ -195,8 +195,8 @@ carries no version.
   else; never get past it by dropping the step, because a release that quietly loses the identity
   resets every Mac user's folder grants. Fix and re-run the macOS job; the tag stays.
 - **`Check the AppImage has no libwayland-client` failed.** If it found the library, linuxdeploy
-  bundled `libwayland-client` again, and the AppImage would open blank on newer hosts (0.10.12's
-  bug). Check which CLI or linuxdeploy version changed, and bring the repack back from git history
+  bundled `libwayland-client` again, and the AppImage would open blank on newer hosts. Check
+  which CLI or linuxdeploy version changed, and bring the repack back from git history
   rather than ship. All four pieces were dropped with tauri-cli 2.12.1:
   `.github/scripts/appimage-strip.sh`, the *Remove libwayland-client* and *Re-sign the AppImage*
   steps, the `squashfs-tools` apt install with its `1:4.5` floor, and `appimage-digest.py`'s
