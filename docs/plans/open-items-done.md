@@ -2803,3 +2803,18 @@ branch: run 41032359500, green on three OS.
   - Plan: `docs/archive/plans/2026-11-14-focus-loss-plan.md`. Plan commit: `bbbe4881`. The branch's five commits
     (`5a10c2c7`, `92924531`, `3977b5b6`, `87bbe92d`, `c28b77e7`; the walk record cites the third and the last) are
     one on `main`.
+
+## AY. Added 2026-11-30 — September leftovers found in a memory prune, accepted and closed
+
+Items set aside in September walks and reviews and never given a row. They sat only in a Claude memory note until it
+was pruned on 2026-11-30; the owner ruled on each that day. Read from the code, not walked.
+
+- **Reset is offered on an unborn branch** — accepted, by design. On a branch with no commit yet the commit menu
+  still shows *Reset HEAD to here…* (`RevisionGrid.tsx`; the Reset item has no condition), and picking it points the
+  branch at that commit, as `git reset` does on the command line. The label says "HEAD" because an unborn branch has
+  no row in the local list to take the name from. Merge and rebase stay hidden there. *From
+  `docs/archive/walks/2026-09-06-group-k-walk.md` ("left as is").*
+- **The Reset branch dialog has no search box** — accepted, by design. Its list is every branch the move is open to
+  (`ResetBranchDialog`; the filters are in `commitMenu.ts`), typing in the list finds one, no branch is picked by
+  default, and the dialog shows the command before *Reset*. *From the 2026-09-20 review (its item 10); the review's
+  own text is not in the repository, so this is the item as read from the code.*

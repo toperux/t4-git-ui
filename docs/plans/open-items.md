@@ -804,6 +804,13 @@ phases that accepted them; each origin keeps a pointer.
   Not taken: a rule for where the focus goes when its control has no counterpart. **Reopen:** a report of a lost
   focus after a resize or while the Changes view changes, or the next focus work on these panes. *From
   `docs/archive/walks/2026-11-14-focus-loss-walk.md` and `docs/archive/walks/2026-11-14-focus-loss-measurement.md`.*
+- **The commit menu can offer a branch that another worktree holds** (accepted 2026-11-30, the owner). Until the
+  list of linked checkouts has loaded, the menu's filter for branches checked out elsewhere has nothing to filter
+  with (`commitMenu.ts`, `checkedOut`; `linked` starts as `null`), so *Reset branch to here…* and the moves to a
+  remote can name such a branch. Git refuses the move (`git branch -f`), so nothing changes. Read from the code, not
+  walked. Not taken: hiding every branch move until the list has loaded, which would cost every repository those
+  items right after it opens. **Reopen:** a report of the refusal, or a change that forces such a move past git's
+  own refusal. *From the 2026-09-20 review (its item 3), never given a row; found in the 2026-11-30 memory prune.*
 
 ## R. Added 2026-09-29 — close-out Phase 2a's change review, deferred
 
@@ -1302,6 +1309,18 @@ layout).
   Deferred 2026-11-13, and again at the triage of 2026-11-14, under the owner's 2026-10-21 rule. **Reopen:** the
   next keyboard-focus work on the views, the dialogs or the toolbar, or a report of a lost focus in one of these
   places.
+
+## AY. Added 2026-11-30 — the memory prune
+
+From a prune of Claude's memory notes on the owner's desktop (2026-11-30). The September leftovers it turned up are
+ruled: two fixes are in `docs/plans/2026-11-30-git-floor-and-select-pointer-plan.md`, one accepted limit is in §Q (the
+commit menu and a branch another worktree holds), and the closed ones are in `open-items-done.md` §AY.
+
+- **Walk tips that only a memory note holds** — deferred 2026-11-30 by the owner. About 25 smoke-walk tips (Windows
+  shell traps, proof in git, selectors, measuring) are in a memory note on the owner's desktop (`smoke-walk-gotchas`)
+  and were not found in `docs/smoke/`, so the VM sessions that walk never see them. None was re-tested. To do: check
+  each against the current harness, then add the ones that still hold to `smoke-cdp.md` or `smoke-linux.md`.
+  **Reopen:** the next change to the smoke docs, or a walk that trips on one of them.
 
 ## Order
 
