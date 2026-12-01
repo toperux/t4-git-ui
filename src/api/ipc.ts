@@ -70,7 +70,7 @@ export async function call<T>(cmd: string, args?: Record<string, unknown>): Prom
 /** `git --version` with the configured executable; rejects with kind `gitNotFound`. */
 export const probeGit = () => call<GitProbe>("probe_git");
 
-/** Uses `path` as the git executable from now on if it answers `--version` (resolves with it); otherwise rejects and keeps the old one. */
+/** Uses `path` as the git executable from now on if it answers `--version` (resolves with it) with a git at or above the floor; otherwise rejects (too old: kind `refused`) and keeps the old one. */
 export const setGitPath = (path: string) => call<string>("set_git_path", { path });
 
 export const openRepo = (path: string) => call<RepoSummary>("open_repo", { path });

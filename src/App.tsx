@@ -98,19 +98,26 @@ export default function App() {
 
   const probe = useCallback(async () => {
     setPhase({ kind: "probing" });
+    let refused: string | undefined;
     try {
-      // A git executable chosen with "Locate git…" earlier; one that no longer answers falls back to PATH.
+      // A git executable chosen with "Locate git…" earlier; one that no longer answers, or is below the floor,
+      // falls back to PATH. A refusal for age is kept: if PATH has no usable git either, the screen names the
+      // git the user picked, which exists, not PATH's missing or older one.
       const saved = await kvGet<string>("gitPath");
-      if (saved) await setGitPath(saved).catch(() => undefined);
+      if (saved)
+        await setGitPath(saved).catch((e) => {
+          const err = toAppError(e);
+          if (err.kind === "refused") refused = err.message;
+        });
       const probed = await probeGit();
       // Below the floor every op dies on `--end-of-options`: the same screen, saying which git it found.
       if (probed.tooOld) {
-        setPhase({ kind: "gitMissing", message: `Found ${probed.version}, which is older than the required git 2.24.` });
+        setPhase({ kind: "gitMissing", message: refused ?? `Found ${probed.version}, which is older than the required git 2.24.` });
         return;
       }
       useRepoStore.getState().setGitVersion(probed.version);
     } catch (e) {
-      setPhase({ kind: "gitMissing", message: toAppError(e).message });
+      setPhase({ kind: "gitMissing", message: refused ?? toAppError(e).message });
       return;
     }
     void useCmdHistoryStore.getState().load();

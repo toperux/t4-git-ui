@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@tauri-apps/plugin-dialog", () => ({ open: vi.fn() }));
 vi.mock("./lib/kv", () => ({
-  kvGet: vi.fn((key: string) => Promise.resolve(key === "lastOpen" ? lastOpen : null)),
+  kvGet: vi.fn((key: string) => Promise.resolve(key === "lastOpen" ? lastOpen : key === "gitPath" ? savedGitPath : null)),
   kvSet: vi.fn(() => Promise.resolve()),
 }));
 vi.mock("./api/ipc", async (importOriginal) => {
@@ -32,9 +32,11 @@ vi.mock("./api/events", () => ({
   onUpdateCheckedReady: vi.fn(() => Promise.resolve(() => {})),
 }));
 
+import { open as openFile } from "@tauri-apps/plugin-dialog";
 import * as events from "./api/events";
 import * as ipc from "./api/ipc";
 import App from "./App";
+import { kvSet } from "./lib/kv";
 import { useCommitStore } from "./store/commitStore";
 import { useDialogStore } from "./store/dialogStore";
 import { useOpsStore } from "./store/opsStore";
@@ -44,7 +46,7 @@ import { useToastStore } from "./store/toastStore";
 import { useUpdateStore } from "./store/updateStore";
 
 const mocked = ipc as unknown as Record<
-  "probeGit" | "takePending" | "takeLayout" | "spawnWindow" | "setLayout" | "lastUpdateCheck",
+  "probeGit" | "setGitPath" | "takePending" | "takeLayout" | "spawnWindow" | "setLayout" | "lastUpdateCheck",
   ReturnType<typeof vi.fn>
 >;
 const openTab = vi.fn((_path: string, _at?: number, _carry?: TabCarry | null) => Promise.resolve());
@@ -69,6 +71,8 @@ const openTabAdds = () =>
   );
 /** What the kv store holds for `lastOpen` — the pre-tabs way of reopening a repository. */
 let lastOpen: string | null = null;
+/** What the kv store holds for `gitPath` — a git executable picked with "Locate git…" earlier. */
+let savedGitPath: string | null = null;
 
 afterEach(cleanup);
 beforeEach(() => {
@@ -79,6 +83,7 @@ beforeEach(() => {
   mocked.takeLayout.mockResolvedValue({ layouts: [], crashed: false, kept: false });
   useTabsStore.setState({ tabs: [], active: null, saved: {}, openTab: openTab as never });
   lastOpen = null;
+  savedGitPath = null;
   useRecentsStore.setState({ recents: [], lastOpen: null, lastCloneDir: null });
   useToastStore.setState({ toasts: [] });
   useOpsStore.setState({ busy: null });
@@ -142,6 +147,66 @@ describe("App", () => {
     const { findByText, getByText } = render(<App />);
     expect(await findByText(/Found git version 2\.23\.0, which is older than the required git 2\.24\./)).toBeTruthy();
     expect(getByText("Git not found")).toBeTruthy();
+  });
+
+  it("Locate git… with a git below the floor keeps the missing screen, naming the version", async () => {
+    // The launch finds another version than the picked git, so the message checked below can only be the refusal's.
+    mocked.probeGit.mockResolvedValue({ version: "git version 2.22.0", tooOld: true });
+    vi.mocked(openFile).mockResolvedValueOnce("/old/git");
+    const tooOld = "Found git version 2.23.0, which is older than the required git 2.24.";
+    mocked.setGitPath.mockRejectedValueOnce({ kind: "refused", message: tooOld });
+    const { findByText, getByText, queryByText } = render(<App />);
+    await findByText("Git not found");
+    mocked.probeGit.mockClear();
+    act(() => getByText("Locate git…").click());
+    await settled();
+    expect(mocked.setGitPath).toHaveBeenCalledWith("/old/git");
+    expect(getByText("Git not found")).toBeTruthy();
+    expect(getByText(tooOld)).toBeTruthy();
+    expect(queryByText(/2\.22\.0/)).toBeNull();
+    // Refused before anything is kept or probed again.
+    expect(vi.mocked(kvSet)).not.toHaveBeenCalledWith("gitPath", expect.anything());
+    expect(mocked.probeGit).not.toHaveBeenCalled();
+  });
+
+  it("a saved git path that is refused falls back to PATH's git and the launch goes on", async () => {
+    savedGitPath = "/old/git";
+    mocked.setGitPath.mockRejectedValueOnce({ kind: "refused", message: "Found git version 2.23.0, which is older than the required git 2.24." });
+    const { queryByText } = render(<App />);
+    await settled();
+    expect(mocked.setGitPath).toHaveBeenCalledWith("/old/git");
+    expect(mocked.probeGit).toHaveBeenCalledTimes(1);
+    expect(queryByText("Git not found")).toBeNull();
+    // Only a launch that reached the ready state reports its layout.
+    expect(mocked.setLayout).toHaveBeenCalledWith({ tabs: [], active: "" }, true);
+  });
+
+  it("a saved git refused for age, with no git on PATH, names the saved git on the missing screen", async () => {
+    savedGitPath = "/old/git";
+    const tooOld = "Found git version 2.23.0, which is older than the required git 2.24.";
+    mocked.setGitPath.mockRejectedValueOnce({ kind: "refused", message: tooOld });
+    mocked.probeGit.mockRejectedValueOnce({ kind: "gitNotFound", message: "git executable not found" });
+    const { findByText, queryByText } = render(<App />);
+    expect(await findByText(tooOld)).toBeTruthy();
+    expect(queryByText("git executable not found")).toBeNull();
+  });
+
+  it("a saved git refused for age, with PATH's git too old as well, names the saved git", async () => {
+    savedGitPath = "/old/git";
+    const tooOld = "Found git version 2.23.0, which is older than the required git 2.24.";
+    mocked.setGitPath.mockRejectedValueOnce({ kind: "refused", message: tooOld });
+    mocked.probeGit.mockResolvedValueOnce({ version: "git version 2.22.0", tooOld: true });
+    const { findByText, queryByText } = render(<App />);
+    expect(await findByText(tooOld)).toBeTruthy();
+    expect(queryByText(/2\.22\.0/)).toBeNull();
+  });
+
+  it("a saved git that no longer answers is not kept: PATH's too-old git is the one named", async () => {
+    savedGitPath = "/gone/git";
+    mocked.setGitPath.mockRejectedValueOnce({ kind: "gitNotFound", message: "git executable not found" });
+    mocked.probeGit.mockResolvedValueOnce({ version: "git version 2.22.0", tooOld: true });
+    const { findByText } = render(<App />);
+    expect(await findByText(/Found git version 2\.22\.0, which is older than the required git 2\.24\./)).toBeTruthy();
   });
 
   it("reports its layout once restoring is done, even when no repository opened", async () => {
