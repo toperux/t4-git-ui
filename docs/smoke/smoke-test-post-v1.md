@@ -3907,6 +3907,99 @@ Not rows:
 - **A tab switch while Cancel holds the focus** cannot be reached: the app refuses a tab switch while an operation
   runs (the toast *Operation in progress*), on both VMs.
 
+## CC. A git older than 2.24 is refused where it is picked; a list's typed match under a resting pointer
+
+Plan: `docs/archive/plans/2026-11-30-git-floor-and-select-pointer-plan.md`; walk record
+`docs/archive/walks/2026-12-01-git-floor-select-pointer-walk.md`. Settings › Git › *Path* and *Locate git…* used to take
+a git older than 2.24, and the next launch stopped on the git-missing screen; now the pick is refused with the reason
+and nothing is saved, and a launch with such a path already saved goes on with `PATH`'s git. In a list (`Select`),
+WebKitGTK follows a scroll with a mouse move of its own at the resting pointer's position, and that move used to take
+the highlight from the option a key had just reached; now a key in an open list holds the highlight until the pointer
+really moves or the wheel is used. Windows VM over CDP on a local `tauri build --no-bundle`, and Linux VM over WebDriver
+on the `.smoke` build under openbox (`docs/smoke/smoke-cdp.md`, `docs/smoke/smoke-linux.md`). macOS: not walked
+(`docs/plans/open-items.md` §AY).
+
+Rows 1–6 need a stand-in git that answers `--version` with `git version 2.23.0` and exits 0, kept outside the
+repository: on Windows a `git.cmd` whose only line is `@echo git version 2.23.0`, on Linux an executable shell script.
+Back up the store folder before launch and restore it after; rows 4 and 5 edit `recents.json` with the app closed. The
+*Path* field is on the Settings dialog's Git tab.
+
+Rows 7–12 need a list long enough to scroll: a repository with 24 branches (`apple` … `xigua`) on one commit, and the
+*Branch* list of *Reset branch to here…* on another commit. Use a real pointer, real keys and a real wheel, with the app
+in the foreground: on Linux `xdotool` under openbox, never `wd.mjs hover`, which WebKit does not take for the mouse.
+"The pointer rests" means it was moved onto an option in two steps and then left alone. Read the active option from the
+trigger's `aria-activedescendant`, and record every `mousemove` on the document when a row asks what follows a key.
+
+- [x] 1. **Settings refuses an old git:** Settings › Git › *Path*, the stand-in's path, applied → the field's help line
+      reads *Found git version 2.23.0, which is older than the required git 2.24.* A fetch still works, and the status
+      bar names the same git as before.
+
+      *(Walked 2026-12-01 on a Windows release build and a Linux debug build of `fe8e4ca5`: pass on both. On Windows the
+      fetch brought in a new branch; on Linux it had nothing new to bring.)*
+- [x] 2. **Nothing was saved:** quit and relaunch → the app opens as before, the *Path* field is empty, and the store's
+      `recents.json` has no `gitPath` key.
+
+      *(Walked 2026-12-01, Windows and Linux, `fe8e4ca5`: pass. Linux read the store and the status bar, not the
+      field.)*
+- [x] 3. **The refusal is logged:** the app log has a line `git path refused: below the floor` with the path and the
+      version. A Linux debug build writes it to the driver's log.
+
+      *(Walked 2026-12-01, Windows and Linux, `fe8e4ca5`: pass.)*
+- [x] 4. **A saved old git falls back to `PATH`:** with the app closed, `"gitPath"` set to the stand-in in
+      `recents.json`; launch → the repository opens with `PATH`'s git in the status bar, and the log has the refusal and
+      then the probe of `PATH`'s git. The saved path stays in the store and in the *Path* field.
+
+      *(Walked 2026-12-01, Windows and Linux, `fe8e4ca5`: pass. Windows read the refusal in the log and the saved path
+      in the *Path* field; Linux read the refusal and the probe in the log, and the saved path in the store.)*
+- [x] 5. **A saved old git and no git on `PATH`:** as row 4, launched with every folder that holds a git taken off
+      `PATH` → the *Git not found* screen, with *Found git version 2.23.0, which is older than the required git 2.24.*
+      under its buttons and no *git executable not found*.
+
+      *(Walked 2026-12-01, Windows and Linux, `fe8e4ca5`: pass. Windows used a wrapper that drops those folders before
+      `smoke-launch.ps1`; Linux started `tauri-driver` with a `PATH` of one folder of links to everything in `/usr/bin`
+      but git.)*
+- [x] 6. ***Locate git…* on that screen:** the stand-in picked → the screen stays with the same message, and the log has
+      a new refusal line (the screen alone cannot tell this refusal from the launch's); a current git picked → the app
+      gets in and the store holds its path. Remove the key afterwards.
+
+      *(Walked 2026-12-01, Windows and Linux, `fe8e4ca5`: pass. The native picker was answered through window messages
+      on Windows and with `xdialog.sh` on Linux.)*
+- [x] 7. **A typed match under a resting pointer:** the list opened by a click, the pointer resting on an option near
+      the top, a letter typed whose match is far down (`v` → *vanilla*) → the match is still the active option half a
+      second later, and Enter puts it in the field. Three runs.
+
+      *(Walked 2026-12-01, Windows and Linux, `efd5a84f`: pass, 3 of 3 on each. On Linux the engine's own move arrives
+      about 100 ms after the scroll and is not taken; Windows sends none. Before the fix Linux lost the match to the
+      option under the pointer, 3 of 3, on `29b69169`.)*
+- [x] 8. **A real move takes the highlight back:** after row 7's typed match, the pointer moved a pixel or two → the
+      option under it is the active one.
+
+      *(Walked 2026-12-01, Windows and Linux, `efd5a84f`: pass.)*
+- [x] 9. **The wheel takes it back (Linux):** after a typed match, the wheel turned over the list → the option under the
+      pointer is the active one. On Windows a list's highlight does not follow the wheel at all
+      (`docs/plans/open-items.md` §AY), so the row does not apply there.
+
+      *(Walked 2026-12-01, Linux, `efd5a84f`: pass. Windows, read only: the typed match stayed active.)*
+- [x] 10. **The wheel with no key before it (Linux):** the pointer resting, the wheel turned → after the scroll the
+      option under the pointer is the active one, as before the fix.
+
+      *(Walked 2026-12-01, Linux, `efd5a84f`: pass. Windows, read only: the highlight stayed where it was.)*
+- [x] 11. **A list opened by a key follows the first move:** a value far down selected, the list shut, the pointer
+      resting where the list will open; ↓ → the selected option is active and stays so for half a second; then the first
+      move of a pixel or two → the option under the pointer is active. The same with Enter and with Alt+↓. Three runs
+      each.
+
+      *(Walked 2026-12-01, Windows and Linux, `efd5a84f`: pass, 3 of 3 for each key on each. No move of the engine's
+      follows such an opening on either. On `fe8e4ca5` such a list ignored the first move, 3 of 3 on each; the owner had
+      that hold taken out.)*
+- [x] 12. **A list opened by a click:** real moves over the options → each takes its option at once.
+
+      *(Walked 2026-12-01, Windows and Linux, `efd5a84f`: pass.)*
+
+Known and accepted (`docs/plans/open-items.md` §Q): after a key in the open list, or a letter that types a shut list
+open, the first real move can be only noted and the second takes the option. Do not fail rows 8 or 11 for that; those
+rows start from a pointer the list has already seen, or from a list a key merely opened.
+
 ## Reporting
 
 As in the main doc: for anything that fails, note the group and bullet (`G2`), what you saw, and the

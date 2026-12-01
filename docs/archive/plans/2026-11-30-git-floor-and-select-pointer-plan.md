@@ -1,7 +1,7 @@
 # Plan: a git below the floor is refused where it is picked; a resting pointer and a list's typed match
 
-_Drafted 2026-11-30 against `main` `8d032214`. Status: **reviewed, decisions D1 to D3 ruled on 2026-11-30; not
-executed.** Nothing is executed until the owner's go._
+_Drafted 2026-11-30 against `main` `8d032214`. Status: **executed on the owner's go, walked on both VMs on 2026-12-01,
+and archived.** The review record at the end holds what changed on the way._
 
 **Goal:** two leftovers from September, ruled "fix it" by the owner on 2026-11-30 (`open-items.md` §AY):
 
@@ -67,11 +67,14 @@ executed.** Nothing is executed until the owner's go._
 - **D2. A launch that finds a saved path to an old git: (a), ruled by the owner on 2026-11-30.** This follows from
   D1 (a): the launch applies the saved path through the same command.
   - **(a) It falls back to `PATH`'s git, like a saved git that no longer answers.** Today that launch stops on the
-    git-missing screen. After the change the saved path is refused quietly, and the app starts on `PATH`'s git if
-    that one is new enough; if it is not, or there is none, the git-missing screen comes up as today. Settings then
-    still shows the saved path in its field, as it already does for a saved git that no longer answers. Who can be
-    in this state: someone who saved an old git before this change and never replaced it (today every launch stops
-    them on the git-missing screen), or a git that was replaced by an older one at the same path.
+    git-missing screen. After the change the saved path is refused quietly, and the app starts on `PATH`'s git if that
+    one is new enough. If it is not, or there is none, the git-missing screen comes up with the saved git's own refusal,
+    which is the message that launch shows today: the launch keeps it for that (ruled by the owner on 2026-11-30, on the
+    independent review; without it the screen would say *git executable not found* for a git that is there, or name
+    `PATH`'s version). Settings then still shows the saved path in its field, as it already does for a saved git that no
+    longer answers. Who can be in this state: someone who saved an old git before this change and never replaced it
+    (today every launch stops them on the git-missing screen), or a git that was replaced by an older one at the same
+    path.
   - **(b) Keep today's stop.** The launch would tell a refusal for age from a path that does not answer, and show
     the git-missing screen for the first. More code in `App.tsx`, for a state that is hard to reach.
 - **D3. The pointer guard, if the clash reproduces: (a), ruled by the owner on 2026-11-30.**
@@ -106,7 +109,10 @@ executed.** Nothing is executed until the owner's go._
 2. **The floor in `set_git_path`** (D1 (a)), in `src-tauri/src/commands/app.rs`:
    - one small function that takes a `git --version` line and says whether it is below `MIN_GIT_VERSION`, with the
      message built from the constant; `probe_git` uses it for `too_old`, so the two cannot drift;
-   - `set_git_path` returns that message as `GitError::Refused` (kind `refused`) before it stores the path;
+   - `set_git_path` returns that message as `GitError::Refused` (kind `refused`) before it stores the path, and
+     logs the refusal;
+   - `App.tsx`'s launch remembers a saved git's refusal for age and shows it on the git-missing screen when `PATH`'s
+     git cannot stand in (D2 (a)); a saved git rejected for another reason is not remembered;
    - **Rust tests** on that function: `git version 2.23.9` is refused and the message names the version and 2.24;
      `git version 2.24.0` and `git version 2.55.0.windows.1` pass; an unparseable line passes.
    - **Frontend tests:** `settingsStore.test.ts` already has *setGitPath leaves the stored path untouched when git
@@ -114,7 +120,8 @@ executed.** Nothing is executed until the owner's go._
      rejection, so no new case there. `App.test.tsx` has no case for *Locate git…* and none for a saved path (its
      `kvGet` mock answers only `lastOpen`), so it gets two: *Locate git…* with a rejection for age keeps the
      git-missing screen with the message; a launch whose saved `gitPath` is rejected goes on with `PATH`'s git
-     (D2 (a)).
+     (D2 (a)). Three more for the kept refusal: no git on `PATH`, an old git on `PATH`, and a saved git rejected
+     for another reason, which is not kept.
 3. **The pointer guard** (only if step 1 reproduced and its coordinate reading fits D3 (a)), in `Input.tsx`:
    - the list remembers the last pointer position it saw; an option's `onMouseMove` makes it active only when the
      position differs;
@@ -133,7 +140,9 @@ executed.** Nothing is executed until the owner's go._
    - the git-missing screen (git off `PATH`) › *Locate git…* with the same stand-in: the screen stays, with the
      message; *Locate git…* with a current git still gets in;
    - if step 3 is in: step 1's recipe again, and the typed option stays active; moving the pointer one pixel then
-     takes the option under it.
+     takes the option under it. On Linux the pointer is a real one (`xdotool mousemove`, not `wd.mjs hover`), under
+     openbox. Also there: after a typed match, a wheel scroll hands the highlight to the option under the pointer;
+     and a list opened with ↓ onto a selected option far down keeps that option.
 6. **Records:**
    - a new lettered group in `docs/smoke/smoke-test-post-v1.md` (CC, if CB is still the last) with the walked rows;
    - the walk record in `docs/archive/walks/`;
@@ -160,7 +169,8 @@ executed.** Nothing is executed until the owner's go._
 
 - **D1, 2026-11-30:** the owner ruled (a), on the three options as written above.
 - **D2, 2026-11-30:** the owner ruled (a), told that the fallback is silent and that Settings keeps showing the
-  saved path.
+  saved path. The ruling was given on "the git-missing screen comes up as today", which the independent review
+  below showed to be wrong in two cases; the owner then ruled that the launch keeps the saved git's message there.
 - **D3, 2026-11-30:** the owner ruled (a). Step 1 gained a reading of the move's coordinates, since (a) rests on a
   made-up move carrying the old position.
 - **Pass 1 (2026-11-30), against the code: 4 findings, all taken.**
@@ -189,3 +199,105 @@ executed.** Nothing is executed until the owner's go._
   condition did not name the coordinate reading that D3's ruling added to step 1.
 - **Pass 8 (2026-11-30): no findings.** The status line, the three decision headings, step 1's new bullet and step
   3's condition read again; every line is within 120 characters.
+- **The owner's go, 2026-11-30.** The helpers' move-only steps and step 2 went in on the branch the same day; the
+  five gates passed on step 2 (85 test files, 1323 tests; the Rust suites all ok).
+- **Independent review of the helpers and step 2 (2026-11-30): two read-only reviewers, neither told the earlier
+  passes' conclusions. No defect in the code; one weak test, one item for the owner, nits.**
+  - **For the owner: D2 (a)'s "as today" did not hold.** With the saved git refused for age and no git on `PATH`,
+    the launch showed *git executable not found*; with an old git on `PATH` too, it named that one's version. The
+    owner ruled: keep the saved git's message in both cases. D2 (a), step 2 and its tests now say so.
+  - **The *Locate git…* case could not tell the refusal's message from the launch's:** both were the same string.
+    Taken: the launch in that case finds another version, and the case checks that text is gone.
+  - **The Rust test had no later major version.** Taken: `git version 3.0.0` passes.
+  - **Two comments made inaccurate by the change** (`ipc.ts` on `setGitPath`, `App.tsx` on the saved path).
+    Taken.
+  - **A refusal for age left no log line.** Taken, with the owner's ruling above.
+  - **Left, for the owner's list at the end of the change review:** no automated test covers the order inside
+    `set_git_path` (refuse, then store); the repository has no harness for commands. The walk's Settings row shows
+    it.
+  - **Nits left as they are:** `cdp.mjs`'s header usage comment lists few steps and not `--hover`;
+    `smoke-linux.md` says "the element's centre" where WebDriver moves to its in-view centre.
+- **Independent review of the follow-up (2026-11-30, a third reviewer, read-only): no defect.** The follow-up's gates
+  passed (85 test files, 1326 tests; the Rust suites all ok), and the two age cases fail with the fix taken out.
+  - **Left as it is,** taken under the owner's 2026-10-21 rule and listed to the owner: the kept refusal also stands
+    in for a `PATH` error other than "not found" (a `git` on `PATH` that exits with an error). That is what the
+    launch showed before the change, which is the ruling's own measure.
+  - **Nits left:** no case for a *Retry* after the refusal's screen (the kept message lives in one probe call, so a
+    retry starts clean); the screen's title says "Git not found" over a message that names a git, as before this
+    change.
+- **Step 1, measured 2026-11-30 on both VMs** (their own reports, relayed; a build of `29b69169`):
+  - **Windows, WebView2 158:** not reproduced, 3 of 3, with the helper's pointer and again with the real cursor
+    (`SetCursorPos`); no mouse move follows the scroll.
+  - **Linux, WebKitGTK 2.52.6:** not reproduced with `wd.mjs hover`; **reproduced 3 of 3 with a real X pointer**
+    (`xdotool mousemove`): one trusted move at the pointer's own position about 100 ms after the scroll, and the
+    option under it became active. That round ran on bare Xvfb. Under openbox the same follow-up move was measured
+    after a wheel scroll, where it is what moves the highlight today.
+  - So step 3 is in, and the position test alone cannot do it: the wheel's move and the key's arrive alike.
+- **D3 as built, 2026-11-30.** The guard holds only after a key has moved the highlight or opened the list, until the
+  pointer is somewhere new or the wheel is used; with no key in between every move is taken. The main session
+  narrowed it twice on review (the wheel's case; a list opened by a key) and listed both to the owner; the owner
+  ruled the last point, that the wheel hands the highlight back. An independent reviewer found no defect in the
+  version before that ruling; the wheel handler after it was read by the main session only.
+  - **Left as it is, listed to the owner:** the last position is the last one an option saw, so a pointer that
+    leaves the list and returns to the same pixel after a key has one move ignored.
+  - **Not measured:** macOS; and the follow-up move after the scroll that a key-open causes, which is reasoned
+    from the typed-match reading.
+  - Gates on the final guard: 85 test files, 1338 tests, the build. The Rust tree is unchanged since its last green
+    run.
+- **`wd.mjs hover` cannot show this clash** (the Linux VM's finding): WebKit does not take the WebDriver pointer for
+  the real mouse. `smoke-linux.md` now says so and names `xdotool mousemove`.
+- **Independent review of the final guard and the docs (2026-11-30, a fifth reviewer, read-only): no defect.** It read
+  the wheel handler and the newest cases, which no reviewer had seen.
+  - **Taken:** the wheel case fires its wheel on an option, so it also shows the event bubbling to the list; the
+    refs' comment says a real move or a wheel releases the hold; `smoke-linux.md` says a *plain* `click`.
+  - **Left, listed to the owner (inferred, not measured):** where a trackpad's momentum arrives as wheel events
+    after a typed key, they release the hold, and the engine's follow-up move takes the typed match again. That is
+    the old behaviour in a narrow case, not a new one; macOS is where it is most likely, and macOS is not walked.
+- **The walk of both fixes, 2026-12-01, on both VMs, a build of `fe8e4ca5`** (their own reports, relayed). The floor's
+  six rows pass on both. The pointer's rows pass on both but one: **a list opened with ↓ ignores the first real move
+  after it, 3 of 3 on each engine;** the second move takes the option. On Windows the highlight does not follow a
+  wheel scroll in a list, with a key before it or without (no follow-up move comes there); on Linux it does.
+  - **Measured on Linux, against the reasoning above:** no follow-up move comes after the scroll that a key-open
+    causes (none in 0.5 s, 3 of 3). So the hold on a key-open guarded against nothing, and cost the user's first
+    move.
+  - **The owner's ruling, 2026-12-01: take that hold out.** A list that ↓, ↑, Enter, Space or Alt+↓ opened no longer
+    holds the highlight. A key pressed in an open list still does, and so does a letter that types the list open.
+  - **Left, for the owner's list:** with no position seen since the list opened, the first move after a key in the
+    open list, or after a letter typed it open, is still only noted. On Linux the engine's own follow-up is that first
+    move when the key scrolled the list under the pointer; everywhere else it is the user's own, about a pixel of
+    delay.
+  - **Not measured:** whether a follow-up move comes after a letter types the list open. Reasoned as none, from the ↓
+    reading; the hold is kept there, so the typed match is safe either way.
+  - Gates after the change: 85 test files, 1338 tests, the build. Three cases rewritten: the ↓ and Alt+↓ cases now
+    take the first move; the earlier-opening case presses ↑ after the key-open.
+- **Independent review of that change (2026-12-01, a sixth reviewer, read-only): no defect.** Each rewritten case
+  fails with its removed line put back.
+  - **Taken:** two comments in `Input.tsx` now name the typed open and say the hold belongs to one opening.
+  - **Inferred, for the walk:** only ↓ was measured as an opening that draws no follow-up move. Enter, Space, ↑ and
+    Alt+↓ open through the same code, so the same is expected; the walk measures Enter and Alt+↓ on Linux.
+- **The re-walk of the list's rows, 2026-12-01, on both VMs, a build of `efd5a84f`** (their own reports, relayed): every
+  row with an expectation passes on both, the ↓ row 3 of 3; on Windows the two wheel rows are readings, not passes.
+  Enter and Alt+↓ were measured as well, 3 of 3 each on each: no move of the engine's follows such an opening, and the
+  first real move takes the option. Read only: after a letter types a shut list open, and after ↑ in a list that ↓
+  opened, the second real move takes the option on both; after Home, which scrolls, Linux needs one move and Windows
+  two.
+  - **Measured there, and left by the owner (2026-12-01):** no move of the engine's follows a typed open on WebKitGTK
+    2.52.6, so the hold on that path guards nothing on that engine. It stays, under the accepted limit below.
+- **The owner's rulings on the list at the end of the change review, 2026-12-01,** one at a time:
+  - no automated test for the order inside `set_git_path`: accepted and closed (`open-items-done.md` §AY);
+  - the kept refusal standing in for other `PATH` errors: accepted as built (`open-items-done.md` §AY);
+  - one mouse move ignored after a key, with the pointer that returns to the same pixel: accepted, with a reopen trigger
+    (`open-items.md` §Q);
+  - a trackpad still coasting when a key is typed: deferred (`open-items.md` §AY);
+  - on Windows a list's highlight does not follow the wheel: deferred (`open-items.md` §AY);
+  - macOS not walked: deferred (`open-items.md` §AY).
+- **Records:** smoke group CC in `docs/smoke/smoke-test-post-v1.md`; the walk record
+  `docs/archive/walks/2026-12-01-git-floor-select-pointer-walk.md`. The first walk of the floor ran on `fe8e4ca5`; the
+  list's code is all that changed after it.
+- **Closing pass on the records, 2026-12-01** (a reader with the four raw VM reports): no statement contradicted; five
+  statements in four places were stronger than the reports and are corrected (which VM read what in the saved-path row;
+  Enter and click after a wheel on Windows are read from the code; the wheel rows on Windows are readings; the reviews
+  found no defect, none is recorded as checking the order alone).
+  - **Nits left, listed to the owner:** two wordings in `Input.tsx`'s comment on the options' `onMouseMove` ("keeps
+    moving the highlight" holds only where the engine sends a move after a scroll; "and scrolled the list to it" reads
+    as if the hold needed a scroll). Left so that the file stays as it was walked.

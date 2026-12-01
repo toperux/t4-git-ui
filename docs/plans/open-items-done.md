@@ -2804,11 +2804,37 @@ branch: run 41032359500, green on three OS.
     (`5a10c2c7`, `92924531`, `3977b5b6`, `87bbe92d`, `c28b77e7`; the walk record cites the third and the last) are
     one on `main`.
 
-## AY. Added 2026-11-30 — September leftovers found in a memory prune, accepted and closed
+## AY. Added 2026-11-30 — September leftovers found in a memory prune: fixed, accepted and closed
 
-Items set aside in September walks and reviews and never given a row. They sat only in a Claude memory note until it
-was pruned on 2026-11-30; the owner ruled on each that day. Read from the code, not walked.
+Items set aside in September walks and reviews and never given a row. They sat only in a Claude memory note until it was
+pruned on 2026-11-30; the owner ruled on each that day. The first four rows are the two that were fixed and walked on
+2026-12-01, and two items from their review that the owner closed on 2026-12-01; the rows after them were read from the
+code, not walked.
 
+- **Settings took a git older than 2.24** — fixed 2026-12-01. Settings › Git › *Path* and *Locate git…* now refuse such
+  a git with the reason (*Found git version 2.23.0, which is older than the required git 2.24.*) and save nothing, so
+  the git in use stays. A launch whose saved git is that old goes on with `PATH`'s git; when `PATH` has none it can use,
+  the git-missing screen shows the saved git's reason (the owner's ruling, 2026-11-30). Walked on both VMs: smoke group
+  CC, rows 1–6. *Item 1 of the 2026-11-30 triage; plan
+  `docs/archive/plans/2026-11-30-git-floor-and-select-pointer-plan.md`, walk record
+  `docs/archive/walks/2026-12-01-git-floor-select-pointer-walk.md`.*
+- **A resting pointer took over a list's typed match** — fixed 2026-12-01, where it reproduced. On Linux (WebKitGTK
+  2.52.6) the engine follows a scroll with a mouse move of its own at the pointer's position, and the option under it
+  took the highlight from the typed match, 3 of 3 with a real pointer; Windows (WebView2 158) sends no such move and
+  never showed it. Now a key in an open `Select` holds the highlight until the pointer really moves or the wheel is
+  used. Walked on both VMs: smoke group CC, rows 7–12 (rows 9 and 10 on Linux only). What the fix leaves is in
+  `open-items.md` §Q (one move ignored after a key) and §AY (a trackpad, the wheel on Windows, macOS). *Item 7 of the
+  2026-11-30 triage; the same plan and walk record.*
+- **No automated test covers the order inside `set_git_path`** (refuse, then store) — accepted and closed 2026-12-01,
+  the owner. The repository has no harness for commands. Three independent reviewers read the fix and none found the
+  order wrong, and smoke group CC's rows 1 and 2 show the order in the app: nothing is saved after a refusal. Not taken:
+  splitting the command so a test can reach the order. *From the first independent review of the floor's fix (the plan's
+  review record).*
+- **The kept refusal also stands in for other `PATH` errors** — accepted as built 2026-12-01, the owner. At launch, a
+  saved git refused for its age is remembered, and the git-missing screen shows that reason whenever `PATH`'s git cannot
+  be used: none found, one too old (both tested), or one that fails in another way (read from the code, not tested). The
+  reason names the git the user picked, and picking a newer one gets them in whatever `PATH` holds; `PATH`'s own error
+  is in the log. *From the third independent review (the plan's review record).*
 - **Reset is offered on an unborn branch** — accepted, by design. On a branch with no commit yet the commit menu
   still shows *Reset HEAD to here…* (`RevisionGrid.tsx`; the Reset item has no condition), and picking it points the
   branch at that commit, as `git reset` does on the command line. The label says "HEAD" because an unborn branch has
