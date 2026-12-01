@@ -40,6 +40,10 @@ root), recipe under "A window manager: openbox" below.
   - `click "<sel>" [Shift|Control|Alt]`
   - `rclick "<sel>"`
   - `dblclick "<sel>"`
+  - `hover "<sel>"`: moves the WebDriver pointer onto the element's centre and leaves it there, with no press. It does
+    nothing when that pointer is already there (a plain `click` does not move it), so hover another element first. WebKit
+    does not take it for the real mouse: it sends no move of its own after a scroll under it (measured 2026-11-30).
+    For a pointer the engine treats as real, use `DISPLAY=:99 xdotool mousemove <x> <y>`.
   - `key <Key>[+<Key>…]` (`key Alt+2`, `key Control+,`)
   - `drag "x,y x,y …"`: viewport CSS px; a single point clicks there.
   - `shot <out.png>`

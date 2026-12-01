@@ -95,6 +95,9 @@ Five more steps and one more way to pick a window, added for the 2026-11-11 and 
   `undefined`.
 - `--key` knows `Backspace` too.
 
+One more step, added 2026-11-30 for a reproduction that needs the pointer resting on a list:
+- `--hover "sel"` moves the real pointer to an element's centre and leaves it there, with no press.
+
 `--inner` does not size the native window at a display scale other than 100 %: at 150 % it resized only the
 WebView, which then overflowed the window (2026-11-13). Size the window by other means there (that walk used
 `SetWindowPos`), and read `innerWidth` and `innerHeight` back instead of trusting the request: WebView2 reports them

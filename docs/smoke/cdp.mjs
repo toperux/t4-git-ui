@@ -227,6 +227,13 @@ for (let i = 0; i < args.length; i++) {
     console.log(JSON.stringify(await drag(args[++i], Number(args[++i]), Number(args[++i]))));
   } else if (a === "--click") {
     console.log(JSON.stringify(await click(args[++i])));
+  } else if (a === "--hover") {
+    // Rests the pointer on an element's centre with no press: a hover, or a pointer left lying on a list.
+    const sel = args[++i];
+    const [x, y] = await boxOf(sel);
+    await send("Input.dispatchMouseEvent", { type: "mouseMoved", x, y, button: "none", buttons: 0 });
+    await sleep(350);
+    console.log(JSON.stringify({ hover: sel, at: [x, y] }));
   } else if (a === "--clickat") {
     // A real click at an element's box offset: `sel dx dy` from its top-left corner.
     const sel = args[++i], dx = Number(args[++i]), dy = Number(args[++i]);

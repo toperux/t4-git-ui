@@ -1,7 +1,7 @@
 // WebDriver counterpart of cdp.mjs, for Linux (WebKitGTK through tauri-driver) — see
 // docs/smoke/smoke-linux.md. Taken from the sibling app's drive-app skill.
 // node wd.mjs start <app> [args…] | eval "<expr>" | click "<css selector>"
-//   | rclick "<sel>" | dblclick "<sel>"
+//   | rclick "<sel>" | dblclick "<sel>" | hover "<sel>"
 //   | key <Key>[+<Key>…] (e.g. key ArrowRight, key Control+o) | drag "x,y x,y …"
 //   | shot <out.png> | window [n] | raw <METHOD> <path> [json] | stop
 // The session id is kept in a file, so separate calls share one session.
@@ -81,6 +81,14 @@ if (cmd === "start") {
     actions: [{ type: "pointer", id: "mouse", parameters: { pointerType: "mouse" }, actions }],
   });
   console.log(cmd === "rclick" ? "right-clicked" : "double-clicked", arg);
+} else if (cmd === "hover") {
+  // Rests the pointer on the element's centre with no press: a hover, or a pointer left lying on a list.
+  const el = await wd("POST", s("/element"), { using: "css selector", value: arg });
+  const actions = [{ type: "pointerMove", origin: el, x: 0, y: 0 }];
+  await wd("POST", s("/actions"), {
+    actions: [{ type: "pointer", id: "mouse", parameters: { pointerType: "mouse" }, actions }],
+  });
+  console.log("hovering", arg);
 } else if (cmd === "key") {
   // Modifiers down in order, then up in reverse: Control+o is Ctrl+O.
   const keys = arg.split("+").map((k) => KEYS[k] ?? k);
