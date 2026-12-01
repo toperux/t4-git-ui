@@ -2808,8 +2808,8 @@ branch: run 41032359500, green on three OS.
 
 Items set aside in September walks and reviews and never given a row. They sat only in a Claude memory note until it was
 pruned on 2026-11-30; the owner ruled on each that day. The first four rows are the two that were fixed and walked on
-2026-12-01, and two items from their review that the owner closed on 2026-12-01; the rows after them were read from the
-code, not walked. A squash map ends the section.
+2026-12-01, and two items from their review that the owner closed on 2026-12-01; the fifth is the walk on macOS of
+2026-12-02; the rows after it were read from the code, not walked. A squash map ends the section.
 
 - **Settings took a git older than 2.24** — fixed 2026-12-01. Settings › Git › *Path* and *Locate git…* now refuse such
   a git with the reason (*Found git version 2.23.0, which is older than the required git 2.24.*) and save nothing, so
@@ -2823,8 +2823,8 @@ code, not walked. A squash map ends the section.
   took the highlight from the typed match, 3 of 3 with a real pointer; Windows (WebView2 158) sends no such move and
   never showed it. Now a key in an open `Select` holds the highlight until the pointer really moves or the wheel is
   used. Walked on both VMs: smoke group CC, rows 7–12 (rows 9 and 10 on Linux only). What the fix leaves is in
-  `open-items.md` §Q (one move ignored after a key) and §AY (a trackpad, the wheel on Windows, macOS). *Item 7 of the
-  2026-11-30 triage; the same plan and walk record.*
+  `open-items.md` §Q (one move ignored after a key) and §AY (a trackpad, the wheel on Windows); macOS is the fifth row
+  here. *Item 7 of the 2026-11-30 triage; the same plan and walk record.*
 - **No automated test covers the order inside `set_git_path`** (refuse, then store) — accepted and closed 2026-12-01,
   the owner. The repository has no harness for commands. Three independent reviewers read the fix and none found the
   order wrong, and smoke group CC's rows 1 and 2 show the order in the app: nothing is saved after a refusal. Not taken:
@@ -2835,6 +2835,13 @@ code, not walked. A squash map ends the section.
   be used: none found, one too old (both tested), or one that fails in another way (read from the code, not tested). The
   reason names the git the user picked, and picking a newer one gets them in whatever `PATH` holds; `PATH`'s own error
   is in the log. *From the third independent review (the plan's review record).*
+- **macOS: the git floor and the list's fix were not walked** — walked 2026-12-02 on the owner's Mac (macOS 26.7.1,
+  WKWebView): smoke group CC, rows 1–12, pass, on a debug build of `1c2ccbfb` that carried a walk probe, the session
+  there having no WebDriver for the app's webview. WKWebView sends the same move as WebKitGTK, about 100 ms after a
+  scroll that a key or the wheel causes and none after a key opens a list, and the fix holds against it. Not walked: the
+  fault before the fix, so that macOS had it is reasoned from that move. The trackpad row stays open (`open-items.md`
+  §AY). *Deferred 2026-12-01 in `open-items.md` §AY; walk record
+  `docs/archive/walks/2026-12-02-group-cc-macos-walk.md`.*
 - **Reset is offered on an unborn branch** — accepted, by design. On a branch with no commit yet the commit menu
   still shows *Reset HEAD to here…* (`RevisionGrid.tsx`; the Reset item has no condition), and picking it points the
   branch at that commit, as `git reset` does on the command line. The label says "HEAD" because an unborn branch has

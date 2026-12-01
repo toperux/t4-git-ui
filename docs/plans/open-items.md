@@ -813,14 +813,15 @@ phases that accepted them; each origin keeps a pointer.
   own refusal. *From the 2026-09-20 review (its item 3), never given a row; found in the 2026-11-30 memory prune.*
 - **After a key, a list can ignore one mouse move** (accepted 2026-12-01, the owner). In a `Select`, a key in the open
   list, or a letter that types a shut list open, holds the highlight against a mouse move at an unchanged or unknown
-  position: WebKitGTK sends such a move after a scroll (`open-items-done.md` §AY). With no position seen since the list
-  opened, the user's own first move is only noted and the second takes the option. Measured on both VMs at `efd5a84f`:
-  after a typed open, and after ↑ in a list that ↓ opened, the second move takes it; after Home, which scrolls, Linux
-  needs one move (the engine's own is the noted one) and Windows two. Read from the code, not walked: a pointer that
-  left the list and comes back to the very pixel an option last saw it at has one move ignored. A hand move is many
-  events, so the highlight follows about a pixel late. Also measured: no move of the engine's follows a typed open on
-  WebKitGTK 2.52.6, so the hold there guards nothing on that engine; the owner left it in. Not taken: tracking the
-  pointer over the whole window. **Reopen:** a report that a list ignores the mouse. *From
+  position: WebKitGTK and WKWebView send such a move after a scroll (`open-items-done.md` §AY). With no position seen
+  since the list opened, the user's own first move is only noted and the second takes the option. Measured on both VMs
+  at `efd5a84f`: after a typed open, and after ↑ in a list that ↓ opened, the second move takes it; after Home, which
+  scrolls, Linux needs one move (the engine's own is the noted one) and Windows two. macOS, walked on 2026-12-02 at
+  `1c2ccbfb`, read as Linux on all three. Read from the code, not walked: a pointer that left the list and comes back to
+  the very pixel an option last saw it at has one move ignored. A hand move is many events, so the highlight follows
+  about a pixel late. Also measured: no move of the engine's follows a typed open on WebKitGTK 2.52.6 or on macOS's
+  WKWebView, so the hold there guards nothing on those engines; the owner left it in. Not taken: tracking the pointer
+  over the whole window. **Reopen:** a report that a list ignores the mouse. *From
   `docs/archive/walks/2026-12-01-git-floor-select-pointer-walk.md`.*
 
 ## R. Added 2026-09-29 — close-out Phase 2a's change review, deferred
@@ -1326,8 +1327,9 @@ layout).
 From a prune of Claude's memory notes on the owner's desktop (2026-11-30). The September leftovers it turned up are
 ruled: two were fixed and walked on 2026-12-01 (`docs/archive/plans/2026-11-30-git-floor-and-select-pointer-plan.md`;
 `open-items-done.md` §AY), one accepted limit is in §Q (the commit menu and a branch another worktree holds), and the
-closed ones are in `open-items-done.md` §AY. The last three rows here came out of the walk and the review of the list's
-fix; what that fix leaves as an accepted limit is in §Q (one mouse move ignored after a key).
+closed ones are in `open-items-done.md` §AY. The last two rows here came out of the walk and the review of the list's
+fix; what that fix leaves as an accepted limit is in §Q (one mouse move ignored after a key). macOS, a third such row,
+was walked on 2026-12-02 (`open-items-done.md` §AY).
 
 - **Walk tips that only a memory note holds** — deferred 2026-11-30 by the owner. About 25 smoke-walk tips (Windows
   shell traps, proof in git, selectors, measuring) are in a memory note on the owner's desktop (`smoke-walk-gotchas`)
@@ -1338,23 +1340,18 @@ fix; what that fix leaves as an accepted limit is in §Q (one mouse move ignored
   code, not measured: a wheel over a `Select`'s list hands the highlight back to the pointer (the owner's ruling,
   2026-11-30), so where a trackpad's momentum arrives as wheel events after a typed key, the hold is released and
   WebKit's move after the scroll takes the typed match again. Not on Windows, whose engine sends no such move. The VMs
-  have no trackpad. Not taken: ignoring the wheel for a time after a key, which would lose a real scroll. To do: measure
-  it. **Reopen:** a machine with a trackpad at hand for a walk (the macOS row below is one), or a report of a typed
-  match losing its highlight.
+  have no trackpad. The owner's Mac has one, and the walk there on 2026-12-02 did not measure this: it needs a real
+  swipe by hand, which the walk's probe could then record. Not taken: ignoring the wheel for a time after a key, which
+  would lose a real scroll. To do: measure it. **Reopen:** a machine with a trackpad at hand for a walk (the owner's Mac
+  is one), or a report of a typed match losing its highlight.
 - **On Windows a list's highlight does not follow the wheel** — deferred 2026-12-01 by the owner. Measured on the
   Windows VM (WebView2 158) at `fe8e4ca5` and `efd5a84f`: with the pointer resting on an option of a `Select`, a wheel
   scroll leaves the active option where it was, with a key before it or without. Read from the code, not walked: Enter
-  then picks that option, not the one under the pointer, and a click picks the one under the pointer. On Linux the
-  highlight follows, through the engine's move after the scroll. Not walked on a build from before the fix; reasoned to
-  be as old as the list, since only a mouse move ever changed the highlight and Windows sends none after a scroll. To
+  then picks that option, not the one under the pointer, and a click picks the one under the pointer. On Linux and macOS
+  the highlight follows, through the engine's move after the scroll. Not walked on a build from before the fix; reasoned
+  to be as old as the list, since only a mouse move ever changed the highlight and Windows sends none after a scroll. To
   do: check what a native Windows list does, then decide; a fix has to respect the hold a key sets. **Reopen:** the next
   change to `Select`, or a report.
-- **macOS: the git floor and the list's fix are not walked** — deferred 2026-12-01 by the owner. Smoke group CC ran on
-  Windows and Linux only. The floor is the same code on every platform. The list is where macOS matters: its engine is
-  WebKit, as on Linux, so it likely had the clash and likely has the fix, and neither is measured, nor whether a move of
-  the engine's follows a list that a key opens there. The fix only ignores some mouse moves after a key, so the worst
-  case is the list as it was before. **Reopen:** the next walk on a Mac; walk group CC's rows 7–12 there, and the
-  trackpad row above with it.
 
 ## Order
 
