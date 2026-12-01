@@ -2809,7 +2809,7 @@ branch: run 41032359500, green on three OS.
 Items set aside in September walks and reviews and never given a row. They sat only in a Claude memory note until it was
 pruned on 2026-11-30; the owner ruled on each that day. The first four rows are the two that were fixed and walked on
 2026-12-01, and two items from their review that the owner closed on 2026-12-01; the rows after them were read from the
-code, not walked.
+code, not walked. A squash map ends the section.
 
 - **Settings took a git older than 2.24** — fixed 2026-12-01. Settings › Git › *Path* and *Locate git…* now refuse such
   a git with the reason (*Found git version 2.23.0, which is older than the required git 2.24.*) and save nothing, so
@@ -2844,3 +2844,29 @@ code, not walked.
   (`ResetBranchDialog`; the filters are in `commitMenu.ts`), typing in the list finds one, no branch is picked by
   default, and the dialog shows the command before *Reset*. *From the 2026-09-20 review (its item 10); the review's
   own text is not in the repository, so this is the item as read from the code.*
+- **The rebase dialog's disabled squash and fixup hint** — closed 2026-11-30, the owner. The action list in the
+  interactive rebase dialog is the app's own `Select` now, which puts each option's `title` on the row it draws
+  (`Input.tsx`), and a *squash* or *fixup* that is off carries *No commit above to squash into*
+  (`RebaseInteractiveDialog.tsx`). Read from the code, not run. *From the September smoke history that a Claude memory
+  note held until 2026-11-30; the history itself is pruned, so the item is as that note named it.*
+- **A stored History row past the row count** — closed 2026-11-30, the owner. History scrolls to its stored row when it
+  mounts (`RevisionGrid.tsx`), and the virtualizer clamps the index to the last row (`scrollToIndex` in
+  `@tanstack/virtual-core` 3.19.11), so a row number past the end lands on the last row; with no rows nothing is
+  scrolled. Read from the code, not run. *From the September smoke history that a Claude memory note held until
+  2026-11-30; the history itself is pruned, so the item is as that note named it.*
+- **"git 2.24–2.26 never walked"** — closed 2026-11-30, the owner. The check that refuses an ignored path is libgit2's
+  and never calls git (`refuse_ignored` in `crates/git-core/src/stage.rs`), so the git version does not enter it; its
+  comment gives the reasons, one of them `git check-ignore` misreporting a negated rule on git 2.24–2.26, and the test
+  `a_negated_ignore_rule_stages` covers such a rule. Not walked on such a git. *From the September smoke history that a
+  Claude memory note held until 2026-11-30; the history itself is pruned, so the item is as that note named it.*
+
+**Squash map.** The plan, the walk record, smoke group CC and the rows in `open-items.md` cite the pre-squash commits of
+the branch `git-floor-select-pointer`; the branch was squashed into four on 2026-12-02 (tree identical, rehearsed in a
+throwaway worktree), and then deleted, on GitHub as well:
+- `b569a84f` (the walk helpers and their docs) ← `f1357f96`, `fe8e4ca5` (its `smoke-linux.md` part).
+- `61ac79a6` (the git floor, code and tests) ← `f47a6f94`.
+- `9b274a77` (the list, code and tests) ← `1ba9da84`, `eb911d6a`, `efd5a84f` (its comments).
+- `1c2ccbfb` (the plan, smoke group CC, the walk record and the rows) ← `29b69169`, `fe8e4ca5` (its plan part),
+  `c2ca85ea`, `efd5a84f` (its plan part), `5152a158`.
+- The walks' builds: `efd5a84f` has the squashed code as is, only docs changed after it. `fe8e4ca5` has the git floor's
+  code as is, and the list's code from before `eb911d6a`; `main` has the list's code only in its final form.

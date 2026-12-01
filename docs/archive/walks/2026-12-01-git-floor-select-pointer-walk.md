@@ -5,10 +5,10 @@ it is picked, and a resting pointer no longer takes over a list's typed match. B
 through a relay session and reported back; nothing was ticked or committed there. Every reading below was measured on
 the VM unless it says otherwise. The rows are smoke group CC in `docs/smoke/smoke-test-post-v1.md`.
 
-Hashes here are commits of the branch `git-floor-select-pointer` as it was walked; packaging for `main` may have
-replaced them. Two builds were walked: `fe8e4ca5` for the git floor and the first round on the list, and `efd5a84f` for
-the second round on the list. Between the two only the list's code changed (`Input.tsx` and its tests), so the floor's
-rows were not walked again.
+Hashes here are commits of the branch `git-floor-select-pointer` as it was walked; the branch was squashed for `main` on
+2026-12-02, and the squash map is in `docs/plans/open-items-done.md` §AY. Two builds were walked: `fe8e4ca5` for the git
+floor and the first round on the list, and `efd5a84f` for the second round on the list. Between the two only the list's
+code changed (`Input.tsx` and its tests), so the floor's rows were not walked again.
 
 ## Setup
 
