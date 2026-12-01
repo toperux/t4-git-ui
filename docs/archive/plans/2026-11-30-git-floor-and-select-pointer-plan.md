@@ -300,4 +300,6 @@ and archived.** The review record at the end holds what changed on the way._
   found no defect, none is recorded as checking the order alone).
   - **Nits left, listed to the owner:** two wordings in `Input.tsx`'s comment on the options' `onMouseMove` ("keeps
     moving the highlight" holds only where the engine sends a move after a scroll; "and scrolled the list to it" reads
-    as if the hold needed a scroll). Left so that the file stays as it was walked.
+    as if the hold needed a scroll). Left so that the file stays as it was walked. Taken on the owner's word on
+    2026-12-02, after the squash and before the walk on macOS: a comment-only edit, in the commit that adds this
+    sentence.

@@ -340,15 +340,15 @@ export function Select({ value, onChange, children, disabled, autoFocus, classNa
                 aria-disabled={o.disabled || undefined}
                 title={o.title}
                 className={cx(s.opt, o.disabled && s.optDisabled, i === active && s.optActive, i === selected && s.optSelected)}
-                // WebKit follows a scroll with a move of its own at the resting pointer's position, aimed at
-                // whatever option is now under it. After a key has moved the highlight or typed the list open
-                // (and scrolled the list to it), that move must not take the highlight back: until the pointer is
-                // somewhere new, a move only notes where it is. With no position seen since the list opened, the
-                // first move after such a key is only noted too. A list that a key merely opened draws no such
-                // move (measured for ↓ on WebKitGTK 2.52.6), so its first move is taken. A real move hands the
-                // highlight back to the pointer, and so does a wheel over the list: the wheel is the user's own
-                // action, the move after a key's scroll is not. With no key in between, every move is taken, so a
-                // wheel scroll under a resting pointer keeps moving the highlight.
+                // WebKit follows a scroll with a move of its own at the resting pointer's position, aimed at whatever
+                // option is now under it. After a key has moved the highlight or typed the list open, which may scroll
+                // the list to it, that move must not take the highlight back: until the pointer is somewhere new, a
+                // move only notes where it is. With no position seen since the list opened, the first move after such a
+                // key is only noted too. A list that a key merely opened draws no such move (measured for ↓ on
+                // WebKitGTK 2.52.6), so its first move is taken. A real move hands the highlight back to the pointer,
+                // and so does a wheel over the list: the wheel is the user's own action, the move after a key's scroll
+                // is not. With no key in between, every move is taken, so where the engine sends its move after a
+                // scroll, a wheel scroll under a resting pointer keeps moving the highlight.
                 onMouseMove={(e) => {
                   const last = pointer.current;
                   pointer.current = { x: e.clientX, y: e.clientY };
