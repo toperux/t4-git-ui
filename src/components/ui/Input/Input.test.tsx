@@ -232,6 +232,180 @@ describe("Select", () => {
     expect(queryByRole("listbox")).toBeNull();
   });
 
+  it("a move at the pointer's last position does not take over a typed match, as WebKit sends one after a scroll", () => {
+    const { getByRole, getAllByRole } = render(<Branches />);
+    const combo = getByRole("combobox", { name: "Branch" });
+    fireEvent.click(combo);
+    const opts = getAllByRole("option");
+
+    fireEvent.mouseMove(opts[4], { clientX: 10, clientY: 10 });
+    fireEvent.keyDown(combo, { key: "f" });
+    // The list scrolled under a resting pointer: the same position, another option under it.
+    fireEvent.mouseMove(opts[2], { clientX: 10, clientY: 10 });
+    expect(combo.getAttribute("aria-activedescendant")).toBe(opts[1].id);
+  });
+
+  it("a move to a new position takes the option under it", () => {
+    const { getByRole, getAllByRole } = render(<Branches />);
+    const combo = getByRole("combobox", { name: "Branch" });
+    fireEvent.click(combo);
+    const opts = getAllByRole("option");
+
+    fireEvent.mouseMove(opts[4], { clientX: 10, clientY: 10 });
+    fireEvent.keyDown(combo, { key: "f" });
+    fireEvent.mouseMove(opts[2], { clientX: 10, clientY: 11 });
+    expect(combo.getAttribute("aria-activedescendant")).toBe(opts[2].id);
+  });
+
+  it("the first move since the list opened does not take over a typed match; the next one at a new position does", () => {
+    const { getByRole, getAllByRole } = render(<Branches />);
+    const combo = getByRole("combobox", { name: "Branch" });
+    // A position from an earlier opening must not make the first move of this one look real.
+    fireEvent.click(combo);
+    fireEvent.mouseMove(getAllByRole("option")[4], { clientX: 1, clientY: 1 });
+    fireEvent.keyDown(combo, { key: "Escape" });
+
+    fireEvent.keyDown(combo, { key: "f" });
+    const opts = getAllByRole("option");
+    // A keyboard user's pointer resting where the list opened: WebKit's move after the scroll is the first.
+    fireEvent.mouseMove(opts[3], { clientX: 10, clientY: 10 });
+    expect(combo.getAttribute("aria-activedescendant")).toBe(opts[1].id);
+    fireEvent.mouseMove(opts[3], { clientX: 10, clientY: 12 });
+    expect(combo.getAttribute("aria-activedescendant")).toBe(opts[3].id);
+  });
+
+  it("with no key since the list opened, a move at the pointer's last position still takes its option, as after a wheel scroll", () => {
+    const { getByRole, getAllByRole } = render(<Branches />);
+    const combo = getByRole("combobox", { name: "Branch" });
+    fireEvent.click(combo);
+    const opts = getAllByRole("option");
+
+    fireEvent.mouseMove(opts[4], { clientX: 10, clientY: 10 });
+    // The wheel scrolled the list under a resting pointer: the same position, another option under it.
+    fireEvent.mouseMove(opts[2], { clientX: 10, clientY: 10 });
+    expect(combo.getAttribute("aria-activedescendant")).toBe(opts[2].id);
+  });
+
+  it("the first move after a click opened the list takes its option at once", () => {
+    const { getByRole, getAllByRole } = render(<Branches />);
+    const combo = getByRole("combobox", { name: "Branch" });
+    // A key moved the highlight in an earlier opening: that must not hold the pointer back in this one.
+    fireEvent.click(combo);
+    fireEvent.keyDown(combo, { key: "ArrowUp" });
+    fireEvent.keyDown(combo, { key: "Escape" });
+
+    fireEvent.click(combo);
+    const opts = getAllByRole("option");
+    fireEvent.mouseMove(opts[2], { clientX: 10, clientY: 10 });
+    expect(combo.getAttribute("aria-activedescendant")).toBe(opts[2].id);
+  });
+
+  it("the first move after ↓ opened the list takes its option at once, as WebKit sends none of its own there", () => {
+    const { getByRole, getAllByRole } = render(<Branches />);
+    const combo = getByRole("combobox", { name: "Branch" });
+    fireEvent.keyDown(combo, { key: "ArrowDown" });
+    const opts = getAllByRole("option");
+    expect(combo.getAttribute("aria-activedescendant")).toBe(opts[4].id);
+
+    fireEvent.mouseMove(opts[2], { clientX: 10, clientY: 10 });
+    expect(combo.getAttribute("aria-activedescendant")).toBe(opts[2].id);
+  });
+
+  it("after a typed match, a wheel over the list hands the highlight back to the pointer", () => {
+    const { getByRole, getAllByRole } = render(<Branches />);
+    const combo = getByRole("combobox", { name: "Branch" });
+    fireEvent.click(combo);
+    const opts = getAllByRole("option");
+
+    fireEvent.mouseMove(opts[4], { clientX: 10, clientY: 10 });
+    fireEvent.keyDown(combo, { key: "f" });
+    // The wheel scrolled the list under the resting pointer, and WebKit's move follows at the same position.
+    // Fired on an option, as a real wheel is: it reaches the list by bubbling.
+    fireEvent.wheel(opts[4]);
+    fireEvent.mouseMove(opts[2], { clientX: 10, clientY: 10 });
+    expect(combo.getAttribute("aria-activedescendant")).toBe(opts[2].id);
+  });
+
+  it("the first move after Alt+↓ opened the list takes its option at once", () => {
+    const { getByRole, getAllByRole } = render(<Branches />);
+    const combo = getByRole("combobox", { name: "Branch" });
+    fireEvent.keyDown(combo, { key: "ArrowDown", altKey: true });
+    const opts = getAllByRole("option");
+
+    fireEvent.mouseMove(opts[2], { clientX: 10, clientY: 10 });
+    expect(combo.getAttribute("aria-activedescendant")).toBe(opts[2].id);
+  });
+
+  it("after Home or End, a move at the unchanged position does not take the highlight back", () => {
+    const { getByRole, getAllByRole } = render(<Branches />);
+    const combo = getByRole("combobox", { name: "Branch" });
+    fireEvent.click(combo);
+    const opts = getAllByRole("option");
+
+    fireEvent.mouseMove(opts[2], { clientX: 10, clientY: 10 });
+    fireEvent.keyDown(combo, { key: "Home" });
+    expect(combo.getAttribute("aria-activedescendant")).toBe(opts[1].id);
+    fireEvent.mouseMove(opts[3], { clientX: 10, clientY: 10 });
+    expect(combo.getAttribute("aria-activedescendant")).toBe(opts[1].id);
+
+    // A real move hands the highlight to the pointer; End then takes it back to the keyboard.
+    fireEvent.mouseMove(opts[2], { clientX: 10, clientY: 20 });
+    fireEvent.keyDown(combo, { key: "End" });
+    expect(combo.getAttribute("aria-activedescendant")).toBe(opts[4].id);
+    fireEvent.mouseMove(opts[3], { clientX: 10, clientY: 20 });
+    expect(combo.getAttribute("aria-activedescendant")).toBe(opts[4].id);
+  });
+
+  it("an arrow key in a list opened again by a key does not count a position from an earlier opening", () => {
+    const { getByRole, getAllByRole } = render(<Branches />);
+    const combo = getByRole("combobox", { name: "Branch" });
+    fireEvent.click(combo);
+    fireEvent.mouseMove(getAllByRole("option")[4], { clientX: 1, clientY: 1 });
+    fireEvent.keyDown(combo, { key: "Escape" });
+
+    fireEvent.keyDown(combo, { key: "ArrowDown" });
+    fireEvent.keyDown(combo, { key: "ArrowUp" });
+    const opts = getAllByRole("option");
+    expect(combo.getAttribute("aria-activedescendant")).toBe(opts[3].id);
+    // WebKit's move after the key's scroll is the first this opening has seen: noted, not taken.
+    fireEvent.mouseMove(opts[2], { clientX: 10, clientY: 10 });
+    expect(combo.getAttribute("aria-activedescendant")).toBe(opts[3].id);
+  });
+
+  it("a real move over an option that cannot be picked leaves the highlight, but hands it back to the pointer", () => {
+    const { getByRole, getAllByRole } = render(<Branches />);
+    const combo = getByRole("combobox", { name: "Branch" });
+    fireEvent.click(combo);
+    const opts = getAllByRole("option");
+
+    fireEvent.mouseMove(opts[4], { clientX: 10, clientY: 10 });
+    fireEvent.keyDown(combo, { key: "f" });
+    fireEvent.mouseMove(opts[0], { clientX: 10, clientY: 20 });
+    expect(combo.getAttribute("aria-activedescendant")).toBe(opts[1].id);
+    // The same position, now over one that can: the pointer has the highlight, so it is taken.
+    fireEvent.mouseMove(opts[3], { clientX: 10, clientY: 20 });
+    expect(combo.getAttribute("aria-activedescendant")).toBe(opts[3].id);
+  });
+
+  it("after an arrow key, a move at the unchanged position does not take the highlight back; a real move hands it to the pointer", () => {
+    const { getByRole, getAllByRole } = render(<Branches />);
+    const combo = getByRole("combobox", { name: "Branch" });
+    fireEvent.click(combo);
+    const opts = getAllByRole("option");
+
+    fireEvent.mouseMove(opts[4], { clientX: 10, clientY: 10 });
+    fireEvent.keyDown(combo, { key: "ArrowUp" });
+    expect(combo.getAttribute("aria-activedescendant")).toBe(opts[3].id);
+    fireEvent.mouseMove(opts[2], { clientX: 10, clientY: 10 });
+    expect(combo.getAttribute("aria-activedescendant")).toBe(opts[3].id);
+
+    fireEvent.mouseMove(opts[2], { clientX: 10, clientY: 11 });
+    expect(combo.getAttribute("aria-activedescendant")).toBe(opts[2].id);
+    // The pointer has the highlight again: a move at that same position, as after a wheel scroll, is taken.
+    fireEvent.mouseMove(opts[1], { clientX: 10, clientY: 11 });
+    expect(combo.getAttribute("aria-activedescendant")).toBe(opts[1].id);
+  });
+
   it("takes the focus when clicked, as WebKit doesn't give a clicked button any", () => {
     const { getByRole, queryByRole } = render(<Harness />);
     const combo = getByRole("combobox", { name: "Remote" });

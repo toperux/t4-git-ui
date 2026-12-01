@@ -114,6 +114,11 @@ export function Select({ value, onChange, children, disabled, autoFocus, classNa
   const id = useId();
   const pos = useDropPosition(open, btn, list);
   const typed = useRef({ text: "", at: 0 });
+  // The last pointer position an option saw since the list opened, and whether a key holds the highlight: in this
+  // opening one moved it, or typed the list open onto a match, and no real move or wheel has come since. See the
+  // options' onMouseMove.
+  const pointer = useRef<{ x: number; y: number } | null>(null);
+  const keyed = useRef(false);
 
   // The list is placed once, from the field's rect: close it rather than let it drift.
   useEffect(() => {
@@ -147,6 +152,8 @@ export function Select({ value, onChange, children, disabled, autoFocus, classNa
   }
 
   function show() {
+    pointer.current = null;
+    keyed.current = false;
     setActive(pickable(Math.max(0, selected), 1));
     setOpen(true);
   }
@@ -162,6 +169,7 @@ export function Select({ value, onChange, children, disabled, autoFocus, classNa
   // The active option is always one that can be picked: a disabled one would swallow Enter (and the
   // Alt+↑ that commits it) without even closing the list.
   function move(d: number) {
+    keyed.current = true;
     setActive((i) => {
       const next = pickable(Math.min(opts.length - 1, Math.max(0, i + d)), d);
       return opts[next]?.disabled ? i : next;
@@ -233,6 +241,8 @@ export function Select({ value, onChange, children, disabled, autoFocus, classNa
       typed.current = { text, at: now };
       const match = search(text);
       if (match >= 0) {
+        if (!open) pointer.current = null;
+        keyed.current = true;
         setActive(match);
         setOpen(true);
       }
@@ -263,9 +273,11 @@ export function Select({ value, onChange, children, disabled, autoFocus, classNa
       move(-1);
     } else if (e.key === "Home") {
       e.preventDefault();
+      keyed.current = true;
       setActive(pickable(0, 1));
     } else if (e.key === "End") {
       e.preventDefault();
+      keyed.current = true;
       setActive(pickable(opts.length - 1, -1));
     } else if (e.key === "Tab") {
       setOpen(false);
@@ -314,6 +326,10 @@ export function Select({ value, onChange, children, disabled, autoFocus, classNa
             style={{ left: pos?.left ?? -9999, top: pos?.top ?? -9999, width: pos?.width }}
             // Keeps focus on the trigger: a click in here must not blur (and so close) the list.
             onMouseDown={(e) => e.preventDefault()}
+            // See the options' onMouseMove: the wheel hands the highlight back to the pointer.
+            onWheel={() => {
+              keyed.current = false;
+            }}
           >
             {opts.map((o, i) => (
               <div
@@ -324,7 +340,22 @@ export function Select({ value, onChange, children, disabled, autoFocus, classNa
                 aria-disabled={o.disabled || undefined}
                 title={o.title}
                 className={cx(s.opt, o.disabled && s.optDisabled, i === active && s.optActive, i === selected && s.optSelected)}
-                onMouseMove={() => {
+                // WebKit follows a scroll with a move of its own at the resting pointer's position, aimed at
+                // whatever option is now under it. After a key has moved the highlight or typed the list open
+                // (and scrolled the list to it), that move must not take the highlight back: until the pointer is
+                // somewhere new, a move only notes where it is. With no position seen since the list opened, the
+                // first move after such a key is only noted too. A list that a key merely opened draws no such
+                // move (measured for ↓ on WebKitGTK 2.52.6), so its first move is taken. A real move hands the
+                // highlight back to the pointer, and so does a wheel over the list: the wheel is the user's own
+                // action, the move after a key's scroll is not. With no key in between, every move is taken, so a
+                // wheel scroll under a resting pointer keeps moving the highlight.
+                onMouseMove={(e) => {
+                  const last = pointer.current;
+                  pointer.current = { x: e.clientX, y: e.clientY };
+                  if (keyed.current) {
+                    if (!last || (last.x === e.clientX && last.y === e.clientY)) return;
+                    keyed.current = false;
+                  }
                   if (!o.disabled) setActive(i);
                 }}
                 onClick={() => pick(i)}
