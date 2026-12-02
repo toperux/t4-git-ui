@@ -100,11 +100,12 @@ Read only, the accepted limit in `docs/plans/open-items.md` §Q (one mouse move 
 ## The trackpad coast: the typed match is lost on 7 of 9 keydowns
 
 Measured after the walk. What the owner asked for, in the main session (this is the main session's own knowledge, not
-the report's): real swipes by hand, recorded by the probe, with no event tap and no faked swipe. It is the case of
-`docs/plans/open-items.md` §AY, *A trackpad still coasting when a key is typed in a list*, which until now was inferred
-from the code. Same build and fixture as above. The session says it was done that way: that the owner approved it there
-too, opened the list by a click, swiped with two fingers on the built-in trackpad and typed the letter. The letter was
-always `a`, whose match is `apple`, the first branch.
+the report's): real swipes by hand, recorded by the probe, with no event tap and no faked swipe. It is the case of the
+row *A trackpad still coasting when a key is typed in a list* (then in `docs/plans/open-items.md` §AY, now in
+`docs/plans/open-items-done.md` §AY), which until then was inferred from the code. Same build and fixture as above. The
+session says it was done that way: that the owner approved it there too, opened the list by a click, swiped with two
+fingers on the built-in trackpad and typed the letter. The letter was always `a`, whose match is `apple`, the first
+branch.
 
 - **Asked for:** three runs (a swipe, a letter while the list coasts, a second's wait, Enter) and one control run with
   the letter typed after the list had been still for a second.
@@ -165,6 +166,7 @@ What it shows:
 
 ## Left open
 
-- **The trackpad case is measured and not ruled on:** fix or accept is the owner's to decide
-  (`docs/plans/open-items.md` §AY).
+- **The trackpad case** was ruled "fix it, in full" by the owner on 2026-12-02, after this record was written, and then
+  fixed and walked (`docs/archive/plans/2026-12-02-select-trackpad-coast-plan.md`;
+  `docs/archive/walks/2026-12-02-select-trackpad-coast-walk.md`).
 - The scratch clone and the fixtures stay on the Mac until the owner says to delete them.

@@ -1,13 +1,14 @@
 # Plan: a letter typed while a list coasts keeps its typed match
 
-_Drafted 2026-12-02 against `main` `f5df0531`. Status: **reviewed, six passes, the last clean; waiting for the owner's
-go. Not executed.** The review record at the end holds what changed on the way._
+_Drafted 2026-12-02 against `main` `f5df0531`. Status: **done on 2026-12-02: executed on the owner's go,
+change-reviewed, walked on three machines, recorded, and its four limits accepted by the owner at triage.** The review
+record at the end holds what changed on the way._
 
 **Goal:** in a dropdown list (`Select`), a letter typed while a trackpad's scroll is still running keeps the option it
 reached: the highlight stays on the typed match, and once the scroll has stopped the list shows that match again. Ruled
 "fix it, in full" by the owner on 2026-12-02, from the measurement on the owner's Mac that day
-(`docs/archive/walks/2026-12-02-group-cc-macos-walk.md`, *The trackpad coast*; `open-items.md` §AY, *A trackpad still
-coasting when a key is typed in a list*).
+(`docs/archive/walks/2026-12-02-group-cc-macos-walk.md`, *The trackpad coast*; the row *A trackpad still coasting when a
+key is typed in a list*, then in `open-items.md` §AY and since the fix in `open-items-done.md` §AY).
 
 ## Where it stands
 
@@ -146,6 +147,10 @@ change review loop, then triage with the owner, one item at a time, then packagi
 
 ## Limits this leaves, for the owner at triage
 
+All four were accepted by the owner on 2026-12-02, one at a time, each with a reopen trigger. This plan is frozen in the
+archive, so the rows are in `docs/plans/open-items.md` §Q: the first and third limits as one row, the second and the
+fourth as a row each.
+
 - **A swipe or a wheel continued on purpose after a key.** The page cannot tell a coast from a scroll the user keeps
   making: both are wheel events less than 200 ms apart. So after a letter typed inside such a run, a swipe continued
   without a pause, or a mouse wheel turned on in quick notches, does not hand the highlight back, and when it stops the
@@ -153,9 +158,14 @@ change review loop, then triage with the owner, one item at a time, then packagi
   key, the last before it and the first after it: a wheel begun after a longer pause hands the highlight back at its
   first event, as before, and so does a real move of the pointer.
 - **The drift before the return.** For up to about a second the list shows other options while the typed match holds the
-  highlight out of view; Enter in that time picks the typed match.
+  highlight out of view; Enter in that time picks the typed match. Walked 2026-12-02 on the Mac: the coasts ended 0.6 to
+  2.2 s after the key, not within a second; and at the bottom of the list, in 7 of 10 coasts, the list did not jump to
+  the match at the key at all and stayed near the bottom until the return.
 - **A new scroll begun less than 200 ms after the last wheel event** counts as the old run (D3).
-- **Not walked after this plan:** a touchpad on Linux or Windows, a mouse that coasts, another Mac trackpad.
+- **Not walked:** a touchpad on Linux or Windows, a mouse that coasts, another Mac trackpad; and from the walk of
+  2026-12-02 (`docs/archive/walks/2026-12-02-select-trackpad-coast-walk.md`, *Not covered*): Enter after a coast at an
+  end of the list, the control and the new swipe after a pause more than once each by hand, and a coast whose wheel
+  events pause for 200 ms or more inside it (none was seen; the longest gap inside a coast was 69 ms).
 
 ## Not in this plan
 
@@ -195,3 +205,32 @@ change review loop, then triage with the owner, one item at a time, then packagi
   than 200 ms before the key; what it needs is less than 200 ms between the last event before the key and the first
   after it.
 - **Pass 6, 2026-12-02, the same reader, the whole plan again:** clean.
+- **Executed 2026-12-02, on the owner's go:** the code and the tests as one commit on `select-trackpad-coast`; the gates
+  pass (`npm test -- --run`: 85 files, 1350 tests; `npm run build`: exit 0). Twelve new cases; the six that test new
+  behaviour were run against the old `onWheel` by the implementer and fail there.
+- **Change review, pass 1, an independent reader against the whole component:** no fault in the logic. Four small
+  findings, all fixed: no case for a list closed but still mounted (added); the constant's comment gave the 71 ms as
+  general where one keydown has it; a local named `id` beside the component's own, a comment that was not a sentence,
+  and the return said without its condition; the test helper removed a `scrollIntoView` it had not checked for.
+- **Change review, pass 2, the whole commit again:** clean. Left, listed to the owner: the comment above the options'
+  `onMouseMove` says a trackpad's coast goes on past a key as a plain fact, from one Mac's measurement (the reader: not
+  worth a change).
+- **Walked 2026-12-02,** after the owner's word to push the branch ("ok push then walk"): nothing failed on the Windows
+  VM, the Linux VM or the owner's Mac (`docs/archive/walks/2026-12-02-select-trackpad-coast-walk.md`). One case was
+  added to the walk by the main session, a scripted wheel run across a typed letter on the two VMs; it is row 13 of
+  smoke group CC, and is listed to the owner. The records of step 5 were written from the raw reports. The push started
+  no CI: the workflow runs on pushes to `main` and on pull requests.
+- **Records review, 2026-12-02, an independent reader against the four raw reports and the code.** Pass 1: no wrong
+  number; three wording findings, all fixed (this plan's goal still cited the row in `open-items.md` §AY after it had
+  moved; the done row said the match had been out of view in all twelve coasts with a return, which is measured for
+  seven; "about 14 hours earlier" beside two records of the same date). Pass 2, the fixes and the whole changed text
+  again: clean. Left, listed to the owner: row 14 of the smoke group is ticked though Enter after a coast at an end was
+  not read (its note says so; the reader would keep the tick); the constant's comment in `Input.tsx` gives 67 ms as the
+  longest gap inside a scroll, and this walk saw 69 ms.
+- **Triage, 2026-12-02, the owner, one limit at a time:** all four accepted with a reopen trigger
+  (`docs/plans/open-items.md` §Q). Not taken: a gap shorter than 200 ms (limits one and three); pulling the list to the
+  match during the coast (limit two); a second hand walk on the Mac for Enter after a coast at an end and for three
+  controls and three new swipes (limit four). Listed to the owner with the walk's report and not overturned: row 13 of
+  the smoke group, added to the walk by the main session; the tick on row 14; the sentence added to §Q's row on one
+  mouse move ignored after a key; the two comments in `Input.tsx` left as they are; the two tests that pass through one
+  of two overlapping checks; D3's 200 ms.

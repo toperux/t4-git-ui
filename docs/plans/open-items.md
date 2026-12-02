@@ -820,9 +820,48 @@ phases that accepted them; each origin keeps a pointer.
   `1c2ccbfb`, read as Linux on all three. Read from the code, not walked: a pointer that left the list and comes back to
   the very pixel an option last saw it at has one move ignored. A hand move is many events, so the highlight follows
   about a pixel late. Also measured: no move of the engine's follows a typed open on WebKitGTK 2.52.6 or on macOS's
-  WKWebView, so the hold there guards nothing on those engines; the owner left it in. Not taken: tracking the pointer
-  over the whole window. **Reopen:** a report that a list ignores the mouse. *From
-  `docs/archive/walks/2026-12-01-git-floor-select-pointer-walk.md`.*
+  WKWebView, so the hold there guards nothing on those engines; the owner left it in. Since then, on 2026-12-02 at
+  `9b05314c`, the Mac's log has moves of the engine about 100 ms after a letter typed a shut list open, with the pointer
+  resting on the trigger and so over no option (`docs/archive/walks/2026-12-02-select-trackpad-coast-walk.md`); whether
+  one can fall on an option there is not measured. Not taken: tracking the pointer over the whole window. **Reopen:** a
+  report that a list ignores the mouse. *From `docs/archive/walks/2026-12-01-git-floor-select-pointer-walk.md`.*
+- **A scroll that goes on across a typed letter keeps the typed match** (accepted 2026-12-02, the owner). In a `Select`,
+  a wheel event less than 200 ms after the one before continues a scroll, so that a trackpad's coast past a typed letter
+  does not take the highlight from the letter's match (`open-items-done.md` §AY). The page cannot tell a coast from a
+  scroll the user keeps making. So after a letter typed inside such a run, a swipe continued without a pause, or a mouse
+  wheel turned on in quick notches, does not hand the highlight back to the pointer, and when it stops the list returns
+  to the typed match; a new scroll begun less than 200 ms after the last wheel event counts as the old one and does the
+  same. On every platform; on Windows the highlight does not follow the wheel in any case, so only the return is new
+  there. A pause of 200 ms or more before a wheel event, or a real move of the pointer, hands the highlight back as
+  before. Measured at `9b05314c`: the scripted case on both VMs is this one (smoke group CC, row 13); by the owner's
+  hand on the Mac the shortest pause before a new swipe that handed the highlight back was 382 ms, and the reports name
+  no shorter pause before a new swipe. Not taken: a shorter gap, which shrinks the case without removing it and, as
+  reasoned, risks the old fault for a coast with slower events (across the key the gap was over 71 ms once on the Mac,
+  and 110 to 117 ms in the Linux script). **Reopen:** a report that a list jumps back to a typed match, or will not
+  follow the wheel, after a letter typed during a scroll. *From
+  `docs/archive/plans/2026-12-02-select-trackpad-coast-plan.md` (its first and third limits) and
+  `docs/archive/walks/2026-12-02-select-trackpad-coast-walk.md`.*
+- **Until a coast stops, a list can show other options than the typed match** (accepted 2026-12-02, the owner). A page
+  cannot stop a scroll that is under way (looked up, not measured in this app), so after a letter typed during a coast
+  the match holds the highlight while the list moves on, and the list scrolls to the match about 200 ms after the last
+  wheel event. Enter before that picks the match, in view or not (read from the code, not walked: Enter was read only
+  after the return). Measured by the owner's hand on the Mac at `9b05314c`: the coasts ended 0.6 to 2.2 s after the key;
+  at the bottom of the list, in 7 of 10 coasts, the list did not jump to the match at the key and stayed near the bottom
+  until the return; in the 12 coasts with a return the match was in view after it. Not taken: pulling the list to the
+  match on every wheel event under the hold, which nobody has tried, may judder against the engine's scroll, and may not
+  work at a bouncing end. **Reopen:** a report from use that a list showed the wrong options after a typed letter, or
+  that Enter picked an option the user could not see. *From
+  `docs/archive/plans/2026-12-02-select-trackpad-coast-plan.md` (its second limit) and
+  `docs/archive/walks/2026-12-02-select-trackpad-coast-walk.md`.*
+- **A list's typed match during a coast: what was not walked** (accepted 2026-12-02, the owner). Walked at `9b05314c`:
+  one Mac's built-in trackpad by the owner's hand, and a real wheel scripted on both VMs. Not walked: a touchpad on
+  Linux or Windows, a mouse whose wheel coasts, another Mac trackpad; Enter after a coast at an end of the list (read
+  once in the middle of the list and on both VMs; smoke group CC row 14 is ticked with a note that says so); the control
+  and the new swipe after a pause more than once each by hand; and a coast whose wheel events pause for 200 ms or more
+  inside it, which by the code would release the hold and could lose the match as before the fix (none was seen in 13
+  coasts, the longest gap being 69 ms). **Reopen:** a report from such hardware, or a report that a typed match was lost
+  during a coast. *From `docs/archive/plans/2026-12-02-select-trackpad-coast-plan.md` (its fourth limit) and
+  `docs/archive/walks/2026-12-02-select-trackpad-coast-walk.md`, *Not covered*.*
 
 ## R. Added 2026-09-29 — close-out Phase 2a's change review, deferred
 
@@ -1327,31 +1366,15 @@ layout).
 From a prune of Claude's memory notes on the owner's desktop (2026-11-30). The September leftovers it turned up are
 ruled: two were fixed and walked on 2026-12-01 (`docs/archive/plans/2026-11-30-git-floor-and-select-pointer-plan.md`;
 `open-items-done.md` §AY), one accepted limit is in §Q (the commit menu and a branch another worktree holds), and the
-closed ones are in `open-items-done.md` §AY. The last two rows here came out of the walk and the review of the list's
-fix; what that fix leaves as an accepted limit is in §Q (one mouse move ignored after a key). macOS, a third such row,
-was walked on 2026-12-02 (`open-items-done.md` §AY).
+closed ones are in `open-items-done.md` §AY. The last row here came out of the walk and the review of the list's fix;
+what that fix leaves as an accepted limit is in §Q (one mouse move ignored after a key). Two more such rows are closed
+in `open-items-done.md` §AY: macOS was walked on 2026-12-02, and a trackpad's coast was fixed and walked that day.
 
 - **Walk tips that only a memory note holds** — deferred 2026-11-30 by the owner. About 25 smoke-walk tips (Windows
   shell traps, proof in git, selectors, measuring) are in a memory note on the owner's desktop (`smoke-walk-gotchas`)
   and were not found in `docs/smoke/`, so the VM sessions that walk never see them. None was re-tested. To do: check
   each against the current harness, then add the ones that still hold to `smoke-cdp.md` or `smoke-linux.md`.
   **Reopen:** the next change to the smoke docs, or a walk that trips on one of them.
-- **A trackpad still coasting when a key is typed in a list** — deferred 2026-12-01 by the owner as an inference from
-  the code; measured 2026-12-02 on the owner's Mac, and not ruled on since. A wheel over a `Select`'s list hands the
-  highlight back to the pointer (the owner's ruling, 2026-11-30), and a trackpad's swipe sends a run of wheel events
-  that goes on after the key. Measured by the session there (WKWebView, the built-in trackpad, swipes by the owner's
-  hand as the session reports it, a debug build of `1c2ccbfb` with a walk probe): a letter typed during such a run lost
-  its typed match on 7 of 9 keydowns, the nine being one letter in one list over three openings, not nine separate
-  trials. The match took the highlight at once; then the engine's move at the resting pointer's position took the option
-  under the pointer, about 105 ms after the key at the list's ends, and about 100 ms after the last scroll in the middle
-  of the list, where the scroll also went on after the typed jump, away from the match. Kept twice: once no scroll
-  followed the key, once the engine's move fell on the placeholder. The wheel events ran on for 0.2 to 1 s after the
-  key. Reasoned, not measured: each of those wheel events releases the hold, and at the list's ends it is the
-  overscroll's few pixels of scroll that draw the move. Not measured: whether the fingers had lifted when the key came
-  (the page cannot tell), a control run with the key typed after the list is still, a touchpad on Linux, a mouse that
-  coasts. Not on Windows, whose engine sends no such move. Not taken on 2026-12-01: ignoring the wheel for a time after
-  a key, which would lose a real scroll. To do: the owner's ruling, fix or accept. **Reopen:** open now. *From
-  `docs/archive/walks/2026-12-02-group-cc-macos-walk.md`.*
 - **On Windows a list's highlight does not follow the wheel** — deferred 2026-12-01 by the owner. Measured on the
   Windows VM (WebView2 158) at `fe8e4ca5` and `efd5a84f`: with the pointer resting on an option of a `Select`, a wheel
   scroll leaves the active option where it was, with a key before it or without. Read from the code, not walked: Enter
@@ -1360,9 +1383,9 @@ was walked on 2026-12-02 (`open-items-done.md` §AY).
   to be as old as the list, since only a mouse move ever changed the highlight and Windows sends none after a scroll. To
   do: check what a native Windows list does, then decide; a fix has to respect the hold a key sets, and the way the
   wheel releases it at that time. Kept out of the trackpad fix's plan by the owner on 2026-12-02
-  (`docs/plans/2026-12-02-select-trackpad-coast-plan.md`), though that plan changes `Select`. **Reopen:** the next
-  change to what the wheel does to the highlight of a `Select` on Windows (that plan's change does not count: it leaves
-  that as it is), or a report.
+  (`docs/archive/plans/2026-12-02-select-trackpad-coast-plan.md`), though that plan changes `Select`. **Reopen:** the
+  next change to what the wheel does to the highlight of a `Select` on Windows (that plan's change does not count: it
+  leaves that as it is), or a report.
 
 ## Order
 

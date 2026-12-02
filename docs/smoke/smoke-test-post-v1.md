@@ -3915,10 +3915,14 @@ a git older than 2.24, and the next launch stopped on the git-missing screen; no
 and nothing is saved, and a launch with such a path already saved goes on with `PATH`'s git. In a list (`Select`),
 WebKitGTK follows a scroll with a mouse move of its own at the resting pointer's position, and that move used to take
 the highlight from the option a key had just reached; now a key in an open list holds the highlight until the pointer
-really moves or the wheel is used. Windows VM over CDP on a local `tauri build --no-bundle`, and Linux VM over WebDriver
-on the `.smoke` build under openbox (`docs/smoke/smoke-cdp.md`, `docs/smoke/smoke-linux.md`). macOS: walked on
-2026-12-02 on the owner's Mac, where the session had no WebDriver for the app's webview, so the build carried a probe
-that logs the events (`docs/archive/walks/2026-12-02-group-cc-macos-walk.md`).
+really moves or a wheel scroll starts. Since 2026-12-02 a wheel event less than 200 ms after the one before continues a
+scroll, as a trackpad's coast does past a typed letter: it leaves the hold, and once such a scroll has stopped the list
+shows the active option again (rows 13–17; plan `docs/archive/plans/2026-12-02-select-trackpad-coast-plan.md`, walk
+record `docs/archive/walks/2026-12-02-select-trackpad-coast-walk.md`). Windows VM over CDP on a local `tauri build
+--no-bundle`, and Linux VM over WebDriver on the `.smoke` build under openbox (`docs/smoke/smoke-cdp.md`,
+`docs/smoke/smoke-linux.md`). macOS: walked on 2026-12-02 on the owner's Mac, where the session had no WebDriver for the
+app's webview, so the build carried a probe that logs the events
+(`docs/archive/walks/2026-12-02-group-cc-macos-walk.md`).
 
 Rows 1–6 need a stand-in git that answers `--version` with `git version 2.23.0` and exits 0, kept outside the
 repository: on Windows a `git.cmd` whose only line is `@echo git version 2.23.0`, on Linux an executable shell script.
@@ -3930,6 +3934,13 @@ Rows 7–12 need a list long enough to scroll: a repository with 24 branches (`a
 in the foreground: on Linux `xdotool` under openbox, never `wd.mjs hover`, which WebKit does not take for the mouse.
 "The pointer rests" means it was moved onto an option in two steps and then left alone. Read the active option from the
 trigger's `aria-activedescendant`, and record every `mousemove` on the document when a row asks what follows a key.
+
+Rows 13–17 are about a wheel scroll that goes on across a typed letter, in the same list. Row 13 is scripted, with the
+same real input as rows 7–12. Send its wheel events from one command: separate calls can leave a gap of 200 ms or more,
+and a wheel event that late starts a new scroll (on Linux, one chained `xdotool` command of `mousedown` and `mouseup`
+steps on buttons 4 and 5). Rows 14–17 need a hand on a Mac's trackpad, where a swipe's wheel events run on for up to a
+second or two (a coast); a coast cannot be scripted. The build there carries the walk probe, which logs the wheel
+events, the keys, the active option and the list's scrolls.
 
 - [x] 1. **Settings refuses an old git:** Settings › Git › *Path*, the stand-in's path, applied → the field's help line
       reads *Found git version 2.23.0, which is older than the required git 2.24.* A fetch still works, and the status
@@ -3980,24 +3991,39 @@ trigger's `aria-activedescendant`, and record every `mousemove` on the document 
       option under the pointer, 3 of 3, on `29b69169`. macOS, 2026-12-02, `1c2ccbfb` with a walk probe: pass, 3 of 3;
       WKWebView sends the same move, 101 ms after the key at the resting pixel, and it is not taken. The fault before
       the fix was not walked there.)*
+
+      *(Walked again 2026-12-02 on `9b05314c`, the build with the trackpad fix: pass, 3 of 3 on Windows, on Linux and on
+      macOS. The engine's move came 101 to 102 ms after the key on Linux and 252 to 253 ms after it on macOS, where it
+      was 101 ms on `1c2ccbfb` in the walk before; why is not known. It was not taken on either.)*
 - [x] 8. **A real move takes the highlight back:** after row 7's typed match, the pointer moved a pixel or two → the
       option under it is the active one.
 
       *(Walked 2026-12-01, Windows and Linux, `efd5a84f`: pass. macOS, 2026-12-02, `1c2ccbfb` with a walk probe: pass, 3
       of 3.)*
-- [x] 9. **The wheel takes it back (Linux and macOS):** after a typed match, the wheel turned over the list → the option
-      under the pointer is the active one. On Windows a list's highlight does not follow the wheel at all
-      (`docs/plans/open-items.md` §AY), so the row does not apply there.
+
+      *(Walked again 2026-12-02 on `9b05314c`: pass on all three; 3 of 3 on Windows and on macOS, and Linux gives no
+      count.)*
+- [x] 9. **A wheel that starts a scroll takes it back (Linux and macOS):** after a typed match, the wheel turned over
+      the list, with no wheel event in the 200 ms before its first one → the option under the pointer is the active one.
+      On Windows a list's highlight does not follow the wheel at all (`docs/plans/open-items.md` §AY), so the row does
+      not apply there.
 
       *(Walked 2026-12-01, Linux, `efd5a84f`: pass. Windows, read only: the typed match stayed active. macOS,
       2026-12-02, `1c2ccbfb` with a walk probe: pass, 3 of 3; the highlight follows the engine's move about 100 ms after
       the last wheel scroll. The wheel there was two pixel steps of 20 px, a much smaller scroll than on the VMs.)*
+
+      *(Walked again 2026-12-02 on `9b05314c`: pass, 3 of 3 on Linux and on macOS. No wheel event came before the key in
+      any run, and the first one came 615 to 626 ms after it on Linux and 1039 to 1075 ms after it on macOS. Windows,
+      read only, 3 of 3: the typed match stayed active.)*
 - [x] 10. **The wheel with no key before it (Linux and macOS):** the pointer resting, the wheel turned → after the
       scroll the option under the pointer is the active one, as before the fix.
 
       *(Walked 2026-12-01, Linux, `efd5a84f`: pass. Windows, read only: the highlight stayed where it was. macOS,
       2026-12-02, `1c2ccbfb` with a walk probe: pass, 3 of 3, with the same small wheel steps as in row 9; "as before
       the fix" was not walked there.)*
+
+      *(Walked again 2026-12-02 on `9b05314c`: pass, 3 of 3 on Linux and on macOS. Windows, read only, 3 of 3: the
+      highlight stayed where it was.)*
 - [x] 11. **A list opened by a key follows the first move:** a value far down selected, the list shut, the pointer
       resting where the list will open; ↓ → the selected option is active and stays so for half a second; then the first
       move of a pixel or two → the option under the pointer is active. The same with Enter and with Alt+↓. Three runs
@@ -4007,9 +4033,56 @@ trigger's `aria-activedescendant`, and record every `mousemove` on the document 
       follows such an opening on either. On `fe8e4ca5` such a list ignored the first move, 3 of 3 on each; the owner had
       that hold taken out. macOS, 2026-12-02, `1c2ccbfb` with a walk probe: pass, 3 of 3 for each key, with Option+↓ for
       Alt+↓; no move of the engine's follows such an opening there either.)*
+
+      *(Walked again 2026-12-02 on `9b05314c`: pass, 3 of 3 for each key on all three, with Option+↓ for Alt+↓ on
+      macOS.)*
 - [x] 12. **A list opened by a click:** real moves over the options → each takes its option at once.
 
       *(Walked 2026-12-01, Windows and Linux, `efd5a84f`: pass. macOS, 2026-12-02, `1c2ccbfb` with a walk probe: pass.)*
+
+      *(Walked again 2026-12-02 on `9b05314c`: pass on all three.)*
+- [x] 13. **A wheel scroll that goes on across a typed letter (scripted):** the list opened by a click, the pointer
+      resting on an option in the middle of the list; wheel events less than 200 ms apart, a letter typed between two of
+      them whose match is far from the pointer (`v` → *vanilla*), and the wheel going on for about half a second in the
+      direction that carries the list away from the match → the match stays the active option throughout; about 200 ms
+      after the last wheel event the list scrolls once, back to the match; Enter puts the match in the field. With one
+      wheel event a second after the run: on Linux the option under the pointer becomes the active one, as in row 9; on
+      Windows the highlight stays. Three runs. On Windows start the run with the list away from the edge the wheel
+      scrolls toward: a run begun at that edge did not scroll the list at all.
+
+      *(Walked 2026-12-02 on `9b05314c`. Linux: pass, 3 of 3 ending with Enter and 3 of 3 ending with the later wheel
+      event; the scroll back came 216 to 219 ms after the last wheel event. Windows: pass, 3 of 3, each run with the
+      later wheel event and then Enter; the scroll back came 207, 211 and 224 ms after the last wheel event. Not asked
+      of the session on macOS; rows 14–17 are the Mac's.)*
+- [x] 14. **A letter typed while a trackpad coasts at an end of the list (macOS, by hand):** a two-finger swipe to the
+      top or the bottom of the list, and a letter typed while the wheel events still arrive → the typed match keeps the
+      highlight through the coast, whatever moves the engine sends at the resting pointer's position; about 200 ms after
+      the last wheel event the list shows the match, if it was out of view; Enter picks it.
+
+      *(Walked 2026-12-02 on `9b05314c` with a walk probe, the owner's hand on the built-in trackpad: 11 keydowns, 10 at
+      the bottom and 1 at the top, and the match kept the highlight in all 11. In the 10 at the bottom the list scrolled
+      to the match 202 to 204 ms after the last wheel event; in 7 of those it had not jumped to the match at the key and
+      stayed near the bottom until then. At the top the match was in view already and nothing scrolled. Enter after a
+      coast at an end was not read.)*
+- [x] 15. **A letter typed while a trackpad coasts in the middle of the list (macOS, by hand):** the same, with the list
+      still moving in its middle when the letter is typed → the highlight stays on the typed match while the list drifts
+      on; about 200 ms after the last wheel event the list scrolls once, back to the match; Enter picks it.
+
+      *(Walked 2026-12-02, as row 14: 2 keydowns. The match kept the highlight in both, and the list scrolled back to it
+      203 and 204 ms after the last wheel event. Enter was read after one of the two and picked the match.)*
+- [x] 16. **A control (macOS, by hand):** a letter typed after the list has been still for a second → the typed match
+      keeps the highlight, as in row 7, and the engine's move at the resting position is not taken.
+
+      *(Walked 2026-12-02, as row 14: 1 keydown, not three. The list's last scroll was 1.17 s before the key; the last
+      wheel event, a tail that scrolled nothing, was 512 ms before it. The match took the highlight and kept it; the
+      engine's move 253 ms after the key was not taken.)*
+- [x] 17. **A new swipe after a pause (macOS, by hand):** a second or more after a typed match, a new swipe over the
+      list → the option under the pointer becomes the active one, as in row 9.
+
+      *(Walked 2026-12-02, as row 14: 1 keydown read in full. The swipe came 6.4 s after the key; the engine's move
+      after it gave the highlight to the option under the pointer, and Enter picked that option. In three more keydowns
+      a new swipe followed the key and the next letter came before any move of the engine, so they show nothing either
+      way.)*
 
 Known and accepted (`docs/plans/open-items.md` §Q): after a key in the open list, or a letter that types a shut list
 open, the first real move can be only noted and the second takes the option. Do not fail rows 8 or 11 for that; those

@@ -2809,7 +2809,8 @@ branch: run 41032359500, green on three OS.
 Items set aside in September walks and reviews and never given a row. They sat only in a Claude memory note until it was
 pruned on 2026-11-30; the owner ruled on each that day. The first four rows are the two that were fixed and walked on
 2026-12-01, and two items from their review that the owner closed on 2026-12-01; the fifth is the walk on macOS of
-2026-12-02; the rows after it were read from the code, not walked. A squash map ends the section.
+2026-12-02, and the sixth a trackpad's coast, fixed and walked that day; the rows after them were read from the code,
+not walked. A squash map ends the section.
 
 - **Settings took a git older than 2.24** — fixed 2026-12-01. Settings › Git › *Path* and *Locate git…* now refuse such
   a git with the reason (*Found git version 2.23.0, which is older than the required git 2.24.*) and save nothing, so
@@ -2821,10 +2822,11 @@ pruned on 2026-11-30; the owner ruled on each that day. The first four rows are 
 - **A resting pointer took over a list's typed match** — fixed 2026-12-01, where it reproduced. On Linux (WebKitGTK
   2.52.6) the engine follows a scroll with a mouse move of its own at the pointer's position, and the option under it
   took the highlight from the typed match, 3 of 3 with a real pointer; Windows (WebView2 158) sends no such move and
-  never showed it. Now a key in an open `Select` holds the highlight until the pointer really moves or the wheel is
-  used. Walked on both VMs: smoke group CC, rows 7–12 (rows 9 and 10 on Linux only). What the fix leaves is in
-  `open-items.md` §Q (one move ignored after a key) and §AY (a trackpad, the wheel on Windows); macOS is the fifth row
-  here. *Item 7 of the 2026-11-30 triage; the same plan and walk record.*
+  never showed it. Now a key in an open `Select` holds the highlight until the pointer really moves or the wheel is used
+  (since 2026-12-02: or a wheel scroll starts; the sixth row here). Walked on both VMs: smoke group CC, rows 7–12 (rows
+  9 and 10 on Linux only). What the fix leaves is in `open-items.md` §Q (one move ignored after a key) and §AY (the
+  wheel on Windows); macOS and the trackpad are the fifth and sixth rows here. *Item 7 of the 2026-11-30 triage; the
+  same plan and walk record.*
 - **No automated test covers the order inside `set_git_path`** (refuse, then store) — accepted and closed 2026-12-01,
   the owner. The repository has no harness for commands. Three independent reviewers read the fix and none found the
   order wrong, and smoke group CC's rows 1 and 2 show the order in the app: nothing is saved after a refusal. Not taken:
@@ -2839,9 +2841,25 @@ pruned on 2026-11-30; the owner ruled on each that day. The first four rows are 
   WKWebView): smoke group CC, rows 1–12, pass, on a debug build of `1c2ccbfb` that carried a walk probe, the session
   there having no WebDriver for the app's webview. WKWebView sends the same move as WebKitGTK, about 100 ms after a
   scroll that a key or the wheel causes and none after a key opens a list, and the fix holds against it. Not walked: the
-  fault before the fix, so that macOS had it is reasoned from that move. The trackpad row stays open; it was measured
-  later that day, and there the typed match is lost (`open-items.md` §AY). *Deferred 2026-12-01 in `open-items.md` §AY;
-  walk record `docs/archive/walks/2026-12-02-group-cc-macos-walk.md`.*
+  fault before the fix, so that macOS had it is reasoned from that move. The trackpad's coast was measured after that
+  walk, and there the typed match was lost; it is the next row. *Deferred 2026-12-01 in `open-items.md` §AY; walk record
+  `docs/archive/walks/2026-12-02-group-cc-macos-walk.md`.*
+- **A trackpad still coasting when a key is typed in a list** — fixed 2026-12-02 (the owner's ruling that day: fix it,
+  in full). Measured on the owner's Mac on a build of `1c2ccbfb`: a letter typed while a swipe's wheel events were still
+  arriving lost its typed match on 7 of 9 keydowns. Every wheel event released the hold a key sets (read from the code),
+  and the engine's move at the resting pointer then took the highlight. Now a wheel event less than 200 ms after the one
+  before continues a scroll and leaves the hold; a wheel event that starts a scroll hands the highlight back to the
+  pointer, as before; and 200 ms after the last wheel event of a scroll that went on under a hold, the list scrolls the
+  active option into view. The page cannot stop the scroll itself, so the list can show other options until then. Walked
+  on `9b05314c`: by the owner's hand on the Mac's trackpad the match kept the highlight in 13 of 13 keydowns typed
+  during a coast, 11 at an end of the list and 2 in its middle, and in 12 of them the list scrolled to the match once
+  the wheel events had stopped, with the match in view after it (in the 13th it was in view already); scripted with a
+  real wheel on both VMs, 3 of 3 on Windows and 6 of 6 on Linux; smoke group CC, rows 7–12 again on all three and the
+  new rows 13–17. Not walked: Enter after a coast at an end of the list; the control and the new swipe after a pause
+  more than once each by hand; a touchpad on Linux or Windows, a mouse that coasts, another Mac trackpad. What the fix
+  leaves the owner accepted that day: three rows in `open-items.md` §Q. *Deferred 2026-12-01 in `open-items.md` §AY;
+  plan `docs/archive/plans/2026-12-02-select-trackpad-coast-plan.md`, walk record
+  `docs/archive/walks/2026-12-02-select-trackpad-coast-walk.md`.*
 - **Reset is offered on an unborn branch** — accepted, by design. On a branch with no commit yet the commit menu
   still shows *Reset HEAD to here…* (`RevisionGrid.tsx`; the Reset item has no condition), and picking it points the
   branch at that commit, as `git reset` does on the command line. The label says "HEAD" because an unborn branch has
@@ -2877,3 +2895,9 @@ throwaway worktree), and then deleted, on GitHub as well:
   `c2ca85ea`, `efd5a84f` (its plan part), `5152a158`.
 - The walks' builds: `efd5a84f` has the squashed code as is, only docs changed after it. `fe8e4ca5` has the git floor's
   code as is, and the list's code from before `eb911d6a`; `main` has the list's code only in its final form.
+
+**The trackpad fix's branch.** The walk record, smoke group CC, the trackpad row above and four rows in `open-items.md`
+§Q cite `9b05314c`, the tip of the branch `select-trackpad-coast` as it was walked; that commit is not on the squashed
+branch. The branch was squashed into two commits on 2026-12-02 (tree identical, rehearsed in a throwaway worktree):
+`93fdef73`, the code and its tests, as it was; and one docs commit ← `9b05314c`, `2aa5e994` and the commit of the triage
+rulings. `9b05314c` has the code of `93fdef73` as is; only a doc changed in it.
