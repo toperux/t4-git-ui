@@ -2901,3 +2901,18 @@ throwaway worktree), and then deleted, on GitHub as well:
 branch. The branch was squashed into two commits on 2026-12-02 (tree identical, rehearsed in a throwaway worktree):
 `93fdef73`, the code and its tests, as it was; and one docs commit ← `9b05314c`, `2aa5e994` and the commit of the triage
 rulings. `9b05314c` has the code of `93fdef73` as is; only a doc changed in it.
+
+## AZ. Added 2026-12-03 — the walk tips' move into the smoke docs: accepted, closed
+
+One item noticed while the tips of the September and October walks were checked and moved into `docs/smoke/smoke-cdp.md`
+(plan `docs/archive/plans/2026-12-03-walk-tips-plan.md`). The owner accepted it on 2026-12-03 with no reopen trigger.
+The two other items of that triage were fixed in the same commit.
+- **A dated selector in `smoke-cdp.md`** — accepted 2026-12-03, the owner. The paragraph *Never select a toolbar button
+  by position* says that `[role="toolbar"][aria-label="Repository"] > button:first-of-type` resolves to **Pull**. Most
+  toolbar controls have since got a wrapper of their own (a `<span role="none">`, `DisabledHint.tsx`); the one button
+  left as a direct child of the toolbar is the *Branch filter* of the History view (the app's own Select, `Toolbar.tsx`;
+  not there at the narrowest toolbar tier). So that selector resolves to the Branch filter in the History view and to
+  nothing elsewhere: read in the source, not run in the app. The paragraph is the account of a walk of 2026-09-11, the
+  selector is its example of what not to do, and the rule it gives still stands. The owner ruled on a report that said
+  the selector matched no button; the review found the Branch filter after the ruling, and the owner was told the same
+  day. *Not one of the tips; the paragraph was in the doc before the move.*

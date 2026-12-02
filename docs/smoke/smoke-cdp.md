@@ -223,11 +223,16 @@ CDP_HOST=$(wsb ip --id <id>):9223 node docs/smoke/cdp.mjs --eval "document.title
   `[role="listbox"][aria-label="Recent repositories"] [role="option"]`.
 - Commit grid: `[role="grid"][aria-label="Commits"] [role="row"]` — row 0 is the header, row 1 is
   the working-tree row when the tree is dirty (or a merge is still to be committed).
-- Banners: `[class*="banner"]` with buttons `Abort`, `Commit merge`, `Open commit panel`,
-  `Continue`.
-- Toolbar: `button` with text `Commit` (`disabled` + `title="No changes"` on a clean tree,
-  `title="Merge to commit"` mid-merge), `Branch` › menu items `Create branch…` / `Checkout…` /
-  `Merge…` / `Rebase…`; the Merge dialog's combobox is `button[aria-label="Branch to merge"]`.
+- Banners: `[class*="banner"]`. Their buttons (read in `banners.ts` on 2026-12-03): a merge has `Abort` and
+  `Commit merge`; a rebase, `Abort`, `Skip` and `Continue`; a cherry-pick or a revert, `Abort` and `Commit`; a bisect,
+  `Good`, `Bad`, `Skip` and `Reset`, and `Reset` alone until a good and a bad commit are both marked; a detached HEAD
+  with nothing in progress, `Create branch…`, and before it `Checkout <branch>` when there is a local branch to offer
+  (`main`, else `master`, else the first one); open conflicts, `Open commit panel`, in every view but the changes view.
+  More than one banner can show at once (a merge and its conflicts), and while an operation runs every banner button is
+  disabled but `Commit merge`, `Commit` and `Open commit panel`.
+- Toolbar: it has no Commit button (read in the source on 2026-12-03): *Commit…* is an item of the repository menu, and
+  the commit panel and the commit dialog each have a `Commit` button. `Branch` › menu items `Create branch…` /
+  `Checkout…` / `Merge…` / `Rebase…`; the Merge dialog's combobox is `button[aria-label="Branch to merge"]`.
 - Commit panel: list mode (the default) is `[role="listbox"][aria-label="Unstaged files"]` /
   `"Staged files"` with `[role="option"]`; tree mode is `[role="tree"]` with `[role="treeitem"]`
   (an item's text is glyph + name + stats, e.g. `Mhunks.txt+3−1`, so match the name with
@@ -254,6 +259,63 @@ CDP_HOST=$(wsb ip --id <id>):9223 node docs/smoke/cdp.mjs --eval "document.title
   prompt in a second tab that CDP can neither answer nor close, and the call hangs. The `Copied …`
   toast carries the copied text as its detail; read that instead.
 - Panels: `[data-panel]`.
+
+More of the same, moved here on 2026-12-03 from the notes of the walks of September and October 2026. Each was read
+again in the source that day unless it says *not re-tested*; such a bullet stands as the walk of that time found it, so
+check it before relying on it.
+
+- **The commit dialog has its own copy of both file lists** and of their header buttons, and while the changes view
+  shows a dirty tree the commit panel stays mounted behind it, first in the DOM. An unscoped
+  `document.querySelector('[aria-label="Unstaged files"]')` therefore finds the panel's list, behind the dialog. Scope
+  to `[role="dialog"]`.
+- **The tree mode is remembered.** *Show as tree* is kept in `localStorage.commitFileListMode`, one value for the panel
+  and the dialog. In tree mode the file lists have no `[role="listbox"]` and no `[role="option"]`, so those selectors
+  return null: read the mode before a row that needs one of the two.
+- **A banner's button comes before the panel's.** With a cherry-pick or a revert to commit the banner has `Abort` and
+  `Commit`; with a merge, `Abort` and `Commit merge`. The banners are above the commit panel in the DOM, so a text match
+  on `Commit` finds the banner's button before the panel's. Tag the one you mean and click the tag (`--tag` here; on
+  Linux the tagging recipe of `smoke-linux.md` § 3). Match the whole text, too (`/^Commit$/`): a match on part of it
+  also fits `Commit merge` and `Commit & Push`, the button beside the `Commit` of the panel and of the dialog, which
+  commits and then opens the Push dialog.
+- **A toolbar button's text carries its count.** With two commits to push, Push's `textContent` is `Push2`; Pull carries
+  the count of commits behind the same way. Match `/^Push/`, not the whole text.
+- **The app's own Select** (Settings › *Diff & merge* › *Diff tool* is one): the trigger is
+  `button[role="combobox"][aria-label="Diff tool"]`, and the list is `[role="listbox"][aria-label="Diff tool"]` with
+  `[role="option"]` items. The list is in the DOM only while it is open, and at the end of `body`, not inside the
+  dialog: a query scoped to `[role="dialog"]` misses it. *Not re-tested:* the first click on the trigger just after its
+  dialog opened could be swallowed (September 2026; the Select has changed since). Check that the list is there, and
+  click again if it is not.
+- **Escape, with a Select in a dialog.** While the list is open, Escape shuts the list and the dialog stays. With the
+  list shut, Escape closes the dialog, also when the Select has the focus. A busy dialog does not close on Escape.
+- **Interactive rebase dialog.** A commit row's action is a Select,
+  `[role="combobox"][aria-label="Action for <short hash>"]`; a merge row has none. There is one message field for the
+  whole dialog, `textarea[aria-label="Message for <short hash>"]`, labelled with the short hash of the first commit of
+  the selected row's group. It is there only while a commit row is selected whose group needs a message: its first
+  commit set to `reword`, or a later one set to `squash`, and that first commit not dropped.
+- **The output dock.** `Ctrl+Shift+R` opens the *Run git command* dialog, whose input is
+  `input[aria-label="Git command"]`, not the dock, whose own input, `input[aria-label="Run git command"]`, is there
+  while the dock is open. A command run from that dialog opens the dock by itself, 200 px high unless the dock was
+  dragged to another height before, so a click on the dock's toggle (`[data-dock-toggle]`) right after closes it. With
+  no dialog open, ``Ctrl+` `` toggles the dock too. The toggle works before any command has run; the walk notes of
+  September 2026 have it disabled until then.
+- **Hover hints are native `title` tooltips,** drawn by the OS outside the page; the app has no tooltip component of its
+  own. A script can show which element is under the pointer and what its `title` says, never that the tooltip was
+  painted: that is a hand look.
+- **To measure in the other theme,** change it through Settings › General › `button[aria-label="Theme"]` (*Light*,
+  *Dark*, *Follow system*) and put it back after: the choice goes into the profile's localStorage and into
+  `recents.json` in the store folder, which every build shares. The toolbar's theme toggle is the app's switch too, but
+  it only sets light or dark: going back to *Follow system* needs Settings. Setting `data-theme` on `documentElement`
+  from a script is not the app's switch: the app's own idea of the theme and the stored choice stay as they were, and
+  the app sets the attribute again at its next theme change. *Not re-tested:* in September 2026 a pill's colours came
+  back byte-identical across such a flip; nothing in today's source explains that.
+- **A letter typed for a type-ahead** needs a name in the fixture that it matches (in the app's Select: one that starts
+  with it, else one that contains it). Read the fixture's script before picking the letter.
+- **When a key does nothing,** look at what the page received (a `keydown` listener installed through the driver's eval
+  step) before suspecting the feature.
+- **Right-click menus,** *not re-tested:* a menu could fail to open on the first try just after a heavy render
+  (September 2026). Try again after about 500 ms.
+- **After two blind tries at the same failure, instrument the build** instead of guessing a third time: a temporary log
+  on `window`, read back through the driver's eval step, settled one such case in a single run. Take it out again after.
 
 Two traps that cost a walk on 2026-09-11, both of which look like something else:
 
@@ -310,6 +372,54 @@ hunk confirm: **Cancel** kept the edit and **Discard** reverted it.
   `WM_CLOSE` is ignored, and CDP dies (diagnosed in BO 12.2, `GetGUIThreadInfo` flags `0xc`). Focus a window with
   `AttachThreadInput` + `SetForegroundWindow` instead, and check `GetGUIThreadInfo` flags read 0 before a launch
   (group BO 12, round 2, 2026-10-05).
+
+## Proof outside the page
+
+What the walks used as evidence, and what misled them. Moved here on 2026-12-03 from the notes of the walks of September
+and October 2026. *Run* marks what was run again that day, with git 2.55.0.windows.1 in Git Bash (MSYS runtime 3.6.9);
+*not re-tested* marks what stands as the walk of that time found it. All of it was run or read on Windows; the git
+bullets are expected to hold on Linux too, and the bullet on the installed exe is for Windows only.
+
+- **Is a conflict still open?** Ask `git ls-files -u <path>`: it prints the path's stages while the conflict is open
+  (three lines for a file changed on both sides) and nothing once it is resolved and staged (run).
+  `git diff --cached --name-only` lists the path both times; only `--name-status` tells the two apart, `U` then `M`
+  (run).
+- **A staged new file blocks a true merge.** `git merge` refuses, with *Your local changes to the following files would
+  be overwritten by merge*, while a new file is staged, even one that neither side of the merge has; a fast-forward goes
+  through (run). Unstage the file, merge, and add it again.
+- **A rewound submodule and `commit -a`.** In a fixture with submodules (`bd2-fixture.sh`, `linked-fixture.sh`),
+  `git commit -a` in the parent records a submodule at the commit it is on now (run, with one submodule), so a pointer
+  rewound for a row is committed as rewound; that the row then has nothing left to update is reasoned, not run. Rewind
+  the submodules last, as `bd2-fixture.sh` does.
+- **The `work` fixture's `slow` remote** answers after 60 s: `remote.slow.uploadpack` is a script that sleeps first
+  (read in both fixture scripts). *Not re-tested:* that held up the tag rows, whose check asks every remote; the walk
+  removed the remote for them and added it back after, with that setting.
+- **On Windows an installed exe is not the built exe,** *not re-tested:* Tauri patches the exe for each bundle type, so
+  the installed `t4-git-ui.exe` and `target/release/t4-git-ui.exe` differ, and a hash comparison fails on a good
+  install. Compare the modified time, or check the behaviour.
+- **An external diff or merge tool on Windows** is started by the app itself, with no shell in between (read in
+  `crates/git-core/src/tools.rs`), so `Win32_Process` shows it with the app's pid as its parent and with its whole
+  command line. That is how the two sides handed to a tool were checked. On Linux and macOS the tool is started through
+  `sh -c`.
+
+## Shell traps on Windows
+
+From the same walk notes, moved here on 2026-12-03, with the same marks: *run* (that day, in Git Bash) and
+*not re-tested*.
+
+- **Git Bash rewrites an argument that starts with a slash** before a Windows program sees it: `/S` arrives as `S:/`,
+  and as `/S` with `MSYS2_ARG_CONV_EXCL='*'` set for the command (run). So start a silent install as
+  `MSYS2_ARG_CONV_EXCL='*' "<setup>.exe" /S`. *Not re-tested:* a setup started with a bare `/S` opened its wizard, and
+  the silent install looked like a hang; a setup process whose memory stayed the same for 90 s was that wizard waiting,
+  not a stuck install.
+- **A path with `[` in it is not rewritten.** `/c/tmp/ab/x` arrives as `C:/tmp/ab/x`, and `/c/tmp/[ab]/x` arrives as it
+  was written (run, with these two paths). Write such a path as `C:/…`.
+- *Not re-tested:* `Start-Process -Wait` on a setup run with `/R` returns only when the app that the setup started again
+  exits, and `taskkill` without `/F` does not close the app.
+- *Not re-tested:* `node docs/smoke/cdp.mjs … | grep …` can print nothing at all: node died at exit on a libuv assertion
+  and the piped output was lost. Send the output to a file and read the file.
+- *Not re-tested:* the Playwright MCP server's screenshot `filename` only writes under the repository, into
+  `.playwright-mcp/`, the folder *Fixture and cleanup* says to delete.
 
 
 ## Fixture and cleanup

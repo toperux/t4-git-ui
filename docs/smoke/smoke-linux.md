@@ -150,8 +150,9 @@ node docs/smoke/wd.mjs start "$PWD/target/debug/t4-git-ui"
 
 ## 3. Drive
 
-The DOM is the one `smoke-cdp.md` § *Selectors that hold* describes, and its traps apply too. Carry
-`document.title` in every measurement, and never select a toolbar button by position.
+The DOM is the one `smoke-cdp.md` § *Selectors that hold* describes, and its traps apply too; so does its § *Proof
+outside the page*, the bullet on the installed exe aside. Carry `document.title` in every measurement, and never select
+a toolbar button by position.
 
 - **The grid is virtualized**, so `:nth-child` misses. Tag the row, then act on the tag, clearing old
   tags first:
