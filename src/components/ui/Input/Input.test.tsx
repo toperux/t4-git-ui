@@ -86,6 +86,25 @@ function Branches({ onChange = () => {} }: { onChange?: (v: string) => void }) {
   );
 }
 
+/**
+ * Fake timers on a frozen clock, for the wheel's runs, and a stub for the `scrollIntoView` jsdom lacks. The effect on
+ * the active option calls the stub too, on every key: a case clears it after its keys.
+ */
+function coasting(run: (scroll: ReturnType<typeof vi.fn>) => void) {
+  vi.useFakeTimers();
+  vi.setSystemTime(0);
+  const scroll = vi.fn();
+  const had = Object.getOwnPropertyDescriptor(Element.prototype, "scrollIntoView");
+  Element.prototype.scrollIntoView = scroll;
+  try {
+    run(scroll);
+  } finally {
+    if (had) Object.defineProperty(Element.prototype, "scrollIntoView", had);
+    else delete (Element.prototype as Partial<Element>).scrollIntoView;
+    vi.useRealTimers();
+  }
+}
+
 describe("Select", () => {
   it("shows the selected option and opens the list on click", () => {
     const { getByRole, queryByRole, getAllByRole } = render(<Harness />);
@@ -324,6 +343,263 @@ describe("Select", () => {
     fireEvent.wheel(opts[4]);
     fireEvent.mouseMove(opts[2], { clientX: 10, clientY: 10 });
     expect(combo.getAttribute("aria-activedescendant")).toBe(opts[2].id);
+  });
+
+  it("a letter typed while a wheel scroll is still running keeps its match: the move after the scroll does not take it", () => {
+    coasting(() => {
+      const { getByRole, getAllByRole } = render(<Branches />);
+      const combo = getByRole("combobox", { name: "Branch" });
+      fireEvent.click(combo);
+      const opts = getAllByRole("option");
+
+      fireEvent.mouseMove(opts[4], { clientX: 10, clientY: 10 });
+      fireEvent.wheel(opts[4]);
+      vi.advanceTimersByTime(50);
+      fireEvent.keyDown(combo, { key: "f" });
+      // A trackpad's coast goes on past the key: this event continues the scroll the one before began.
+      vi.advanceTimersByTime(100);
+      fireEvent.wheel(opts[4]);
+      fireEvent.mouseMove(opts[2], { clientX: 10, clientY: 10 });
+      expect(combo.getAttribute("aria-activedescendant")).toBe(opts[1].id);
+    });
+  });
+
+  it("a typed match keeps the highlight for as long as the wheel scroll it was typed in goes on", () => {
+    coasting(() => {
+      const { getByRole, getAllByRole } = render(<Branches />);
+      const combo = getByRole("combobox", { name: "Branch" });
+      fireEvent.click(combo);
+      const opts = getAllByRole("option");
+
+      fireEvent.mouseMove(opts[4], { clientX: 10, clientY: 10 });
+      fireEvent.wheel(opts[4]);
+      vi.advanceTimersByTime(50);
+      fireEvent.keyDown(combo, { key: "f" });
+      vi.advanceTimersByTime(100);
+      fireEvent.wheel(opts[4]);
+      // Each event less than 200 ms after the one before, a second and more in all.
+      for (let n = 0; n < 8; n++) {
+        vi.advanceTimersByTime(150);
+        fireEvent.wheel(opts[4]);
+        fireEvent.mouseMove(opts[n % 2 ? 2 : 3], { clientX: 10, clientY: 10 });
+        expect(combo.getAttribute("aria-activedescendant")).toBe(opts[1].id);
+      }
+    });
+  });
+
+  it("after a typed match, a wheel 200 ms or more after the last one starts a new scroll and hands the highlight back", () => {
+    coasting(() => {
+      const { getByRole, getAllByRole } = render(<Branches />);
+      const combo = getByRole("combobox", { name: "Branch" });
+      fireEvent.click(combo);
+      const opts = getAllByRole("option");
+
+      fireEvent.mouseMove(opts[4], { clientX: 10, clientY: 10 });
+      fireEvent.wheel(opts[4]);
+      vi.advanceTimersByTime(50);
+      fireEvent.keyDown(combo, { key: "f" });
+      vi.advanceTimersByTime(100);
+      fireEvent.wheel(opts[4]);
+      fireEvent.mouseMove(opts[2], { clientX: 10, clientY: 10 });
+      expect(combo.getAttribute("aria-activedescendant")).toBe(opts[1].id);
+
+      vi.advanceTimersByTime(200);
+      fireEvent.wheel(opts[4]);
+      fireEvent.mouseMove(opts[3], { clientX: 10, clientY: 10 });
+      expect(combo.getAttribute("aria-activedescendant")).toBe(opts[3].id);
+    });
+  });
+
+  it("a second key in the middle of a wheel scroll keeps the highlight on its match through the rest of the scroll", () => {
+    coasting(() => {
+      const { getByRole, getAllByRole } = render(<Branches />);
+      const combo = getByRole("combobox", { name: "Branch" });
+      fireEvent.click(combo);
+      const opts = getAllByRole("option");
+
+      fireEvent.mouseMove(opts[4], { clientX: 10, clientY: 10 });
+      fireEvent.wheel(opts[4]);
+      vi.advanceTimersByTime(50);
+      fireEvent.keyDown(combo, { key: "f" });
+      vi.advanceTimersByTime(100);
+      fireEvent.wheel(opts[4]);
+      vi.advanceTimersByTime(50);
+      fireEvent.keyDown(combo, { key: "ArrowDown" });
+      expect(combo.getAttribute("aria-activedescendant")).toBe(opts[2].id);
+      for (let n = 0; n < 3; n++) {
+        vi.advanceTimersByTime(100);
+        fireEvent.wheel(opts[4]);
+        fireEvent.mouseMove(opts[3], { clientX: 10, clientY: 10 });
+        expect(combo.getAttribute("aria-activedescendant")).toBe(opts[2].id);
+      }
+    });
+  });
+
+  it("200 ms after the last wheel event of a scroll that went on past a typed match, the list shows the match again", () => {
+    coasting((scroll) => {
+      const { getByRole, getAllByRole } = render(<Branches />);
+      const combo = getByRole("combobox", { name: "Branch" });
+      fireEvent.click(combo);
+      const opts = getAllByRole("option");
+
+      fireEvent.mouseMove(opts[4], { clientX: 10, clientY: 10 });
+      fireEvent.wheel(opts[4]);
+      vi.advanceTimersByTime(50);
+      fireEvent.keyDown(combo, { key: "f" });
+      scroll.mockClear();
+      vi.advanceTimersByTime(100);
+      fireEvent.wheel(opts[4]);
+      vi.advanceTimersByTime(100);
+      fireEvent.wheel(opts[4]);
+      vi.advanceTimersByTime(199);
+      expect(scroll).not.toHaveBeenCalled();
+      vi.advanceTimersByTime(1);
+      expect(scroll).toHaveBeenCalledTimes(1);
+      expect(scroll).toHaveBeenCalledWith({ block: "nearest" });
+      expect(scroll.mock.contexts[0]).toBe(opts[1]);
+    });
+  });
+
+  it("a real move during the wheel scroll hands the highlight to the pointer, and the list is not brought back to the match", () => {
+    coasting((scroll) => {
+      const { getByRole, getAllByRole } = render(<Branches />);
+      const combo = getByRole("combobox", { name: "Branch" });
+      fireEvent.click(combo);
+      const opts = getAllByRole("option");
+
+      fireEvent.mouseMove(opts[4], { clientX: 10, clientY: 10 });
+      fireEvent.wheel(opts[4]);
+      vi.advanceTimersByTime(50);
+      fireEvent.keyDown(combo, { key: "f" });
+      vi.advanceTimersByTime(100);
+      fireEvent.wheel(opts[4]);
+      fireEvent.mouseMove(opts[3], { clientX: 10, clientY: 20 });
+      expect(combo.getAttribute("aria-activedescendant")).toBe(opts[3].id);
+      scroll.mockClear();
+      vi.advanceTimersByTime(200);
+      expect(scroll).not.toHaveBeenCalled();
+    });
+  });
+
+  it("with no key pressed, the list is not scrolled back when a wheel scroll stops", () => {
+    coasting((scroll) => {
+      const { getByRole, getAllByRole } = render(<Branches />);
+      const combo = getByRole("combobox", { name: "Branch" });
+      fireEvent.click(combo);
+      const opts = getAllByRole("option");
+      scroll.mockClear();
+
+      fireEvent.wheel(opts[4]);
+      vi.advanceTimersByTime(100);
+      fireEvent.wheel(opts[4]);
+      vi.advanceTimersByTime(100);
+      fireEvent.wheel(opts[4]);
+      vi.advanceTimersByTime(200);
+      expect(scroll).not.toHaveBeenCalled();
+    });
+  });
+
+  it("a key pressed after the last wheel event of the scroll is the option the list returns to", () => {
+    coasting((scroll) => {
+      const { getByRole, getAllByRole } = render(<Branches />);
+      const combo = getByRole("combobox", { name: "Branch" });
+      fireEvent.click(combo);
+      const opts = getAllByRole("option");
+
+      fireEvent.mouseMove(opts[4], { clientX: 10, clientY: 10 });
+      fireEvent.wheel(opts[4]);
+      vi.advanceTimersByTime(50);
+      fireEvent.keyDown(combo, { key: "f" });
+      vi.advanceTimersByTime(100);
+      fireEvent.wheel(opts[4]);
+      vi.advanceTimersByTime(100);
+      fireEvent.keyDown(combo, { key: "ArrowDown" });
+      scroll.mockClear();
+      vi.advanceTimersByTime(100);
+      expect(scroll).toHaveBeenCalledTimes(1);
+      expect(scroll.mock.contexts[0]).toBe(opts[2]);
+    });
+  });
+
+  it("the return after a wheel scroll does nothing once the list is closed", () => {
+    coasting((scroll) => {
+      const { getByRole, getAllByRole } = render(<Branches />);
+      const combo = getByRole("combobox", { name: "Branch" });
+      fireEvent.click(combo);
+      const opts = getAllByRole("option");
+
+      fireEvent.mouseMove(opts[4], { clientX: 10, clientY: 10 });
+      fireEvent.wheel(opts[4]);
+      vi.advanceTimersByTime(50);
+      fireEvent.keyDown(combo, { key: "f" });
+      vi.advanceTimersByTime(100);
+      fireEvent.wheel(opts[4]);
+      fireEvent.keyDown(combo, { key: "Escape" });
+      scroll.mockClear();
+      vi.advanceTimersByTime(200);
+      expect(scroll).not.toHaveBeenCalled();
+    });
+  });
+
+  it("the return after a wheel scroll does nothing once the list is closed and gone", () => {
+    coasting((scroll) => {
+      const { getByRole, getAllByRole, unmount } = render(<Branches />);
+      const combo = getByRole("combobox", { name: "Branch" });
+      fireEvent.click(combo);
+      const opts = getAllByRole("option");
+
+      fireEvent.mouseMove(opts[4], { clientX: 10, clientY: 10 });
+      fireEvent.wheel(opts[4]);
+      vi.advanceTimersByTime(50);
+      fireEvent.keyDown(combo, { key: "f" });
+      vi.advanceTimersByTime(100);
+      fireEvent.wheel(opts[4]);
+      fireEvent.keyDown(combo, { key: "Escape" });
+      unmount();
+      scroll.mockClear();
+      expect(() => vi.advanceTimersByTime(200)).not.toThrow();
+      expect(scroll).not.toHaveBeenCalled();
+    });
+  });
+
+  it("the return after a wheel scroll does nothing in a list shut and opened again by a click", () => {
+    coasting((scroll) => {
+      const { getByRole, getAllByRole } = render(<Branches />);
+      const combo = getByRole("combobox", { name: "Branch" });
+      fireEvent.click(combo);
+      const opts = getAllByRole("option");
+
+      fireEvent.mouseMove(opts[4], { clientX: 10, clientY: 10 });
+      fireEvent.wheel(opts[4]);
+      vi.advanceTimersByTime(50);
+      fireEvent.keyDown(combo, { key: "f" });
+      vi.advanceTimersByTime(100);
+      fireEvent.wheel(opts[4]);
+      fireEvent.keyDown(combo, { key: "Escape" });
+      fireEvent.click(combo);
+      scroll.mockClear();
+      vi.advanceTimersByTime(200);
+      expect(scroll).not.toHaveBeenCalled();
+    });
+  });
+
+  it("after a typed match, a wheel event dated before the last one by a clock set back starts a new scroll", () => {
+    coasting(() => {
+      vi.setSystemTime(1000);
+      const { getByRole, getAllByRole } = render(<Branches />);
+      const combo = getByRole("combobox", { name: "Branch" });
+      fireEvent.click(combo);
+      const opts = getAllByRole("option");
+
+      fireEvent.mouseMove(opts[4], { clientX: 10, clientY: 10 });
+      fireEvent.wheel(opts[4]);
+      fireEvent.keyDown(combo, { key: "f" });
+      // 300 ms before the last one: no run, however far back.
+      vi.setSystemTime(700);
+      fireEvent.wheel(opts[4]);
+      fireEvent.mouseMove(opts[2], { clientX: 10, clientY: 10 });
+      expect(combo.getAttribute("aria-activedescendant")).toBe(opts[2].id);
+    });
   });
 
   it("the first move after Alt+↓ opened the list takes its option at once", () => {

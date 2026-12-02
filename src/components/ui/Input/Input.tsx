@@ -97,6 +97,11 @@ function useDropPosition(open: boolean, anchor: RefObject<HTMLElement | null>, l
   return pos;
 }
 
+// A wheel event closer than this to the one before continues the same scroll. Chosen for margin: on a Mac trackpad the
+// events of one scroll were measured up to 67 ms apart, and in one case more than 71 ms apart across a key typed during
+// it.
+const WHEEL_RUN_GAP = 200;
+
 /**
  * Select (style guide `Select`): input anatomy + chevron, list drawn by the app. A native `<select>`
  * popup is an OS window that ignores the page theme — light-on-dark inside the dark app on Windows.
@@ -115,10 +120,14 @@ export function Select({ value, onChange, children, disabled, autoFocus, classNa
   const pos = useDropPosition(open, btn, list);
   const typed = useRef({ text: "", at: 0 });
   // The last pointer position an option saw since the list opened, and whether a key holds the highlight: in this
-  // opening one moved it, or typed the list open onto a match, and no real move or wheel has come since. See the
-  // options' onMouseMove.
+  // opening one moved it, or typed the list open onto a match, and no real move or wheel that starts a scroll has come
+  // since. `wheelAt` is the time of the last wheel event over the list, and `settle` the timer that scrolls the active
+  // option back into view once a scroll that went on under the hold has stopped. See the options' onMouseMove and the
+  // listbox's onWheel.
   const pointer = useRef<{ x: number; y: number } | null>(null);
   const keyed = useRef(false);
+  const wheelAt = useRef(-Infinity);
+  const settle = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   // The list is placed once, from the field's rect: close it rather than let it drift.
   useEffect(() => {
@@ -326,9 +335,23 @@ export function Select({ value, onChange, children, disabled, autoFocus, classNa
             style={{ left: pos?.left ?? -9999, top: pos?.top ?? -9999, width: pos?.width }}
             // Keeps focus on the trigger: a click in here must not blur (and so close) the list.
             onMouseDown={(e) => e.preventDefault()}
-            // See the options' onMouseMove: the wheel hands the highlight back to the pointer.
+            // See the options' onMouseMove: a wheel that starts a scroll hands the highlight back to the pointer.
             onWheel={() => {
-              keyed.current = false;
+              const now = Date.now();
+              // `abs`: a clock set back must not make every later wheel event part of one run.
+              const run = Math.abs(now - wheelAt.current) < WHEEL_RUN_GAP;
+              wheelAt.current = now;
+              if (!keyed.current) return;
+              if (!run) {
+                keyed.current = false;
+                return;
+              }
+              clearTimeout(settle.current);
+              settle.current = setTimeout(() => {
+                if (!keyed.current) return;
+                const activeId = btn.current?.getAttribute("aria-activedescendant");
+                if (activeId) document.getElementById(activeId)?.scrollIntoView?.({ block: "nearest" });
+              }, WHEEL_RUN_GAP);
             }}
           >
             {opts.map((o, i) => (
@@ -346,9 +369,12 @@ export function Select({ value, onChange, children, disabled, autoFocus, classNa
                 // move only notes where it is. With no position seen since the list opened, the first move after such a
                 // key is only noted too. A list that a key merely opened draws no such move (measured for ↓ on
                 // WebKitGTK 2.52.6), so its first move is taken. A real move hands the highlight back to the pointer,
-                // and so does a wheel over the list: the wheel is the user's own action, the move after a key's scroll
-                // is not. With no key in between, every move is taken, so where the engine sends its move after a
-                // scroll, a wheel scroll under a resting pointer keeps moving the highlight.
+                // and so does a wheel that starts a scroll over the list: the wheel is the user's own action, the move
+                // after a key's scroll is not. A wheel event less than WHEEL_RUN_GAP after the one before continues the
+                // same scroll, as a trackpad's coast does past a key typed during it, and leaves the hold; once the
+                // scroll has stopped, and if the hold still lasts, the list shows the active option again. With no key
+                // in between, every move is taken, so where the engine sends its move after a scroll, a wheel scroll
+                // under a resting pointer keeps moving the highlight.
                 onMouseMove={(e) => {
                   const last = pointer.current;
                   pointer.current = { x: e.clientX, y: e.clientY };
