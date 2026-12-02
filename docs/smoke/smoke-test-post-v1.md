@@ -3940,7 +3940,8 @@ same real input as rows 7–12. Send its wheel events from one command: separate
 and a wheel event that late starts a new scroll (on Linux, one chained `xdotool` command of `mousedown` and `mouseup`
 steps on buttons 4 and 5). Rows 14–17 need a hand on a Mac's trackpad, where a swipe's wheel events run on for up to a
 second or two (a coast); a coast cannot be scripted. The build there carries the walk probe, which logs the wheel
-events, the keys, the active option and the list's scrolls.
+events, the keys, the active option and the list's scrolls; it is kept on the owner's Mac as
+`~/t4-walk-probe-2026-12-02.patch`, made on `9b05314c`.
 
 - [x] 1. **Settings refuses an old git:** Settings › Git › *Path*, the stand-in's path, applied → the field's help line
       reads *Found git version 2.23.0, which is older than the required git 2.24.* A fetch still works, and the status

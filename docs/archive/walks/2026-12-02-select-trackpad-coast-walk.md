@@ -201,10 +201,16 @@ when asked (the 21st was its own Cmd+Q).
 - On the Mac the first launch's new probe reading looked up the wrong listbox and was always false. The session fixed
   the probe and launched again; rows 7–10 are from the first launch and rows 11–12 and the hand runs from the second.
   The session says the app's code was the same in both.
-- Kept on the machines: on the Mac the scratch clone `~/t4-cc-walk` and, in `~/t4-cc-walk-fx`, the logs `cc2.log` and
-  `cc3.log` and the per-keydown summary `hand-summary.txt`, until the owner says to delete them; on the Windows VM the
-  raw outputs in `C:\tmp\t4-sp-2f` and the report in `C:\tmp\t4-walk-cc-coast-report.md`. The Linux VM deleted its
-  fixture and left its checkout on `select-trackpad-coast`.
+- Cleaned up on 2026-12-02, after the fix had landed, on the owner's word; the Mac's session and the Windows VM's each
+  report that the owner also chose so at the machine. On the Mac the scratch clone `~/t4-cc-walk` and the folder
+  `~/t4-cc-walk-fx` are deleted, and with them the fixtures, the walk's isolated store and every log of the hand runs;
+  the walk probe is kept there as `~/t4-walk-probe-2026-12-02.patch` (three files; checked to apply on `9b05314c`, not
+  checked against a later `main`). On the Windows VM the raw outputs and screenshots in `C:\tmp\t4-sp-2f` and the report
+  `C:\tmp\t4-walk-cc-coast-report.md` are deleted, with two reports and a store backup from the earlier walks of the
+  same work, which the owner chose there; the checkout is back on `main`. The Linux VM had deleted its fixture after the
+  walk; its checkout is back on `main`, and its local branch `select-trackpad-coast`, which `git branch -d` had refused,
+  was force-deleted just after midnight, on 2026-12-03, on the owner's ruling, confirmed by the owner on the VM as its
+  session reports. With those logs, outputs and screenshots gone, the readings stand as this record has them.
 - The Windows VM's report was sent twice, the first send not being confirmed; it had arrived.
 - The walk before on the Mac is dated 2026-12-02 in its record, as this one is; the Mac session's answers call it
   yesterday, and put about 14 hours between its launches and this walk's.

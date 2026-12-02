@@ -162,11 +162,13 @@ What it shows:
   closed without a key. Reasoned by the main session from the code, not from the log: *apple* was the selected value by
   then (the Enter after K3), and a single letter typed on a shut list walks on from the selected option, so `apricot` is
   the type-ahead's own answer.
-- The full log of events is on the Mac, `~/t4-cc-walk-fx/coast.jsonl`, for as long as the fixtures are kept.
+- The full log of events is on the Mac, `~/t4-cc-walk-fx/coast.jsonl`, for as long as the fixtures are kept. It was
+  deleted with the fixtures on 2026-12-02.
 
 ## Left open
 
 - **The trackpad case** was ruled "fix it, in full" by the owner on 2026-12-02, after this record was written, and then
   fixed and walked (`docs/archive/plans/2026-12-02-select-trackpad-coast-plan.md`;
   `docs/archive/walks/2026-12-02-select-trackpad-coast-walk.md`).
-- The scratch clone and the fixtures stay on the Mac until the owner says to delete them.
+- The scratch clone and the fixtures were deleted on 2026-12-02, on the owner's word, after the trackpad fix had landed.
+  The walk probe is kept on the Mac as `~/t4-walk-probe-2026-12-02.patch`.
