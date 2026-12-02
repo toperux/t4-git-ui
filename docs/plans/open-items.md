@@ -1336,14 +1336,22 @@ was walked on 2026-12-02 (`open-items-done.md` §AY).
   and were not found in `docs/smoke/`, so the VM sessions that walk never see them. None was re-tested. To do: check
   each against the current harness, then add the ones that still hold to `smoke-cdp.md` or `smoke-linux.md`.
   **Reopen:** the next change to the smoke docs, or a walk that trips on one of them.
-- **A trackpad still coasting when a key is typed in a list** — deferred 2026-12-01 by the owner. Inferred from the
-  code, not measured: a wheel over a `Select`'s list hands the highlight back to the pointer (the owner's ruling,
-  2026-11-30), so where a trackpad's momentum arrives as wheel events after a typed key, the hold is released and
-  WebKit's move after the scroll takes the typed match again. Not on Windows, whose engine sends no such move. The VMs
-  have no trackpad. The owner's Mac has one, and the walk there on 2026-12-02 did not measure this: it needs a real
-  swipe by hand, which the walk's probe could then record. Not taken: ignoring the wheel for a time after a key, which
-  would lose a real scroll. To do: measure it. **Reopen:** a machine with a trackpad at hand for a walk (the owner's Mac
-  is one), or a report of a typed match losing its highlight.
+- **A trackpad still coasting when a key is typed in a list** — deferred 2026-12-01 by the owner as an inference from
+  the code; measured 2026-12-02 on the owner's Mac, and not ruled on since. A wheel over a `Select`'s list hands the
+  highlight back to the pointer (the owner's ruling, 2026-11-30), and a trackpad's swipe sends a run of wheel events
+  that goes on after the key. Measured by the session there (WKWebView, the built-in trackpad, swipes by the owner's
+  hand as the session reports it, a debug build of `1c2ccbfb` with a walk probe): a letter typed during such a run lost
+  its typed match on 7 of 9 keydowns, the nine being one letter in one list over three openings, not nine separate
+  trials. The match took the highlight at once; then the engine's move at the resting pointer's position took the option
+  under the pointer, about 105 ms after the key at the list's ends, and about 100 ms after the last scroll in the middle
+  of the list, where the scroll also went on after the typed jump, away from the match. Kept twice: once no scroll
+  followed the key, once the engine's move fell on the placeholder. The wheel events ran on for 0.2 to 1 s after the
+  key. Reasoned, not measured: each of those wheel events releases the hold, and at the list's ends it is the
+  overscroll's few pixels of scroll that draw the move. Not measured: whether the fingers had lifted when the key came
+  (the page cannot tell), a control run with the key typed after the list is still, a touchpad on Linux, a mouse that
+  coasts. Not on Windows, whose engine sends no such move. Not taken on 2026-12-01: ignoring the wheel for a time after
+  a key, which would lose a real scroll. To do: the owner's ruling, fix or accept. **Reopen:** open now. *From
+  `docs/archive/walks/2026-12-02-group-cc-macos-walk.md`.*
 - **On Windows a list's highlight does not follow the wheel** — deferred 2026-12-01 by the owner. Measured on the
   Windows VM (WebView2 158) at `fe8e4ca5` and `efd5a84f`: with the pointer resting on an option of a `Select`, a wheel
   scroll leaves the active option where it was, with a key before it or without. Read from the code, not walked: Enter

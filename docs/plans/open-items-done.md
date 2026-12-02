@@ -2839,9 +2839,9 @@ pruned on 2026-11-30; the owner ruled on each that day. The first four rows are 
   WKWebView): smoke group CC, rows 1–12, pass, on a debug build of `1c2ccbfb` that carried a walk probe, the session
   there having no WebDriver for the app's webview. WKWebView sends the same move as WebKitGTK, about 100 ms after a
   scroll that a key or the wheel causes and none after a key opens a list, and the fix holds against it. Not walked: the
-  fault before the fix, so that macOS had it is reasoned from that move. The trackpad row stays open (`open-items.md`
-  §AY). *Deferred 2026-12-01 in `open-items.md` §AY; walk record
-  `docs/archive/walks/2026-12-02-group-cc-macos-walk.md`.*
+  fault before the fix, so that macOS had it is reasoned from that move. The trackpad row stays open; it was measured
+  later that day, and there the typed match is lost (`open-items.md` §AY). *Deferred 2026-12-01 in `open-items.md` §AY;
+  walk record `docs/archive/walks/2026-12-02-group-cc-macos-walk.md`.*
 - **Reset is offered on an unborn branch** — accepted, by design. On a branch with no commit yet the commit menu
   still shows *Reset HEAD to here…* (`RevisionGrid.tsx`; the Reset item has no condition), and picking it points the
   branch at that commit, as `git reset` does on the command line. The label says "HEAD" because an unborn branch has

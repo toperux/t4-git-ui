@@ -8,7 +8,8 @@ were not walked*). The session on the owner's Mac was driven through a relay ses
 ticked or committed there, and the session says the owner approved the walk there. Every reading below is that session's
 own, measured there unless it says otherwise; the main session checked none of it on the machine.
 
-**Result: rows 1–12 pass.** The trackpad measurement was not made (see the end).
+**Result: rows 1–12 pass.** The trackpad measurement, made later the same day, is its own section below: a letter typed
+while the list coasts lost its typed match on 7 of 9 keydowns.
 
 ## Setup
 
@@ -96,11 +97,73 @@ Read only, the accepted limit in `docs/plans/open-items.md` §Q (one mouse move 
   (`vanilla`, where the VMs used `xigua`, so the list scrolled to 282, not 334); the wheel, 2 pixel steps of 20 px,
   where the VMs turned three notches.
 
+## The trackpad coast: the typed match is lost on 7 of 9 keydowns
+
+Measured after the walk. What the owner asked for, in the main session (this is the main session's own knowledge, not
+the report's): real swipes by hand, recorded by the probe, with no event tap and no faked swipe. It is the case of
+`docs/plans/open-items.md` §AY, *A trackpad still coasting when a key is typed in a list*, which until now was inferred
+from the code. Same build and fixture as above. The session says it was done that way: that the owner approved it there
+too, opened the list by a click, swiped with two fingers on the built-in trackpad and typed the letter. The letter was
+always `a`, whose match is `apple`, the first branch.
+
+- **Asked for:** three runs (a swipe, a letter while the list coasts, a second's wait, Enter) and one control run with
+  the letter typed after the list had been still for a second.
+- **Done:** several swipes and several `a` per opening: 9 keydowns over three openings, three Enters, and no control
+  run. So what Enter picked is known per opening, not per keydown, and the nine are not nine separate trials: one
+  letter, one list, several keys per opening, and K1 and K2 with the pointer at the same pixel.
+- **Whether each key fell in a coast:** the session says all nine did, since wheel events kept arriving after each key:
+  to between 616 and 1002 ms after it by the report's summary, though its own line for K8 gives 224 ms. The page cannot
+  tell a wheel event sent while the fingers are down from one sent after they lift, so a key typed with the fingers
+  still down is not ruled out. The owner answered "coast too short" afterwards; what was meant by it is not recorded.
+
+Times are from the key's `keydown`. On all nine the active option became `apple` at +1 to +2 ms, so the typed match
+itself worked. The wheel events after the key came about every 8 ms, their step falling to 1, then every 16 to 67 ms.
+Every wheel event of one gesture had the same option as its target.
+
+- **K1, lost** (the list at the top, overscrolling; 96 wheel events after the key, to +1002 ms; the listbox scrolled 0 →
+  −1 → 0 at +123 ms): a `mousemove` at +105 ms at the resting pixel, `isTrusted` true, over `apricot`, which became
+  active at +106 ms.
+- **K2, lost** (at the bottom, overscrolling, 362 → 369 and back to 338 at +116 ms; wheel events to +974 ms): a move at
+  +105 ms at the resting pixel took `papaya`; another at the same pixel at +208 ms took `orange`.
+- **K3, kept** (at the top, overscrolling, −49 → −59; wheel events to +927 ms; Enter at +945 ms): the move at +106 ms
+  was over the placeholder *Pick a branch*, which is not taken, so `apple` stayed. Enter put *apple* in the field.
+- **K4, lost** (top overscroll, −10 → 0 at +129 ms; wheel events to +639 ms): a move at +114 ms at the resting pixel
+  took `cherry` at +118 ms; one at +222 ms at the same pixel took `date`.
+- **K5, lost** (bottom overscroll, 343 → 338 at +121 ms; wheel events to +636 ms): a move at +107 ms took `quince`.
+- **K6, lost** (at the top, −5 → 0 at +12 ms; wheel events to +616 ms): a move at +104 ms took `date`. Enter put *date*
+  in the field.
+- **K7, lost** (coasting in the middle of the list, 267 → 300): the typed jump put the list at 39 at +21 ms, and the
+  coast kept scrolling it, 47, 55 … 126 by +466 ms; wheel events to +634 ms. Nothing took the highlight while the scroll
+  ran. One move at +568 ms, at the pixel of the pointer's last move, took `kiwi`: about 100 ms after the last scroll.
+- **K8, kept** (the tail of a coast only, steps of 2 and 1, no scroll of the listbox; wheel events to +224 ms): no
+  `mousemove` followed, and `apple` stayed until the next swipe about 1.1 s later.
+- **K9, lost** (the middle of the list, 295 → 313, then the jump to 48 at +26 ms): the coast kept scrolling to 219 at
+  +611 ms; wheel events to +749 ms. One move at +713 ms, at the pixel of the pointer's last move, took `papaya`. Enter
+  put *papaya* in the field.
+
+What it shows:
+
+- **Measured:** 7 of 9 lost. The two kept are the one where no scroll followed the key (K8) and the one where the
+  engine's move fell on the placeholder (K3).
+- **Measured:** it is lost at the list's ends too (K1, K2, K4, K5, K6), by a move about 105 ms after the key. In four of
+  those five the listbox's recorded scroll back came after that move, not before it (K6 is the other). **Reasoned, by
+  the session:** the overscroll at an end still scrolls a few pixels, and that draws the move.
+- **Measured:** in the middle of the list the scroll goes on after the typed jump, away from the match (K7 and K9), and
+  the engine's move comes about 100 ms after the last scroll, not after the key.
+- **Reasoned, by the session from `Input.tsx` and these readings:** the key sets the hold; the next wheel event releases
+  it in `onWheel`; the engine's move is then taken. The main session reads the same in the code: the listbox's `onWheel`
+  releases the hold on every wheel event.
+- **Not measured:** a control run, with the letter typed after the list has been still for a second. The system's
+  gesture and momentum phases: at page level a momentum wheel event looked like any other (`isTrusted` true, `deltaMode`
+  0). A touchpad on Linux, and a mouse that coasts.
+- **Also in the log, not a run:** one `a` typed a shut list open on `apricot`, with no coast, and three openings were
+  closed without a key. Reasoned by the main session from the code, not from the log: *apple* was the selected value by
+  then (the Enter after K3), and a single letter typed on a shut list walks on from the selected option, so `apricot` is
+  the type-ahead's own answer.
+- The full log of events is on the Mac, `~/t4-cc-walk-fx/coast.jsonl`, for as long as the fixtures are kept.
+
 ## Left open
 
-- **The trackpad** (`docs/plans/open-items.md` §AY, *A trackpad still coasting when a key is typed in a list*): not
-  measured, and no swipe was faked. The probe can record every DOM wheel event with its time and delta, each scroll, the
-  engine's moves and the highlight, so one real two-finger swipe by the owner, with a letter typed while it coasts,
-  would measure it. The scroll and momentum phases are not in the DOM; reading them would need a listen-only event tap,
-  which was not built.
+- **The trackpad case is measured and not ruled on:** fix or accept is the owner's to decide
+  (`docs/plans/open-items.md` §AY).
 - The scratch clone and the fixtures stay on the Mac until the owner says to delete them.
