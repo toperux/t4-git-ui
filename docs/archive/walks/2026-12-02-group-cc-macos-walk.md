@@ -120,11 +120,12 @@ Times are from the key's `keydown`. On all nine the active option became `apple`
 itself worked. The wheel events after the key came about every 8 ms, their step falling to 1, then every 16 to 67 ms.
 Every wheel event of one gesture had the same option as its target.
 
-- **K1, lost** (the list at the top, overscrolling; 96 wheel events after the key, to +1002 ms; the listbox scrolled 0 →
-  −1 → 0 at +123 ms): a `mousemove` at +105 ms at the resting pixel, `isTrusted` true, over `apricot`, which became
-  active at +106 ms.
-- **K2, lost** (at the bottom, overscrolling, 362 → 369 and back to 338 at +116 ms; wheel events to +974 ms): a move at
-  +105 ms at the resting pixel took `papaya`; another at the same pixel at +208 ms took `orange`.
+- **K1, lost** (the list at the top, overscrolling; the last wheel event before the key 71 ms before it; 96 wheel events
+  after the key, to +1002 ms; the listbox scrolled 0 → −1 → 0 at +123 ms): a `mousemove` at +105 ms at the resting
+  pixel, `isTrusted` true, over `apricot`, which became active at +106 ms.
+- **K2, lost** (at the bottom, overscrolling, 362 → 369 and back to 338 at +116 ms; the last wheel event before the key
+  13 ms before it; wheel events to +974 ms): a move at +105 ms at the resting pixel took `papaya`; another at the same
+  pixel at +208 ms took `orange`.
 - **K3, kept** (at the top, overscrolling, −49 → −59; wheel events to +927 ms; Enter at +945 ms): the move at +106 ms
   was over the placeholder *Pick a branch*, which is not taken, so `apple` stayed. Enter put *apple* in the field.
 - **K4, lost** (top overscroll, −10 → 0 at +129 ms; wheel events to +639 ms): a move at +114 ms at the resting pixel

@@ -1358,8 +1358,11 @@ was walked on 2026-12-02 (`open-items-done.md` §AY).
   then picks that option, not the one under the pointer, and a click picks the one under the pointer. On Linux and macOS
   the highlight follows, through the engine's move after the scroll. Not walked on a build from before the fix; reasoned
   to be as old as the list, since only a mouse move ever changed the highlight and Windows sends none after a scroll. To
-  do: check what a native Windows list does, then decide; a fix has to respect the hold a key sets. **Reopen:** the next
-  change to `Select`, or a report.
+  do: check what a native Windows list does, then decide; a fix has to respect the hold a key sets, and the way the
+  wheel releases it at that time. Kept out of the trackpad fix's plan by the owner on 2026-12-02
+  (`docs/plans/2026-12-02-select-trackpad-coast-plan.md`), though that plan changes `Select`. **Reopen:** the next
+  change to what the wheel does to the highlight of a `Select` on Windows (that plan's change does not count: it leaves
+  that as it is), or a report.
 
 ## Order
 
