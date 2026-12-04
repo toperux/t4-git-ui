@@ -2930,3 +2930,43 @@ of 2026-12-03 were fixed in that work's commit.
   app also disables them while a native confirm box is open, before the operation starts (the one before a stash clear
   is such a box): read in the source by the reviewer, not run. A walk answers the box before it looks at a banner. *From
   pass 4 of the change review of the walk tips' move.*
+
+## BA. Added 2026-12-04 — Dependabot #51 and #52, closed
+
+Two single-file bumps, each checked for what it changes and where it comes from, and merged on the owner's word of
+2026-12-04. Recorded by `docs/plans/2026-12-04-deps-holds-plan.md`; what is still open of that Dependabot run (#49, #53
+and the two holds) is in `open-items.md` §BA and §AV. What the rows state was checked on 2026-12-04: the merge commits'
+diffs, crates.io for a manifest's range, upstream's repository and release notes for #52's pin, and the API for the
+alert and for the runs and their jobs. What is only reasoned says so.
+
+- **#51 (`cookie` 0.18.2 → 0.18.3) merged,** 2026-12-04, squash, as `31fae1dd`. `Cargo.lock` only, from crates.io. The
+  lock also resolves `syn` for `cssparser-macros` to 2.0.119 where it was 3.0.4, which that crate's manifest allows
+  (`>=2, <4`). It closed Dependabot alert 11 (GHSA-8wcq-xq25-7fhm, medium), which left no alert open. **No walk** (D3 of
+  the plan, the owner, 2026-12-04). Reasoned, not run: the advisory needs private cookies, which the app does not use.
+- **#52 (`softprops/action-gh-release` 3.0.4 → 3.0.5) merged,** 2026-12-04, squash, as `c212395f`. The pin
+  `88b783939ccdbabad21b9a37510aed7fad5f2e60` is on upstream's default branch, at tag `v3.0.5`. One behaviour change,
+  read in its notes: with `generate_release_notes: true` a re-run replaces the notes. Our workflow gives `body` on every
+  run.
+- **The checks after the two merges.** `main`'s CI on `c212395f`: run 47270005352, success on three OS (the run on
+  `31fae1dd` was cancelled by the second merge, as the workflow's concurrency rule does). **The Release dry run** that
+  #52 called for, as a change to the publish step: run 47272588955 on `c212395f`, success in every job but `checks`,
+  which a dispatch skips. The `signing` gate was approved through the API on the owner's word; the publish job ran the
+  new pin; no draft release and no `dry-run-…` tag was left behind. It also built and signed with `cookie` 0.18.3 on
+  three OS.
+- **Accepted at the triage of this work's change review,** 2026-12-04, the owner, each with no reopen trigger:
+  - the plan cites the release skill's alerts step at `:82-88`; after the insert of the holds' check that step is at
+    `:90-96`. The plan is a dated record. The same for its `crates/git-core/Cargo.toml:22-23`, now `:23-24` since the
+    comment above the pin grew by a line (found after the triage; taken as the same ruling, for the owner to overturn);
+  - `tauri*` in the cargo `ignore` also matches `tauri-winres` (0.3.6 in `Cargo.lock`), which no manifest names.
+    Dependabot's version updates cover the dependencies a manifest names (GitHub's options reference, read 2026-12-04);
+  - the skill's `grep -n -A2` shows two lines after each entry's name. An entry has at most two more fields, `versions`
+    and `update-types`;
+  - the Tauri row's dated trigger, 2027-01-15, may fire before its plan is due, since that plan comes third (D5). The
+    cost is one early look;
+  - from the plan's own review: the first body line of the records commit is general; "Not in this plan" does not repeat
+    D5's order; "`notify` 9 is the smaller job" (D5) is reasoned, not measured. And the reader of the two dated triggers
+    is a note in the assistant's project memory, which the repository cannot show: ruled with D8, its limit stated
+    there.
+- **Fixed at that triage:** the comment above the pin in `crates/git-core/Cargo.toml` names both `ignore` entries, where
+  it named one; the release skill says an entry "is covered by" a row, where it said each "has" one (four entries, two
+  rows); the comment in `dependabot.yml` calls only the WebKit bindings' move a major one (`gtk` goes 0.18 to 0.19).

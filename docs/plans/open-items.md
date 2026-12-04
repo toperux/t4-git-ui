@@ -1234,17 +1234,23 @@ From `docs/archive/plans/2026-10-30-deps-36-37-38-plan.md` and `docs/archive/wal
 closed rows are in `open-items-done.md` §AV, and the two closed by #41 and #42 in its §AW.
 
 - **`notify` is held at 8.2.0** (D10, the owner, 2026-10-30; kept on 2026-11-11 with a measurement, N3 of
-  `docs/archive/plans/2026-11-11-notify-8.2.2-plan.md`). 8.2.1 and 8.2.2 change the inotify removal path so that every
-  deleted watched directory makes a pass over all watched paths, and on macOS they swap the FSEvents backend. Held in
-  three places: the manifest pin `notify = "=8.2.0"` in `crates/git-core/Cargo.toml`, the `notify` entry under `ignore`
-  in `.github/dependabot.yml`, and `Cargo.lock`.
+  `docs/archive/plans/2026-11-11-notify-8.2.2-plan.md`; kept again on 2026-12-04, to be lifted in its own plan, D1 of
+  `docs/plans/2026-12-04-deps-holds-plan.md`). 8.2.1 and 8.2.2 change the inotify removal path so that every deleted
+  watched directory makes a pass over all watched paths, and on macOS they swap the FSEvents backend. Held in five
+  places: the manifest pin `notify = "=8.2.0"` and the requirement `notify-debouncer-full = "0.7"` beside it in
+  `crates/git-core/Cargo.toml`, the `notify` and `notify-debouncer-full` entries under `ignore` in
+  `.github/dependabot.yml`, and `Cargo.lock`.
   - **8.2.2, read 2026-11-11** (published 2026-11-08): on Linux it is 8.2.1 but for one format string. On Windows it
     fixes a race that 8.2.0 has: a watch stopped as a repository closes can start a read on a handle it has already
     closed. Read from the code, never seen; the two instants that must coincide are microseconds wide, and the worst
     case is one stuck background thread until the app exits. **The hold keeps that race.** No macOS file differs from
     8.2.1.
-  - **The `ignore` entry names `= 8.2.1` and `= 8.2.2`** (N1, `d79d458e`), so a Dependabot PR still tells of each
-    later version, and each later 8.2.x that keeps the pass needs the same edit.
+  - **The `ignore` entry names `= 8.2.1` and `= 8.2.2`** (N1, `d79d458e`), so a Dependabot PR still tells of each later
+    8.2.x, and each later 8.2.x that keeps the pass needs the same edit. **Since 2026-12-04 it also holds every 9.x, by
+    update type** (`version-update:semver-major`), and a second entry holds `notify-debouncer-full` 0.8
+    (`version-update:semver-minor`), which needs `notify` 9: no PR should tell of a 9.x any more. A security update
+    skips a hold by update type and not one by listed version. Both are read in `dependabot-core`, not tested; what
+    Dependabot opens after the push of the holds shows the first.
   - **Measured 2026-11-11** on the Linux VM with a standalone program
     (`docs/archive/walks/2026-11-11-notify-8.2.2-measurement.md`): after a mass delete under a recursive watch, 8.2.2
     reported the next change after 3.7 s at 10 000 directories and 10.8 s at 30 000, against 1.3 s for 8.2.0 at both,
@@ -1259,12 +1265,32 @@ closed rows are in `open-items-done.md` §AV, and the two closed by #41 and #42 
     9.0.0-rc.8 (2026-11-09); 9.0 needs `notify-debouncer-full` 0.8, also a release candidate. A report was drafted
     for the owner (N5). **Parked by the owner, 2026-11-14:** not posted; it waits for the owner's word. The draft is
     not in the repository; the measurement report holds what it was written from.
-  - **Reopen:** a `notify` release whose removal of a watched directory no longer walks every watched path, or `notify`
-    9.0 stable, or a Dependabot PR moving `notify` past 8.2.0 (read its `inotify.rs` removal path before merging; if the
-    pass is still there, add that version to the ignore entry), or the Windows race seen (a watcher thread that never
-    ends after a repository closes; it shows only in a debugger or a thread count; the plan has the detail). Before
-    taking a version, measure it first: the report holds the program and the run's steps. Lifting the hold is its own
-    plan and edits the manifest pin, the `ignore` entry and the lock together.
+    *Superseded 2026-12-04 in what it says of the 9.0 line: see the 9.0.0 bullet. The parked report is as it was.*
+  - **9.0.0, read 2026-12-04** (published 2026-11-21, after nine release candidates; Dependabot's #49 offered it with
+    `notify-debouncer-full` 0.8). Read, nothing built or measured:
+    - its changelog says "stop scanning every watch when a watched path is removed, renamed, or unwatched; the cost now
+      depends on the size of its subtree" (#1094), and `inotify.rs` keeps the watched paths in an ordered set for that
+      and takes a removal's subtree from it. The message 8.2.2 logged at Info is at trace level when the kernel had
+      already removed the watch. **So the hold's reason reads as fixed; it is not measured;**
+    - `watch.rs:220` does not compile against it (#49's CI on three OS): `new_debouncer_opt` now takes a `Config`, the
+      handler and the cache. The full extent of the port is unknown until it builds;
+    - behaviour changes that reach the app, from its upgrade guide: event paths keep the form of the watched path, and
+      `watch.rs` classifies events by path; a file created and removed inside the debounce window now reports a removal;
+      the macOS FSEvents backend changes; the minimum Rust is 1.91;
+    - its changelog lists a Windows fix for races at watch shutdown (#958). Whether that is the stop race the hold keeps
+      is not checked;
+    - **ruled by the owner, 2026-12-04:** the hold stays for now and is lifted in its own plan (D1), which comes after
+      the pass over the rebuilt Dependabot groups and before the Tauri 2.13 plan (D5; §BA).
+  - **Reopen:** the lifting plan itself (D1, D5); or a `notify` release whose removal of a watched directory no longer
+    walks every watched path (9.0.0 reads as that release, unmeasured: the lifting plan's measurement settles it); or a
+    Dependabot PR with a later 8.2.x (read its `inotify.rs` removal path before merging; if the pass is still there, add
+    that version to the entry's `versions`); or the Windows race seen (a watcher thread that never ends after a
+    repository closes; it shows only in a debugger or a thread count; the November plan has the detail); or 2027-01-15,
+    if the lifting plan has not started by then (D8). *Fired and struck on 2026-12-04: "`notify` 9.0 stable", and "a
+    Dependabot PR moving `notify` past 8.2.0" (#49; the hold on the major is there to keep such a PR from opening).*
+    Before taking a version, measure it first: the report holds the program and the run's steps. Lifting the hold is its
+    own plan: it measures first, ports `watch.rs`, and removes both `ignore` entries, the pin and the lock's hold
+    together.
 - **Dependabot alerts 8, 9 and 10 for `zip`:** closed 2026-11-11 by #42 (`zip` 9.3.0), moved to `open-items-done.md`
   §AW.
 - **The unnamed error toasts and the Files tab header's hover title:** fixed 2026-11-11 (`c08374bf`), moved to
@@ -1382,6 +1408,44 @@ row on the walk tips was done on 2026-12-03 and is there too; what its triage ac
   (`docs/archive/plans/2026-12-02-select-trackpad-coast-plan.md`), though that plan changes `Select`. **Reopen:** the
   next change to what the wheel does to the highlight of a `Select` on Windows (that plan's change does not count: it
   leaves that as it is), or a report.
+
+## BA. Added 2026-12-04 — Dependabot #49 and #53
+
+From `docs/plans/2026-12-04-deps-holds-plan.md`. #51, #52 and the Release dry run after them are in `open-items-done.md`
+§BA; the `notify` hold is §AV's row.
+
+- **Tauri is held at 2.12** (D2, the owner, 2026-12-04). #53 moved `@tauri-apps/api` and `@tauri-apps/cli` to 2.13.0
+  with the Rust `tauri` at 2.12.5, and the Tauri CLI refuses a build whose crate and npm package differ in major or
+  minor version (read in `tauri-cli` 2.13.0, `info/plugins.rs`; not run). Held in two `ignore` entries in
+  `.github/dependabot.yml`, by update type (D4): `tauri*` on the cargo side and `@tauri-apps/*` on the npm side, each
+  for `version-update:semver-minor`. Patches still come, and a security update skips a hold by update type (read in
+  `dependabot-core`, not tested). The cost: no PR tells of a later 2.13.x or 2.14, and a Tauri plugin's minor release
+  waits too.
+  - **What 2.13.0 needs, read 2026-12-04** (published 2026-11-28; nothing built):
+    - 82 packages move in `Cargo.lock` (`cargo update --dry-run`, run on `main`), among them `wry` 0.57.0 → 0.58.2,
+      `tao` 0.37.1 → 0.38.0, `muda` 0.20.0 → 0.22.1, `webkit2gtk` 2.0.2 → 3.1.0 and `gtk` 0.18.2 → 0.19.0. `tauri`
+      cannot move alone;
+    - `tauri-plugin-dialog` 2.9.0 comes with it (it needs `tauri` ^2.13), and then `@tauri-apps/plugin-dialog` 2.9.0 on
+      the npm side, which #53 did not carry;
+    - `tauri-cli` 2.13.0 locks `tauri-bundler` 2.11.0 and `tauri-macos-sign` 2.5.0. That bundler looks for linuxdeploy
+      and the AppImage plugin in new sub-folders of its tool cache, so `release.yml`'s "Pin the AppImage tools" has to
+      be rewritten;
+    - the `.deb` and the `.rpm` would gain a GStreamer plugin, `libgsttauriasset.so`, downloaded at bundle time (checked
+      against a hash in the bundler's source), with no setting found to leave it out. The app does not use it: the
+      runtime reaches it only under the `protocol-asset` Cargo feature, which is off. `release.yml`'s no-download check
+      fails on it. **Whether to ship it is a ruling to ask for;**
+    - on macOS and Linux the page loads at `tauri://localhost/`, where it was `tauri://localhost`. Whether anything
+      stored per page address is affected is not checked;
+    - the minimum Rust is 1.92, and 1.94 for `dialog` 2.9.0 (CI uses `stable`);
+    - not read: `wry` 0.58, `tao` 0.38, `muda` 0.22, the NSIS template's changes, `tauri-macos-sign` 2.5.0.
+  - **Reopen:** its own plan, which comes after the `notify` 9 plan (D5: the pass over the rebuilt groups, then `notify`
+    9, then this); or a security update that needs 2.13; or 2027-01-15, if that plan has not started by then (D8).
+    Lifting the hold removes both entries.
+- **The rebuilt cargo and npm groups: to do**, in their own plan. #49 (cargo) and #53 (npm) could not merge as they
+  stood. Once the holds are pushed, Dependabot rebuilds both groups without `notify` 9, `notify-debouncer-full` 0.8 and
+  the Tauri 2.13 line; what it opens is read, not merged, and is that plan's input. Known ahead: npm has
+  `@tauri-apps/cli` 2.12.6, so the group will probably move the CLI within 2.12; `checks.yml`'s pin check then asks for
+  `release.yml`'s `tauri-cli` pin to move with it, and that brings a Release dry run.
 
 ## Order
 
