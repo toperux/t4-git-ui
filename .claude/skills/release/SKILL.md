@@ -79,6 +79,15 @@ carries no version.
    npm --prefix "<repo>" test -- --run
    ```
 
+   Then the holds. Every `ignore` entry in `.github/dependabot.yml` keeps a version back, and is
+   covered by a row in `docs/plans/open-items.md` that names its reopen trigger. Read each row's
+   trigger against today: a trigger that has fired, or a date that has passed, goes to the owner
+   before tagging.
+
+   ```sh
+   grep -n -A2 'dependency-name' "<repo>/.github/dependabot.yml"
+   ```
+
    Then the open Dependabot alerts and PRs. Each one goes to the owner to fix, defer or accept
    before tagging, so that none ships unseen.
 
