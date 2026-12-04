@@ -32,9 +32,10 @@ approved skip steps 2 and 3. Every other step applies.
    PR.
    - Rehearse the squash in a throwaway worktree first, and check that the final tree is identical before moving
      the branch.
-   - **Ask explicitly before every push, PR, tag and release.** Never do any of them on your own. A go on the task
-     is not a go to push; each needs the owner's go-ahead at that moment. The one exception is a release (the release
-     skill): the go for its push of `main` also covers its tag, pushed once CI is green.
+   - **Never push, open a PR, tag or release on your own.** Each needs the owner's word at that moment; a go on the
+     task is not that word. Don't offer a push or ask for one: say how many commits are unpushed, and wait. The one
+     exception is a release (the release skill): it asks once before its push of `main`, and that go also covers its
+     tag, pushed once CI is green.
 
 ## Decisions
 
