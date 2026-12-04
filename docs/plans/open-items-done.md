@@ -2974,3 +2974,18 @@ notes for #52's pin, and the API for the alert and for the runs and their jobs. 
   owner had the eight local commits squashed first; they became six, with the tree unchanged but for one line of the
   plan (a local hash the squash removed), and the six messages were reviewed in two passes. CI run 47296342298 on
   `0be786e6`: success on the three systems. What Dependabot opened after it is in `open-items.md` §BA.
+
+## BB. Added 2026-12-05 — two rulings kept only in a memory note: accepted, closed
+
+Two rulings that no file in this repository recorded. Their only source was a Claude memory note, a private file kept
+outside this repository, which gave each in one line, quoted below; a grep of `docs/` on 2026-12-05 found neither
+elsewhere. Moved here in a sweep of the memory notes on 2026-12-05 and kept as closed accepted items, on the owner's
+word that day. Nothing here was run in the app. No reopen trigger on either.
+
+- **Renaming a tag.** The note: "Tag rename: declined by the owner (not git-native)." It gave no date for the ruling.
+  The app offers no tag rename: a grep of `src/`, `src-tauri/` and `crates/` on 2026-12-05 found none.
+- **Type-ahead in a `Select`.** The note: "Type-ahead in the Select: Space-as-text and whole-buffer-first were dropped
+  as by-design (2026-09-20 review)." It stood in the note's list of rulings that this file did not record, and the note
+  said neither who dropped the two points nor what they were. The full codebase review of that date is §N above; its
+  findings file (`docs/archive/plans/2026-09-20-codebase-review-findings.md`) does not mention them. The owner accepted
+  the row with that gap on 2026-12-05.
