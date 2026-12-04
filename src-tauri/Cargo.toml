@@ -45,4 +45,4 @@ open = "5"
 # Which window a dragged tab is over is a z-order question only the compositor
 # can answer, and Tauri exposes no z-order: `window_at` calls WindowFromPoint.
 [target.'cfg(windows)'.dependencies]
-windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_UI_WindowsAndMessaging"] }
+windows-sys = { version = "0.101", features = ["Win32_Foundation", "Win32_UI_WindowsAndMessaging"] }
