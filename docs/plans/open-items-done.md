@@ -2934,10 +2934,10 @@ of 2026-12-03 were fixed in that work's commit.
 ## BA. Added 2026-12-04 — Dependabot #51 and #52, closed
 
 Two single-file bumps, each checked for what it changes and where it comes from, and merged on the owner's word of
-2026-12-04. Recorded by `docs/plans/2026-12-04-deps-holds-plan.md`; what is still open of that Dependabot run (#49, #53
-and the two holds) is in `open-items.md` §BA and §AV. What the rows state was checked on 2026-12-04: the merge commits'
-diffs, crates.io for a manifest's range, upstream's repository and release notes for #52's pin, and the API for the
-alert and for the runs and their jobs. What is only reasoned says so.
+2026-12-04. Recorded by `docs/archive/plans/2026-12-04-deps-holds-plan.md`; what is still open of that Dependabot run
+(the two holds, and the groups rebuilt from #49 and #53) is in `open-items.md` §BA and §AV. What the rows state was
+checked on 2026-12-04: the merge commits' diffs, crates.io for a manifest's range, upstream's repository and release
+notes for #52's pin, and the API for the alert and for the runs and their jobs. What is only reasoned says so.
 
 - **#51 (`cookie` 0.18.2 → 0.18.3) merged,** 2026-12-04, squash, as `31fae1dd`. `Cargo.lock` only, from crates.io. The
   lock also resolves `syn` for `cssparser-macros` to 2.0.119 where it was 3.0.4, which that crate's manifest allows
@@ -2970,3 +2970,7 @@ alert and for the runs and their jobs. What is only reasoned says so.
 - **Fixed at that triage:** the comment above the pin in `crates/git-core/Cargo.toml` names both `ignore` entries, where
   it named one; the release skill says an entry "is covered by" a row, where it said each "has" one (four entries, two
   rows); the comment in `dependabot.yml` calls only the WebKit bindings' move a major one (`gtk` goes 0.18 to 0.19).
+- **The holds are pushed,** 2026-12-04, on the owner's go: `c212395f..0be786e6`, six commits. Asked for the push, the
+  owner had the eight local commits squashed first; they became six, with the tree unchanged but for one line of the
+  plan (a local hash the squash removed), and the six messages were reviewed in two passes. CI run 47296342298 on
+  `0be786e6`: success on the three systems. What Dependabot opened after it is in `open-items.md` §BA.

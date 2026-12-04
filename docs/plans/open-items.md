@@ -1235,9 +1235,9 @@ closed rows are in `open-items-done.md` §AV, and the two closed by #41 and #42 
 
 - **`notify` is held at 8.2.0** (D10, the owner, 2026-10-30; kept on 2026-11-11 with a measurement, N3 of
   `docs/archive/plans/2026-11-11-notify-8.2.2-plan.md`; kept again on 2026-12-04, to be lifted in its own plan, D1 of
-  `docs/plans/2026-12-04-deps-holds-plan.md`). 8.2.1 and 8.2.2 change the inotify removal path so that every deleted
-  watched directory makes a pass over all watched paths, and on macOS they swap the FSEvents backend. Held in five
-  places: the manifest pin `notify = "=8.2.0"` and the requirement `notify-debouncer-full = "0.7"` beside it in
+  `docs/archive/plans/2026-12-04-deps-holds-plan.md`). 8.2.1 and 8.2.2 change the inotify removal path so that every
+  deleted watched directory makes a pass over all watched paths, and on macOS they swap the FSEvents backend. Held in
+  five places: the manifest pin `notify = "=8.2.0"` and the requirement `notify-debouncer-full = "0.7"` beside it in
   `crates/git-core/Cargo.toml`, the `notify` and `notify-debouncer-full` entries under `ignore` in
   `.github/dependabot.yml`, and `Cargo.lock`.
   - **8.2.2, read 2026-11-11** (published 2026-11-08): on Linux it is 8.2.1 but for one format string. On Windows it
@@ -1249,8 +1249,9 @@ closed rows are in `open-items-done.md` §AV, and the two closed by #41 and #42 
     8.2.x, and each later 8.2.x that keeps the pass needs the same edit. **Since 2026-12-04 it also holds every 9.x, by
     update type** (`version-update:semver-major`), and a second entry holds `notify-debouncer-full` 0.8
     (`version-update:semver-minor`), which needs `notify` 9: no PR should tell of a 9.x any more. A security update
-    skips a hold by update type and not one by listed version. Both are read in `dependabot-core`, not tested; what
-    Dependabot opens after the push of the holds shows the first.
+    skips a hold by update type and not one by listed version. Both are read in `dependabot-core`. The first was seen on
+    2026-12-04: the cargo group Dependabot rebuilt after the push of the holds (#54) carries neither crate. The second
+    is not tested.
   - **Measured 2026-11-11** on the Linux VM with a standalone program
     (`docs/archive/walks/2026-11-11-notify-8.2.2-measurement.md`): after a mass delete under a recursive watch, 8.2.2
     reported the next change after 3.7 s at 10 000 directories and 10.8 s at 30 000, against 1.3 s for 8.2.0 at both,
@@ -1411,16 +1412,17 @@ row on the walk tips was done on 2026-12-03 and is there too; what its triage ac
 
 ## BA. Added 2026-12-04 — Dependabot #49 and #53
 
-From `docs/plans/2026-12-04-deps-holds-plan.md`. #51, #52 and the Release dry run after them are in `open-items-done.md`
-§BA; the `notify` hold is §AV's row.
+From `docs/archive/plans/2026-12-04-deps-holds-plan.md`. #51, #52 and the Release dry run after them are in
+`open-items-done.md` §BA; the `notify` hold is §AV's row.
 
 - **Tauri is held at 2.12** (D2, the owner, 2026-12-04). #53 moved `@tauri-apps/api` and `@tauri-apps/cli` to 2.13.0
   with the Rust `tauri` at 2.12.5, and the Tauri CLI refuses a build whose crate and npm package differ in major or
   minor version (read in `tauri-cli` 2.13.0, `info/plugins.rs`; not run). Held in two `ignore` entries in
   `.github/dependabot.yml`, by update type (D4): `tauri*` on the cargo side and `@tauri-apps/*` on the npm side, each
-  for `version-update:semver-minor`. Patches still come, and a security update skips a hold by update type (read in
-  `dependabot-core`, not tested). The cost: no PR tells of a later 2.13.x or 2.14, and a Tauri plugin's minor release
-  waits too.
+  for `version-update:semver-minor`. Patches still come: seen on 2026-12-04, when the groups Dependabot rebuilt after
+  the push of the holds (#54, #55) moved Tauri packages only within their minor line. A security update skips a hold by
+  update type (read in `dependabot-core`, not tested). The cost: no PR tells of a later 2.13.x or 2.14, and a Tauri
+  plugin's minor release waits too.
   - **What 2.13.0 needs, read 2026-12-04** (published 2026-11-28; nothing built):
     - 82 packages move in `Cargo.lock` (`cargo update --dry-run`, run on `main`), among them `wry` 0.57.0 → 0.58.2,
       `tao` 0.37.1 → 0.38.0, `muda` 0.20.0 → 0.22.1, `webkit2gtk` 2.0.2 → 3.1.0 and `gtk` 0.18.2 → 0.19.0. `tauri`
@@ -1442,10 +1444,22 @@ From `docs/plans/2026-12-04-deps-holds-plan.md`. #51, #52 and the Release dry ru
     9, then this); or a security update that needs 2.13; or 2027-01-15, if that plan has not started by then (D8).
     Lifting the hold removes both entries.
 - **The rebuilt cargo and npm groups: to do**, in their own plan. #49 (cargo) and #53 (npm) could not merge as they
-  stood. Once the holds are pushed, Dependabot rebuilds both groups without `notify` 9, `notify-debouncer-full` 0.8 and
-  the Tauri 2.13 line; what it opens is read, not merged, and is that plan's input. Known ahead: npm has
-  `@tauri-apps/cli` 2.12.6, so the group will probably move the CLI within 2.12; `checks.yml`'s pin check then asks for
-  `release.yml`'s `tauri-cli` pin to move with it, and that brings a Release dry run.
+  stood. The holds were pushed on 2026-12-04 (`0be786e6`). Within three minutes Dependabot closed both ("these
+  dependencies are no longer being updated") and opened #54 and #55, without `notify` 9, `notify-debouncer-full` 0.8 and
+  the Tauri 2.13 line. Both are read, not merged, and are that plan's input. Both are red, each for a reason of its own:
+  - **#54, the cargo group** (head `6fd5832e`), five updates: `windows-sys` 0.61.2 → 0.101.0, `tauri` 2.12.5 → 2.12.7,
+    `tauri-plugin-opener` 2.7.2 → 2.7.3, `tauri-plugin-store` 2.5.0 → 2.5.1 and `tauri-build` 2.7.4 → 2.7.6. It changes
+    `Cargo.lock` and one line in each of `crates/git-core/Cargo.toml` and `src-tauri/Cargo.toml`. CI run 47296628928:
+    macOS and Linux pass. Windows fails at Clippy, and the steps after it did not run there:
+    `crates/git-core/src/cli/runner.rs:617` imports `CreateJobObjectW` from `windows_sys::Win32::System::JobObjects`,
+    and the compiler finds no such name there (E0432). Why the name is gone is not read. `windows-sys` was not in #49;
+    why it is in the group now is not read either.
+  - **#55, the npm group** (head `a6a57bb4`), 14 updates, among them `@tauri-apps/api` 2.12.4 → 2.12.5,
+    `@tauri-apps/cli` 2.12.4 → 2.12.6, `@tauri-apps/plugin-store` 2.5.0 → 2.5.1, `vite` 8.3.7 → 8.4.0, `lucide-react`
+    1.70.0 → 1.85.0 and `react-resizable-panels` 4.21.0 → 4.27.0. It changes `package.json` and `package-lock.json`. CI
+    run 47296705518: Windows and macOS pass. Linux fails at `checks.yml`'s pin check, as expected: "release.yml pins
+    tauri-cli@2.12.4, package-lock.json has @tauri-apps/cli 2.12.6". Moving `release.yml`'s pin with it brings a Release
+    dry run.
 
 ## Order
 

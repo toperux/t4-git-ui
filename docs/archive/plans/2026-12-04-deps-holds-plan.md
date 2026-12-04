@@ -1,7 +1,9 @@
 # Plan: Dependabot #49 and #53 — hold Tauri at 2.12 and `notify` below 9; record #51 and #52
 
 _Drafted 2026-12-04 against `origin/main` `c212395f` (local `main` four docs commits ahead, three once squashed).
-Status: **final after review pass 8; D1 to D5 and D8 ruled. Not started: it waits for the owner's go.**_
+Status: **done on 2026-12-04. Executed on the owner's go; change review closed (six passes, the last with no findings);
+the owner ruled on the triage (three items fixed, five accepted); squashed to six commits and pushed on the owner's word
+(`0be786e6`). What Dependabot opened afterwards is in `docs/plans/open-items.md` §BA.**_
 
 ## Why
 
@@ -346,3 +348,26 @@ at that moment.
 - **Pass 8, 2026-12-04** (the same reviewer, the whole file again): no findings; pass 7's two confirmed resolved. Left
   as they are, for the owner: the reader of the date is a memory note that the repository cannot show; the Tauri row's
   date may fire before its plan is due (pass 6).
+- **Executed, 2026-12-04,** on the owner's go: steps 1 to 4 as written, with the memory note of step 3.
+- **Change review, 2026-12-04** (a second reviewer agent, read-only, on the diff and the files; it could not run git or
+  parse the YAML, which were run beside it): six passes. Pass 1: no must-fix, 3 should-fix, 5 notes. The facts of #51's
+  record were checked against the merge commit, crates.io and the API, and held; two sentences that stated the holds'
+  effect before any push now say it is read, not tested. Pass 2: one note. Pass 3: one layout slip. Pass 4: nothing.
+  Passes 5 and 6 read the triage fixes: three notes, then nothing.
+- **Triage, 2026-12-04:** the owner ruled on eight items, taking the recommendation on each: three fixed, five accepted
+  with no reopen trigger, all in `docs/plans/open-items-done.md` §BA. The three fixes mean the files differ from this
+  plan in three places. The skill says an entry "is covered by a row", where step 2's block has "has a row". The YAML
+  comment says Tauri 2.13 "moves the Linux WebKit bindings a major version and the GTK ones with them", where step 2's
+  block has "the Linux WebKit and GTK bindings a major version". And the comment above the pin in
+  `crates/git-core/Cargo.toml`, which this plan left alone, names both `ignore` entries; the pin and the requirement
+  below it are now at `:23-24`.
+- **Step 7 changed, 2026-12-04:** asked for the push, the owner had the commits squashed first. Eight became six: two of
+  the four docs commits that came before this plan were merged, so the "four docs commits" of steps 7 and 8 are three;
+  and the hold and the skill's check became one commit. The tree stayed the same but for line 3 of this plan, which
+  cited a local hash that the squash removed. The six messages were reviewed in two passes: two findings and an optional
+  line taken, then nothing.
+- **Pushed, 2026-12-04,** on the owner's go at that moment: `c212395f..0be786e6`. CI run 47296342298: success on the
+  three systems.
+- **Step 9, 2026-12-04:** within three minutes Dependabot closed #49 and #53 and opened #54 (cargo) and #55 (npm),
+  neither with a held package. Both are red for reasons of their own, which `docs/plans/open-items.md` §BA has. After
+  it, the status line and these bullets were added, and the plan moved to `docs/archive/plans/`.
