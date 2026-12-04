@@ -1832,7 +1832,7 @@ folded into the two docs commits:
 - The walks' builds: `201f136` is the code before the triage fixes (`8944725`, `af99b76`, `439cf94`); `3784d36`
   is the code before `439cf94` (the "other local" picker's title, unit-tested, not walked).
 
-**Closed 2026-10-08 — the app-wide fixes** (plan `docs/plans/2026-10-08-app-wide-fixes-plan.md`, walk record
+**Closed 2026-10-08 — the app-wide fixes** (plan `docs/archive/plans/2026-10-08-app-wide-fixes-plan.md`, walk record
 `docs/archive/walks/2026-10-08-br-walk.md`, smoke group BR). The four rows §AG deferred on 2026-10-07; §AG has no
 open row left. Hashes are the branch's pre-squash commits.
 - **T7: a failed op's toast cut git's error at its colon — fixed.** An `error:` / `fatal:` line ending in `:` now
@@ -1873,8 +1873,8 @@ squashed into four on 2026-10-08 (tree identical, rehearsed in a throwaway workt
 ## AH. Added 2026-10-09 — the activity indicator: accepted, closed
 
 Ruled by the owner in the plan reviews and the triage of the activity indicator (plan
-`docs/plans/2026-10-09-activity-indicator-plan.md`, walk record `docs/archive/walks/2026-10-09-bs-walk.md`, smoke
-group BS). Accepted, with no reopen trigger; the ones with a trigger are in `open-items.md` §Q and §AH.
+`docs/archive/plans/2026-10-09-activity-indicator-plan.md`, walk record `docs/archive/walks/2026-10-09-bs-walk.md`,
+smoke group BS). Accepted, with no reopen trigger; the ones with a trigger are in `open-items.md` §Q and §AH.
 
 - **D4** The activity bar shows behind stash drop / clear's native confirmation: `ops.busy` is held then on purpose
   (`actions.ts:104-131`), so a second drop can't hit a shifted index; the status bar already says so.
@@ -1944,7 +1944,7 @@ owner on 2026-10-15 after the next update walk (`docs/archive/walks/2026-10-15-v
 ## AJ. Added 2026-10-09 — the runner exit paths: accepted, closed
 
 Ruled by the owner in the plan reviews and the triage of the runner exit paths (plan
-`docs/plans/2026-10-09-runner-exit-paths-plan.md`, walk record
+`docs/archive/plans/2026-10-09-runner-exit-paths-plan.md`, walk record
 `docs/archive/walks/2026-10-09-runner-exit-paths-walk.md`). Accepted, with no reopen trigger; the ones with a trigger
 are in `open-items.md` §Q and §AJ.
 
@@ -2809,8 +2809,8 @@ branch: run 41032359500, green on three OS.
 Items set aside in September walks and reviews and never given a row. They sat only in a Claude memory note until it was
 pruned on 2026-11-30; the owner ruled on each that day. The first four rows are the two that were fixed and walked on
 2026-12-01, and two items from their review that the owner closed on 2026-12-01; the fifth is the walk on macOS of
-2026-12-02, and the sixth a trackpad's coast, fixed and walked that day; the rows after them were read from the code,
-not walked. A squash map ends the section.
+2026-12-02, and the sixth a trackpad's coast, fixed and walked that day; the seventh is the move of the walk tips, done
+on 2026-12-03; the rows after them were read from the code, not walked. A squash map ends the section.
 
 - **Settings took a git older than 2.24** — fixed 2026-12-01. Settings › Git › *Path* and *Locate git…* now refuse such
   a git with the reason (*Found git version 2.23.0, which is older than the required git 2.24.*) and save nothing, so
@@ -2860,6 +2860,12 @@ not walked. A squash map ends the section.
   leaves the owner accepted that day: three rows in `open-items.md` §Q. *Deferred 2026-12-01 in `open-items.md` §AY;
   plan `docs/archive/plans/2026-12-02-select-trackpad-coast-plan.md`, walk record
   `docs/archive/walks/2026-12-02-select-trackpad-coast-walk.md`.*
+- **Walk tips that only a memory note held** — done 2026-12-03. The note held 27 tips (the row said about 25). Each was
+  checked first: run again, read in the source, or neither. 25 went into `docs/smoke/smoke-cdp.md` (*Selectors that
+  hold*, *Proof outside the page*, *Shell traps on Windows*), nine of them marked *not re-tested* on the owner's ruling
+  of that day; two did not move: one is about the app's own code and its tests, not about walking, and the other the app
+  has since fixed. The note is deleted. What the triage of that work accepted is in §AZ. *Deferred 2026-11-30 in
+  `open-items.md` §AY; plan `docs/archive/plans/2026-12-03-walk-tips-plan.md`.*
 - **Reset is offered on an unborn branch** — accepted, by design. On a branch with no commit yet the commit menu
   still shows *Reset HEAD to here…* (`RevisionGrid.tsx`; the Reset item has no condition), and picking it points the
   branch at that commit, as `git reset` does on the command line. The label says "HEAD" because an unborn branch has
@@ -2904,9 +2910,11 @@ rulings. `9b05314c` has the code of `93fdef73` as is; only a doc changed in it.
 
 ## AZ. Added 2026-12-03 — the walk tips' move into the smoke docs: accepted, closed
 
-One item noticed while the tips of the September and October walks were checked and moved into `docs/smoke/smoke-cdp.md`
-(plan `docs/archive/plans/2026-12-03-walk-tips-plan.md`). The owner accepted it on 2026-12-03 with no reopen trigger.
-The two other items of that triage were fixed in the same commit.
+Two items from the move of the walk tips of September and October into `docs/smoke/smoke-cdp.md` (plan
+`docs/archive/plans/2026-12-03-walk-tips-plan.md`), both accepted by the owner with no reopen trigger: the first on
+2026-12-03, kept on 2026-12-04 with the corrected facts, and the second on 2026-12-04. The two other items of the triage
+of 2026-12-03 were fixed in that work's commit.
+
 - **A dated selector in `smoke-cdp.md`** — accepted 2026-12-03, the owner. The paragraph *Never select a toolbar button
   by position* says that `[role="toolbar"][aria-label="Repository"] > button:first-of-type` resolves to **Pull**. Most
   toolbar controls have since got a wrapper of their own (a `<span role="none">`, `DisabledHint.tsx`); the one button
@@ -2915,4 +2923,10 @@ The two other items of that triage were fixed in the same commit.
   nothing elsewhere: read in the source, not run in the app. The paragraph is the account of a walk of 2026-09-11, the
   selector is its example of what not to do, and the rule it gives still stands. The owner ruled on a report that said
   the selector matched no button; the review found the Branch filter after the ruling, and the owner was told the same
-  day. *Not one of the tips; the paragraph was in the doc before the move.*
+  day. On 2026-12-04 the owner kept the acceptance with those facts. *Not one of the tips; the paragraph was in the doc
+  before the move.*
+- **The *Banners* bullet says "while an operation runs"** — accepted 2026-12-04, the owner. The bullet in `smoke-cdp.md`
+  says every banner button but `Commit merge`, `Commit` and `Open commit panel` is disabled while an operation runs. The
+  app also disables them while a native confirm box is open, before the operation starts (the one before a stash clear
+  is such a box): read in the source by the reviewer, not run. A walk answers the box before it looks at a banner. *From
+  pass 4 of the change review of the walk tips' move.*

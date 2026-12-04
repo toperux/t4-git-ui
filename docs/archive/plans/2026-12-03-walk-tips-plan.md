@@ -363,3 +363,5 @@ The third item of that triage was accepted, and has a row in `docs/plans/open-it
 - 2026-12-03, change review pass 4 (the same reader): no issues. One optional note, put to the owner: "while an
   operation runs" also covers the time a native confirm box is open. After it, only the status line and these bullets
   were added, and the plan moved to `docs/archive/plans/`.
+- 2026-12-04: the owner kept the acceptance of the toolbar paragraph with the corrected facts, and accepted the optional
+  note of pass 4 as written; both are in `docs/plans/open-items-done.md` §AZ.

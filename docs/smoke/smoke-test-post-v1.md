@@ -3056,10 +3056,10 @@ short oid, the previews end in `refs/remotes/origin/<case>`, and a current branc
 
 ## BR. App-wide fixes: the error toast, checkout mid-operation, the status bar's Clean
 
-Plan: `docs/plans/2026-10-08-app-wide-fixes-plan.md` (open-items §AG T7, T15, T19; T17 is a unit test only). Fixture:
-`docs/smoke/fixtures/bq-fixture.sh` (`T4_ROOT=/tmp/t4` on Linux), **built fresh before row 1** — a `bq` already walked
-through BQ won't match (BQ 1 leaves `behind` on `origin/behind`, BQ 8 leaves HEAD on `trio`). Rows in order, all in
-`bq`. Check outcomes in git (`git -C <fixture>/bq status`, `branch --show-current`, `ls .git`), not the UI's word.
+Plan: `docs/archive/plans/2026-10-08-app-wide-fixes-plan.md` (open-items §AG T7, T15, T19; T17 is a unit test only).
+Fixture: `docs/smoke/fixtures/bq-fixture.sh` (`T4_ROOT=/tmp/t4` on Linux), **built fresh before row 1** — a `bq` already
+walked through BQ won't match (BQ 1 leaves `behind` on `origin/behind`, BQ 8 leaves HEAD on `trio`). Rows in order, all
+in `bq`. Check outcomes in git (`git -C <fixture>/bq status`, `branch --show-current`, `ls .git`), not the UI's word.
 Windows over CDP on a local `tauri build --no-bundle` of `app-wide-fixes` (`docs/smoke/smoke-cdp.md`, store backed up
 and restored); Linux under Xvfb with openbox (`docs/smoke/smoke-linux.md`).
 
@@ -3094,7 +3094,7 @@ and restored); Linux under Xvfb with openbox (`docs/smoke/smoke-linux.md`).
 
 ## BS. The activity bar under the toolbar, the opening overlay from the click
 
-Plan: `docs/plans/2026-10-09-activity-indicator-plan.md` (A, D; D1–D13). Fixtures: `perf-synth` and `perf-git`
+Plan: `docs/archive/plans/2026-10-09-activity-indicator-plan.md` (A, D; D1–D13). Fixtures: `perf-synth` and `perf-git`
 (`node docs/smoke/fixtures/perf-repo.mjs <dir>/perf-synth --files 100000` and a `perf-git` clone of git.git, as in
 group BL) and a small throwaway repository. Windows over CDP on a local `tauri build --no-bundle` of
 `activity-indicator` (`docs/smoke/smoke-cdp.md`, store backed up and restored); Linux under Xvfb with openbox
@@ -3223,7 +3223,7 @@ Fixture, built in Git Bash on the VM, in a fresh repo `C:\tmp\t4\bu` (deleted af
 
 A console.error / warn and unhandledrejection hook installed before row 1; the app log read for WARN / ERROR after.
 
-- [ ] 1. **↑ shows the header (S1):** Changes › `bu.txt` → click the first change → ↓ ×40 → ↑ one press at a time to
+- [x] 1. **↑ shows the header (S1):** Changes › `bu.txt` → click the first change → ↓ ×40 → ↑ one press at a time to
       the top. *Pass:* at every press the cursor row is focused and in view. At every press that lands on a hunk's
       first change, that hunk's `@@` row is wholly inside the region (its rect top ≥ the region's). Back at the top,
       scrollTop is 0. Record scrollTop per press.

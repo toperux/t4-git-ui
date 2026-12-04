@@ -1,7 +1,7 @@
 # Walk — a deleted repository folder, `runner-exit-paths`, 2026-10-09
 
-The walk of `docs/plans/2026-10-09-runner-exit-paths-plan.md` (its *Walk* section): a repository folder deleted while
-it is open, then a git command run in it. Expected: the toast names the folder ("repository folder not found:
+The walk of `docs/archive/plans/2026-10-09-runner-exit-paths-plan.md` (its *Walk* section): a repository folder deleted
+while it is open, then a git command run in it. Expected: the toast names the folder ("repository folder not found:
 <path>"), and the Output dock keeps no row running. Run on the Windows and Linux VMs over Remote Control, which
 reported back; nothing was ticked or committed there. Both builds of `runner-exit-paths` at `b27c10c8`, in a scratch
 worktree.

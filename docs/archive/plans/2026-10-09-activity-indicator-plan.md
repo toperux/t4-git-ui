@@ -9,11 +9,13 @@ measured the gap at 19–33 ms on Windows (`d7b9ca1`). Executed on `activity-ind
 `f87c804`); change review pass 1: 4 nits, three fixed (`621e18f`), one to the triage; pass 2: 1 should-fix and 3 nits
 fixed (`41ff87b`, `e90b62f`); pass 3: 1 nit fixed (`41884df`); pass 4 clean. BS 1–3 walked of `41884df` on Windows,
 Linux and macOS, every walked row passes. Triage ruled by the owner 2026-10-09 (`open-items.md` §Q and §AH,
-`open-items-done.md` §AH). Execution's departure: the command palette's focus fix, not in the plan — S3's check found
-a click off an option left the palette deaf; fixed (`7e4fad1`) on the owner's ruling, with its review's two follow-ups
-(a right-click and a drag let go over the scrim: a release handler, `62cd8ff`, `86e2032`) and Tab (`9ebd391`), walked
-as BS 4 on Windows of `86e2032` and `9ebd391`. A final review of the whole branch ran 2026-10-09, its findings fixed.
-The claude.ai canvases' republish waits on the owner's go at packaging; hashes here are pre-squash._
+`open-items-done.md` §AH). Execution's departure: the command palette's focus fix, not in the plan — S3's check found a
+click off an option left the palette deaf; fixed (`7e4fad1`) on the owner's ruling, with its review's two follow-ups (a
+right-click and a drag let go over the scrim: a release handler, `62cd8ff`, `86e2032`) and Tab (`9ebd391`), walked as BS
+4 on Windows of `86e2032` and `9ebd391`. A final review of the whole branch ran 2026-10-09, its findings fixed. The
+claude.ai canvases' republish waits on the owner's go at packaging; hashes here are pre-squash. Added 2026-12-04: the
+canvases were republished on 2026-10-09 from `aa4a04a`, by a session note of that day; the repository had no record of
+it, and the owner had it recorded as done._
 
 **Goal:** the only sign that an operation is running is a 10 px spinner and its text at the bottom right of the
 status bar (`src/screens/RepoWindow/RepoWindow.tsx:487-492`); the owner found it too small to notice. Add:

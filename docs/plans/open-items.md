@@ -1,27 +1,27 @@
 # Plan: after v1 — open items (t4-git-ui)
 
-_Written 2026-09-02, the day after v1 was accepted. This is the one list of what is still open;
-it folds together the v1 plan's "Known gaps", the 2026-09-01 codebase review's deferred rows and
-the README's "Next" line (review item H4). Since 2026-09-26 every row except §C's roadmap is
-scheduled in `2026-09-26-close-out-plan.md`; §Q's accepted limits wait on their reopen triggers (the one that was
-also in a close-out phase, the `status.rs` row, closed in Phase 3 on 2026-10-03)._
+_Written 2026-09-02, the day after v1 was accepted. This is the one list of what is still open; it folds together the v1
+plan's "Known gaps", the 2026-09-01 codebase review's deferred rows and the README's "Next" line (review item H4). The
+rows that were open on 2026-09-26, except §C's roadmap, were scheduled in `2026-09-26-close-out-plan.md`. Rows added
+after that plan's phases 0–5 ran (the last on 2026-10-04) are not scheduled: each waits on its reopen trigger or names
+its to-do. §Q's accepted limits wait on their reopen triggers (the one that was also in a close-out phase, the
+`status.rs` row, closed in Phase 3 on 2026-10-03)._
 
 _Done, fixed, walked and closed rows live in `open-items-done.md` (split 2026-09-24), under the same section letters — a
 letter with nothing open left (§A, §D, §F, §G, §H, §I, §J, §K, §L, §M, §N, §O, §P, §T, §U, §W, §AB, §AC, §AD, §AG, §AI,
-§AR, §AS, §AU) is only there. When a row here is done, move it there. Accepted limits with a reopen trigger are open, in
-§Q (since 2026-09-28); those with none are closed, in the done file; of §V's deferred rows, only the CRLF test flake and
-the GIO-modules row remain after the 2026-10-06 fix batch._
+§AR, §AS, §AU, §AZ) is only there. When a row here is done, move it there. Accepted limits with a reopen trigger are
+open, in §Q (since 2026-09-28); those with none are closed, in the done file; of §V's deferred rows, only the CRLF test
+flake and the GIO-modules row remain after the 2026-10-06 fix batch._
 
 ## B. Verification and release
-- **Unticked smoke lines — recounted 2026-10-06: one**, BP 4 in `smoke-test-post-v1.md` (the fix batch's tooltip
-  row: the Mac passed, Linux failed 0 of 4; kept open with §Z T15, G3 merged in, D33, D35). None in
-  `smoke-test.md`. AZ 11's Linux line (now `smoke-test-post-v1.md:1892`) was ticked 2026-10-06. Its macOS line (now
-  `smoke-test-post-v1.md:1898`) was ticked 2026-10-04 in close-out Phase 5
-  (`docs/archive/walks/2026-10-04-phase-5-macos-walk.md`). AC (`:762`) ticked 2026-10-01 at the v0.10.15 release gate's
+- **Unticked smoke lines — recounted 2026-12-04: one**, BP 4 in `smoke-test-post-v1.md` (the fix batch's tooltip row:
+  the Mac passed, Linux failed 0 of 4; kept open with §Z T15, G3 merged in, D33, D35). None in `smoke-test.md`. BU 1 was
+  found unticked in that recount, though its walk of 2026-10-17 passed (`docs/archive/walks/2026-10-17-bu-walk.md`), and
+  was ticked on 2026-12-04. AZ 11's Linux line was ticked 2026-10-06. Its macOS line was ticked 2026-10-04 in close-out
+  Phase 5 (`docs/archive/walks/2026-10-04-phase-5-macos-walk.md`). AC ticked 2026-10-01 at the v0.10.15 release gate's
   AppImage half. BH 12 (the update badge in a new window) ticked 2026-10-01 at the v0.10.15 release gate. A grep for
-  `- [ ]` also matches `smoke-test-post-v1.md:299`, which is prose.
-  (Four records are marked `[n/a]` since close-out Phase 0; the three this machine could reach were walked in Phase 1 —
-  both in the done file. Line numbers refreshed 2026-10-06.)
+  `- [ ]` also matches `smoke-test-post-v1.md:299`, which is prose. (Four records are marked `[n/a]` since close-out
+  Phase 0; the three this machine could reach were walked in Phase 1 — both in the done file.)
 
 - **Windows code signing:** done 2026-10-01 (close-out Phase 1b), moved to `open-items-done.md` §B.
 - Linux (WebKitGTK) rendering: walked on 2026-09-05 under WSLg (Ubuntu 24.04, X11 backend) — fonts, both themes, graph,
@@ -584,12 +584,12 @@ phases that accepted them; each origin keeps a pointer.
   by the change review, not seen; in each pair one op is local and fast (the tag create, the local tag delete, the
   remote add), so the bar mostly shows once rather than twice. The status bar's spinner does the same. Accepted
   2026-10-09 (the activity indicator triage). **Reopen:** someone notices the bar blinking.
-- **Windows: a failed job-object kill leaves Cancel doing nothing.** `ProcessTree::kill` calls `job.terminate()`
-  and returns without the `start_kill` fallback (`crates/git-core/src/cli/runner.rs:589-592`), and `terminate`
-  ignores `TerminateJobObject`'s result (`:651-653`): if it failed, Cancel wouldn't stop git, and the op would run on
-  or hang. The job is the app's own, created with full access (`:636`); never seen, reasoned from the code. Accepted
-  2026-10-09 (the runner exit paths triage, `docs/plans/2026-10-09-runner-exit-paths-plan.md`). **Reopen:** a Cancel
-  on Windows that doesn't stop git.
+- **Windows: a failed job-object kill leaves Cancel doing nothing.** `ProcessTree::kill` calls `job.terminate()` and
+  returns without the `start_kill` fallback (`crates/git-core/src/cli/runner.rs:589-592`), and `terminate` ignores
+  `TerminateJobObject`'s result (`:651-653`): if it failed, Cancel wouldn't stop git, and the op would run on or hang.
+  The job is the app's own, created with full access (`:636`); never seen, reasoned from the code. Accepted 2026-10-09
+  (the runner exit paths triage, `docs/archive/plans/2026-10-09-runner-exit-paths-plan.md`). **Reopen:** a Cancel on
+  Windows that doesn't stop git.
 - **Linux / macOS: a group kill could reach a reused process-group id.** `ProcessTree::kill` sends `kill(-pgid,
   SIGKILL)` to git's group (`crates/git-core/src/cli/runner.rs:600`). Safe while git is unreaped or anything is left
   in its group; but a Cancel after git was reaped (the ≤5 s pipe drain) or the kill after a failed wait (on
@@ -1065,7 +1065,7 @@ record), each with a reopen trigger.
 
 ## AH. Added 2026-10-09 — the activity indicator
 
-Deferred in the triage of the activity indicator (plan `docs/plans/2026-10-09-activity-indicator-plan.md`, its
+Deferred in the triage of the activity indicator (plan `docs/archive/plans/2026-10-09-activity-indicator-plan.md`, its
 reviews and the BS walk, `docs/archive/walks/2026-10-09-bs-walk.md`), each with a reopen trigger. All predate the
 branch, or are cosmetic.
 
@@ -1089,7 +1089,7 @@ branch, or are cosmetic.
 
 ## AJ. Added 2026-10-09 — the runner exit paths
 
-Deferred in the triage of `docs/plans/2026-10-09-runner-exit-paths-plan.md` (its reviews and walk,
+Deferred in the triage of `docs/archive/plans/2026-10-09-runner-exit-paths-plan.md` (its reviews and walk,
 `docs/archive/walks/2026-10-09-runner-exit-paths-walk.md`), with a reopen trigger. It predates the branch.
 
 - **A deleted repository folder goes unnoticed until an action, which then toasts twice.** On both walks the tab
@@ -1143,9 +1143,9 @@ Ruled by the owner after each PR's diff and sources were checked (`.claude/skill
 action pins) and #31 (the Cargo group) merged; #31's macOS job passed on a re-run. #32 (the npm group) merged through
 its own plan on 2026-10-16 (`open-items-done.md` §AM).
 
-- **#31's updater changes and their two update walks:** both walks done, the second on 2026-11-14 (v0.10.25 →
-  v0.10.26, Windows and the Linux AppImage); moved to `open-items-done.md` §AM. #42's updater 2.14.1 first runs on the
-  update from v0.10.26: §AW's row, still open.
+- **#31's updater changes and their two update walks:** both walks done, the second on 2026-11-14 (v0.10.25 → v0.10.26,
+  Windows and the Linux AppImage); moved to `open-items-done.md` §AM. #42's updater 2.14.1 first runs on the update from
+  v0.10.26: walked on 2026-11-17 (`open-items-done.md` §AW).
 
 ## AN. Added 2026-10-17 — seen in the #32 walk, deferred
 
@@ -1368,13 +1368,9 @@ ruled: two were fixed and walked on 2026-12-01 (`docs/archive/plans/2026-11-30-g
 `open-items-done.md` §AY), one accepted limit is in §Q (the commit menu and a branch another worktree holds), and the
 closed ones are in `open-items-done.md` §AY. The last row here came out of the walk and the review of the list's fix;
 what that fix leaves as an accepted limit is in §Q (one mouse move ignored after a key). Two more such rows are closed
-in `open-items-done.md` §AY: macOS was walked on 2026-12-02, and a trackpad's coast was fixed and walked that day.
+in `open-items-done.md` §AY: macOS was walked on 2026-12-02, and a trackpad's coast was fixed and walked that day. The
+row on the walk tips was done on 2026-12-03 and is there too; what its triage accepted is in `open-items-done.md` §AZ.
 
-- **Walk tips that only a memory note holds** — deferred 2026-11-30 by the owner. About 25 smoke-walk tips (Windows
-  shell traps, proof in git, selectors, measuring) are in a memory note on the owner's desktop (`smoke-walk-gotchas`)
-  and were not found in `docs/smoke/`, so the VM sessions that walk never see them. None was re-tested. To do: check
-  each against the current harness, then add the ones that still hold to `smoke-cdp.md` or `smoke-linux.md`.
-  **Reopen:** the next change to the smoke docs, or a walk that trips on one of them.
 - **On Windows a list's highlight does not follow the wheel** — deferred 2026-12-01 by the owner. Measured on the
   Windows VM (WebView2 158) at `fe8e4ca5` and `efd5a84f`: with the pointer resting on an option of a `Select`, a wheel
   scroll leaves the active option where it was, with a key before it or without. Read from the code, not walked: Enter
@@ -1389,4 +1385,5 @@ in `open-items-done.md` §AY: macOS was walked on 2026-12-02, and a trackpad's c
 
 ## Order
 
-The order is set by `docs/plans/2026-09-26-close-out-plan.md` (phases 0–6).
+For the rows that were open on 2026-09-26, the order is set by `docs/plans/2026-09-26-close-out-plan.md` (phases 0–6).
+Rows added after its phases 0–5 ran have no set order.

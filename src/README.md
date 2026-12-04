@@ -619,40 +619,40 @@ src/
 no raw colors, sizes, radii or fonts. The one place CSS vars can't reach is the graph `<canvas>`;
 `useThemeTokens()` reads the computed values once and again when `data-theme` flips.
 
-Selection colour follows the focused pane: rows use `--bg-selected-unfocused` by default and
-`--bg-selected` under `:focus-within` of their pane (`RevisionGrid` scroll container, `TREE_PANE_CLASS` for the sidebar).
+Selection colour follows the focused pane: rows use `--bg-selected-unfocused` by default and `--bg-selected` under
+`:focus-within` of their pane (`RevisionGrid` scroll container, `TREE_PANE_CLASS` for the sidebar).
 
 ## Working-tree flow (M3)
 
 `repo://changed` (watcher, plus one synthetic event after each of our mutations) → `statusStore.onChanged` → debounced
-`get_status`; `refs` kinds also refresh refs and either restart the walk (HEAD moved) or just refresh labels. The grid shows the
-working-tree pseudo-row while `status.entries` is non-empty; selecting it (`repoStore.wtSelected`) swaps the bottom pane for
-`CommitPanel`. Every stage/unstage/discard/commit goes through `commitStore`, which refreshes the status itself after the IPC
-resolves (the event arrives too; the seq guard makes the second response a no-op). After a commit the panel stays on the
-working-tree row when changes remain, otherwise the row disappears and the fresh walk selects HEAD. The status refresh also
-keeps `filter.workingTree` equal to "the row is shown" and restarts the walk when it flips, which is what gives the row its line
-down to HEAD.
+`get_status`; `refs` kinds also refresh refs and either restart the walk (HEAD moved) or just refresh labels. The grid
+shows the working-tree pseudo-row while `status.entries` is non-empty; selecting it (`repoStore.wtSelected`) swaps the
+bottom pane for `CommitPanel`. Every stage/unstage/discard/commit goes through `commitStore`, which refreshes the status
+itself after the IPC resolves (the event arrives too; the seq guard makes the second response a no-op). After a commit
+the panel stays on the working-tree row when changes remain, otherwise the row disappears and the fresh walk selects
+HEAD. The status refresh also keeps `filter.workingTree` equal to "the row is shown" and restarts the walk when it
+flips, which is what gives the row its line down to HEAD.
 
 ## Start screen (M5)
 
 `App` probes git, then `recentsStore.load()` (store plugin `recents.json` through `lib/kv`, `localStorage` fallback; a
-corrupt value reads as absent rather than throwing) and restores this window's tabs (see `App.tsx` above; `lastOpen` is the
-fallback on the first launch without a `layout.json`, and is skipped after a crash the breaker caught). Every tab change
-touches recents, rewrites `lastOpen` from the active tab and reports the window's tabs with `set_layout(layout, restored?)`
-(held while the window restores, then sent once with `restored: true`, which also clears this window's share of the
-crash-loop breaker's mark). Recents are
-stored already sorted (pinned first, then `lastOpened` desc) and capped at 20 unpinned entries. Opening a recent that
-no longer resolves shows an error toast with a "Remove from list" action. `CloneDialog` calls `clone_repo` and, while
-it runs, follows `op://event` with `repoId === null` — the subscription is awaited *before* `clone_repo` is invoked,
-so the `started` event that supplies the `opId` used by Cancel (`cancel_op`) cannot be missed; later `progress` /
-`stderr` lines feed the single status line. A cancelled or failed clone removes the half-written destination
-(backend) unless it already existed. The backend opens the clone itself, so success just hands the `RepoSummary` back and the app switches to
-`RepoWindow`; a failure returns to the form with a banner. The backend classifies a failed clone like the other ops: a
-login failure is an `authFailed` error whose `message` is the bare cause, shown in `authFailedText`'s words (clone-only:
-no other command returns that kind, so `toastError` never shows the bare cause; a cause the dialog doesn't know reads
-"Authentication failed"), in a `wrap` banner so the advice shows whole; anything else is a `cli` error with the first
-`fatal:` line (it names the cause; a second only adds `Could not read from remote repository.`), not git's first line
-(`Cloning into 'x'...`), on one line cut off, with the whole line as its tooltip.
+corrupt value reads as absent rather than throwing) and restores this window's tabs (see `App.tsx` above; `lastOpen` is
+the fallback on the first launch without a `layout.json`, and is skipped after a crash the breaker caught). Every tab
+change touches recents, rewrites `lastOpen` from the active tab and reports the window's tabs with
+`set_layout(layout, restored?)` (held while the window restores, then sent once with `restored: true`, which also clears
+this window's share of the crash-loop breaker's mark). Recents are stored already sorted (pinned first, then
+`lastOpened` desc) and capped at 20 unpinned entries. Opening a recent that no longer resolves shows an error toast with
+a "Remove from list" action. `CloneDialog` calls `clone_repo` and, while it runs, follows `op://event` with
+`repoId === null` — the subscription is awaited *before* `clone_repo` is invoked, so the `started` event that supplies
+the `opId` used by Cancel (`cancel_op`) cannot be missed; later `progress` / `stderr` lines feed the single status line.
+A cancelled or failed clone removes the half-written destination (backend) unless it already existed. The backend opens
+the clone itself, so success just hands the `RepoSummary` back and the app switches to `RepoWindow`; a failure returns
+to the form with a banner. The backend classifies a failed clone like the other ops: a login failure is an `authFailed`
+error whose `message` is the bare cause, shown in `authFailedText`'s words (clone-only: no other command returns that
+kind, so `toastError` never shows the bare cause; a cause the dialog doesn't know reads "Authentication failed"), in a
+`wrap` banner so the advice shows whole; anything else is a `cli` error with the first `fatal:` line (it names the
+cause; a second only adds `Could not read from remote repository.`), not git's first line (`Cloning into 'x'...`), on
+one line cut off, with the whole line as its tooltip.
 
 ## Operations (M4)
 
