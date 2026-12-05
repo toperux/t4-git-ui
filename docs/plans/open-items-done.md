@@ -1,75 +1,11 @@
 # Open items — done and closed (t4-git-ui)
 
-_Split out of `open-items.md` on 2026-09-24 so that file holds only what is still to do. Everything
-here is shipped, fixed, walked, answered, or closed as will-not-fix / accepted. Section letters match
-`open-items.md`, so an older reference to "open-items §N" finds its row in one of the two files.
-Text is moved as written; hashes and line numbers are those of the day. Open accepted limits — those with a
-reopen trigger — are in `open-items.md` §Q (since 2026-09-28); a row moved there leaves a pointer here._
+_Everything here is shipped, fixed, walked, answered, or closed as will-not-fix / accepted. Section letters match
+`open-items.md`, so an older reference to "open-items §N" finds its row in one of the two files, or a note of where it
+went in `open-items-history.md`. Text is moved as written; hashes and line numbers are those of the day. Open accepted
+limits — those with a reopen trigger — are in `open-items.md` §Q; a row moved there leaves a pointer here._
 
-## Context (from the original list)
-- v1 is accepted on Windows (`docs/smoke/smoke-test.md` walked end to end on 2026-09-01), CI green on
-  three OSes, everything the walkthrough and the review found is fixed.
-- Since acceptance (2026-09-02): commit context-menu checkout/reset, graph column sized to the
-  rows in view, remote branch folders, `merged` badges, branch names set apart in the commit menu,
-  light/dark toggle, custom git command with completions, tree view for the commit lists, and the
-  full-window commit dialog. All shipped; none of them opened a new gap. Later the same day: merge /
-  rebase from the commit context menu, and folded folder chains + guide lines in the file trees (the
-  two UX follow-ups this list used to carry). Then the six deferred features that each needed a
-  backend command: hunk / line Discard, the Settings dialog, the file-row context menu with Open /
-  Reveal, per-file Ours / Theirs, "Push after create" for tags, and mode changes in hunk / line
-  patches (§A of the first version of this list — all shipped 2026-09-02).
-- Shipped 2026-09-07: cherry-pick / revert of one commit from its row (dialogs, in-progress banner
-  with Abort + Commit, the commit panel prefilled from `MERGE_MSG`) — dropped from §C below. Then
-  the open path: the watcher's file-id cache dropped (§A P4, gone from the list — the seed walk cost
-  2.7 s on a 61k-file tree), labels off a history-free ref snapshot on their own `Repository`, the
-  spinner waiting for the grid instead of the sidebar, and INFO timing lines on the five phases.
-  Also 2026-09-07: interactive rebase (`docs/archive/plans/2026-09-07-interactive-rebase.md`) — git
-  generates the todo, a dialog edits it, messages go through `exec git commit --amend -F`;
-  dropped from §C below.
-- Shipped 2026-09-08 → 09-10, after this list was last accurate: **v0.1.4** carried the interactive
-  rebase work and twelve review fixes. Then **in-app updates** (`954830a`, released as **0.5.0**) —
-  `tauri-plugin-updater` behind two app commands, a `latest.json` manifest the `publish` job writes
-  from the per-platform `.sig` files, an Update badge on the start screen and toolbar, and an Updates
-  section in Settings; walked as group AC in `docs/smoke/smoke-test-post-v1.md`. Alongside it: a security
-  policy (`SECURITY.md`), third-party actions pinned to commits, and `release.yml` defaulted to
-  read-only with `publish` the only job granted write. Five releases are published (v0.1.0, v0.1.2,
-  v0.1.3, v0.1.4, v0.5.0) and the procedure now lives in `.claude/skills/release/SKILL.md`, so §B's
-  "never run" caveats and round 2's are both spent.
-- Shipped 2026-09-13 as **v0.7.0** (`05917c9`, seven releases now): a **Files tab** listing the
-  whole revision with a content view and row menu, **blame** as a mode of that view, **file
-  history** as a path filter on the grid (`git log --follow`), the recents submenu (#3), the
-  sidebar-folder collapse setting (#2), issue forms (#1) and the toast focus return; review
-  pass 3 over the new code (18 fixes, 4 residuals). Record:
-  `docs/archive/plans/2026-09-12-files-blame-history.md`; blame and file history leave §C.
-- Shipped 2026-09-13, after v0.7.0 (`647d7f1..`, plan `docs/archive/plans/2026-09-13-linked-checkouts.md`):
-  **worktrees and submodules** as two sidebar sections — list / Open-in-this-window / Add / Remove
-  with a force re-offer / Prune / Lock / Unlock, "Create worktree here…" on a branch row; Open /
-  Update for submodules, and status no longer excludes them, so a moved pointer is a change (Discard
-  is disabled for it). Walked 2026-09-13 as groups AO / AP against
-  `docs/smoke/fixtures/linked-fixture.sh`, all rows passed (one Discard-beside-a-file row left for a
-  hand walk); four review passes over the batch closed thirty-seven findings (`7bdda90`, `b4245c0`,
-  `ffb59d8`, `418e313` — the last a scoped pass over the third), re-walked, plus the `.gitmodules`
-  watcher gap (`81ee1f1`); Linux gates green under WSL. Known limits: an app-side rewrite of
-  `.gitmodules` (discarding it) leaves the Submodules list until the next refs event (`watch.rs`
-  ponytail note); a conflicted gitlink's diff pane reports *a submodule pointer has no file to
-  compare* rather than the two pointers (its ours / theirs items still resolve it); the other
-  dialogs closing on `runOp`'s busy short-circuit is an accepted limit, moved to `open-items.md` §Q (*A ref or
-  remote dialog closes, and its input is lost, when its op is refused*), 2026-09-28. Both leave §C.
-- Shipped 2026-09-14, after v0.8.0 (`4f01248..37ce413`, plan
-  `docs/archive/plans/2026-09-13-tabs-bisect-gpg.md`): **repository tabs and windows** (one tab per
-  open repository, snapshot / restore on switch, stale dot, Move to new window, pointer-capture drag
-  to reorder / tear off / drop on another window — the cross-window hit test is `WindowFromPoint`,
-  Windows only — `layout.json` restored window by window, Quit), **bisect** (row marks, banner loop,
-  `refs/bisect/*` chips), **signing** (a Settings section over the global signing keys, a
-  per-commit override, a `signed` chip, annotated tags through the CLI), **stash preview and
-  browser**, sticky sidebar section headers (stashes collapsed by default) and folder rows drawn as
-  folders. Smoke groups AQ–AT: AQ, AS and AT walked 2026-09-14 over CDP (AS's two real-pointer rows
-  are still open; AR and AT complete — AR writes the walker's own `~/.gitconfig`, and a `HOME`
-  override does not redirect libgit2 on Windows, so it ran with a backup and a byte-exact restore). The toolbar's repository name is the drag handle
-  for a window's only tab (`46707b2`, the strip stays hidden with one tab); adoption is Windows only. All three leave §C.
-- Sources this list replaces: `docs/archive/plans/2026-08-31-git-ui-v1-plan.md` › Known gaps (kept there as the v1
-  record, not updated further), `docs/archive/reviews/2026-09-01-codebase-review.md` › Triage rows marked
-  defer/later, README › Status / roadmap.
+_This file's history is in `open-items-history.md`._
 
 ## A. Performance
 - ~~**`refs read` waits behind the status scan**~~ (seen 2026-09-07, `acme-portal`: `slow status`
@@ -227,8 +163,8 @@ files) and `perf-git` (a git/git clone).
   runs before 2026-11-11 were not read. Closed with the owner's word to check it, 2026-11-14.
 
 ## C. Roadmap
-~~Submodules · worktrees~~ — shipped 2026-09-13, see the Context bullet.
-~~Bisect · GPG config UI · multi-repo tabs~~ — shipped 2026-09-14, see the Context bullet.
+~~Submodules · worktrees~~ — shipped 2026-09-13, see `open-items-history.md`.
+~~Bisect · GPG config UI · multi-repo tabs~~ — shipped 2026-09-14, see `open-items-history.md`.
 Custom titlebar — revisited in M6, native kept (the row stays in `open-items.md` §C).
 
 ## D. Small UI observations from the 2026-09-05 walks — done 2026-09-05
@@ -566,8 +502,6 @@ commits and pushed with the CI port from the sibling app (`a904701`).
 
 ## J. Added 2026-09-14 — from the UI direction B review
 
-The open-items §J heading is gone (nothing open is left there); this section now holds the whole history.
-
 - **Per-view sidebar state** (Direction B follow-up) — **fixed 2026-09-29** for close-out Phase 2a (`56bbea5`,
   walked as smoke group BH 10): `viewStore` keeps a `railOverride` per view, per window, in memory; a sidebar width
   dragged in one view survives a view switch that hid it.
@@ -619,8 +553,6 @@ Written after re-reading every row above against the working tree, `git log`, th
   `dialogs.test.tsx` case). Landed 2026-09-16.
 
 ## L. Added 2026-09-17 — from the Ctrl+, / auto-close review and walk
-
-The open-items §L heading is gone (nothing open is left there); this section now holds the whole history.
 
 - **`Ctrl+,` is dead while the start screen is opening a repository.** Accepted 2026-09-28 (Q1), no code; moved to
   `open-items.md` §Q (*`Ctrl+,` does nothing while the start screen opens a repository*). This is the origin
@@ -2989,3 +2921,31 @@ word that day. Nothing here was run in the app. No reopen trigger on either.
   said neither who dropped the two points nor what they were. The full codebase review of that date is §N above; its
   findings file (`docs/archive/plans/2026-09-20-codebase-review-findings.md`) does not mention them. The owner accepted
   the row with that gap on 2026-12-05.
+
+## BC. Added 2026-12-05 — the status-and-history sweep: accepted, closed
+
+From the sweep of 2026-12-05, which moved journal lines out of the main docs into `README-history.md`,
+`open-items-history.md` and `docs/smoke/HISTORY.md`. What the sweep left in place, each ruled by the owner that day
+unless the row says otherwise. No reopen trigger on any.
+
+- **The two smoke checklists keep their dated walk notes and ship lines.** `smoke-test.md` and `smoke-test-post-v1.md`
+  count as steps plus run log: a tick and its note are one entry. Counted in `smoke-test-post-v1.md` that day: 39 ship
+  lines under group headings and about 219 notes on rows. Only three stale clauses in the two intros moved.
+- **Source stamps in `smoke-cdp.md` and `smoke-linux.md` stay.** A note such as `(group BO 4, 2026-10-05)` behind a
+  harness fact is its observed date and the pointer to its evidence, and an incident that is a rule's only reason stays
+  as written. The same ruling keeps the clause on the output dock's double-click in `smoke-cdp.md`, and the *Walked
+  2026-10-06 on Search commits* stamp in `smoke-linux.md` (left on the sweep's recommendation, shown to the owner before
+  the go).
+- **The README's *Shipped since v1* line stays.** It is the only place the Features list names cherry-pick / revert,
+  interactive rebase, blame, file history, submodules and worktrees. A reframing waits for a rewrite of that section.
+- **`open-items.md`'s preamble keeps the sentence on the close-out plan.** The sentence after it says "that plan's" and
+  needs it.
+- **`smoke-cdp.md` › *Inside Windows Sandbox* opens with "It needs …".** The sentence before it moved to the history
+  file; the heading above gives "It" its meaning.
+- **Section intros in `open-items.md` that say where closed rows went stay where the section still has open rows** (§AV,
+  §AW, §AX, §AY). Left on the sweep's recommendation, shown to the owner with the ruling on the six sections that had no
+  open row.
+- **The sweep's coverage.** `docs/design/style-guide.md`, `src/README.md` and parts of `smoke-cdp.md`, `smoke-linux.md`
+  and `smoke-test.md` were scanned for dates, version numbers and tense words, with each hit read in context; they were
+  not read line by line. `open-items.md` §Q was matched for closed stubs by one phrase only. A journal line with none of
+  those marks may remain.

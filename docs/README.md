@@ -8,13 +8,15 @@ row points to that work and says when to reopen it.
 reflow.mjs         node docs/reflow.mjs <file> <from> <to>: rewraps one paragraph at 120 (below)
 design/            style guide + design canvases (token source of truth; see design/style-guide.md)
 plans/
-  open-items.md       the one live list: deferred features, verification owed, roadmap, to-revisit rows
-  open-items-done.md  its done / closed rows, same § letters
+  open-items.md          the one live list: deferred features, verification owed, roadmap, to-revisit rows
+  open-items-done.md     its done / closed rows, same § letters
+  open-items-history.md  what the two lists said about their own past, and notes of rows that moved
 smoke/
   smoke-test.md            v1 regression walkthrough, ticked as walked
   smoke-test-post-v1.md    post-v1 feature groups A–AZ, ticked as walked
   smoke-cdp.md             driving the installed app over CDP instead of by hand
   smoke-linux.md           the same on Linux: WebKitGTK over WebDriver, Xvfb, xdialog.sh
+  HISTORY.md               what the four smoke docs said about past walks
   cdp.mjs                  the CDP driver (Windows), steps in argv order; see smoke-cdp.md
   wd.mjs                   the WebDriver driver (Linux); see smoke-linux.md
   fixtures/                smoke-fixtures.ps1 (builds C:\tmp\t4), smoke-dialog.ps1, ad7-*.sh, irebase-fixture.sh, linked-fixture.sh, bd-fixture.sh, bd2-fixture.sh, dogfood-fixture.sh, throttle-proxy.mjs, perf-repo.mjs, sandbox/ (Windows Sandbox scripts)

@@ -1,13 +1,12 @@
 # Smoke test — t4-git-ui v1
 
-Regression checklist for everything v1 ships. Accepted on Windows 2026-09-01, walked end to end
-since. Tick as you go; note anything surprising with the step number.
+Regression checklist for everything v1 ships. Tick as you go; note anything surprising with the step number.
 
-**The ticks are the record.** A ticked step was walked and passed in the last walk of it (the
-2026-09-01 hand walk, the 2026-09-05 CDP re-walks, the WSLg walk for the Linux-only steps). An
-unticked step was never walked here (native pickers, an editor, another machine, a large repo) or
-its code changed after its last walk and it needs a retest — the dated `docs/archive/walks/2026-09-05-*`
-files say which. Untick a step when a change touches what it checks; tick it again after the walk.
+**The ticks are the record.** A ticked step was walked and passed in the last walk of it. An unticked step was never
+walked here (native pickers, an editor, another machine, a large repo) or its code changed after its last walk and it
+needs a retest. Untick a step when a change touches what it checks; tick it again after the walk.
+
+This file's history is in `docs/smoke/HISTORY.md`.
 
 - Dev run: `npm run tauri dev` (logs go to stderr in the terminal)
 - Release run: install `target/release/bundle/nsis/T4 Git UI_<version>_x64-setup.exe`

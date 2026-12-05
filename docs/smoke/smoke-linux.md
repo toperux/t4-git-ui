@@ -1,13 +1,10 @@
 # Driving the smoke tests on Linux
 
-The Linux counterpart of `smoke-cdp.md`. WebKitGTK has no CDP, so the page is driven over WebDriver:
-`tauri-driver` launches a debug build through `WebKitWebDriver`, and `docs/smoke/wd.mjs` talks to it.
-The app runs on a headless Xvfb display, where `xdotool` reaches what WebDriver cannot: the native GTK
-dialogs, real OS keys, window size. Adapted from the sibling app's drive-app skill.
+The Linux counterpart of `smoke-cdp.md`. WebKitGTK has no CDP, so the page is driven over WebDriver: `tauri-driver`
+launches a debug build through `WebKitWebDriver`, and `docs/smoke/wd.mjs` talks to it. The app runs on a headless Xvfb
+display, where `xdotool` reaches what WebDriver cannot: the native GTK dialogs, real OS keys, window size.
 
-Proven 2026-09-26 on Ubuntu (GNOME, Wayland host) against 0.10.12. The run opened `work` through the
-folder picker, right-clicked a grid row, double-clicked the working-tree row, staged a hunk, answered a
-Discard hunk box both ways, wrote the signing config and quit through the app.
+This file's history is in `docs/smoke/HISTORY.md`.
 
 ## Prerequisites
 
@@ -21,9 +18,6 @@ sudo apt install webkitgtk-webdriver || sudo apt install webkit2gtk-driver
 command -v WebKitWebDriver   # must print a path
 cargo install tauri-driver --locked
 ```
-
-The 26.04 name is the one this doc was first written with, on that host; the 24.04 name is from the WSL re-walk
-(`docs/archive/walks/2026-09-27-pr18-linux-rewalk.md`).
 
 `xclip` reads the Xvfb clipboard: `xclip -display :99 -selection clipboard -o`. The `Copied …` toast carries the
 copied text too, as on Windows.
@@ -209,10 +203,6 @@ T7 (the same walk) got 10 of 10, with the handle order `w1` first, then `main`.
 - **Close windows** with `xclose.py`, and read `layout.json` with `cat`.
 - **Clear the old session first:** kill the app, then restart tauri-driver before the next `wd.mjs start`.
   A session left behind by a killed app refuses a new one (*Maximum number of active sessions*).
-
-The group AZ walk's findings (`docs/archive/walks/2026-09-26-group-az-linux-walk.md`) are the app's own,
-not the harness's: both were reproduced without WebDriver. The second one, the restore hang, was ruled the
-harness's on 2026-10-06 (above).
 
 ### A window manager: openbox
 

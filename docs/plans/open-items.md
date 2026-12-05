@@ -1,17 +1,14 @@
 # Plan: after v1 — open items (t4-git-ui)
 
-_Written 2026-09-02, the day after v1 was accepted. This is the one list of what is still open; it folds together the v1
-plan's "Known gaps", the 2026-09-01 codebase review's deferred rows and the README's "Next" line (review item H4). The
-rows that were open on 2026-09-26, except §C's roadmap, were scheduled in `2026-09-26-close-out-plan.md`. Rows added
-after that plan's phases 0–5 ran (the last on 2026-10-04) are not scheduled: each waits on its reopen trigger or names
-its to-do. §Q's accepted limits wait on their reopen triggers (the one that was also in a close-out phase, the
-`status.rs` row, closed in Phase 3 on 2026-10-03)._
+_This is the one list of what is still open. The rows that were open on 2026-09-26, except §C's roadmap, were scheduled
+in `2026-09-26-close-out-plan.md`. Rows added after that plan's phases 0–5 ran (the last on 2026-10-04) are not
+scheduled: each waits on its reopen trigger or names its to-do. §Q's accepted limits wait on their reopen triggers._
 
-_Done, fixed, walked and closed rows live in `open-items-done.md` (split 2026-09-24), under the same section letters — a
-letter with nothing open left (§A, §D, §F, §G, §H, §I, §J, §K, §L, §M, §N, §O, §P, §T, §U, §W, §AB, §AC, §AD, §AG, §AI,
-§AR, §AS, §AU, §AZ) is only there. When a row here is done, move it there. Accepted limits with a reopen trigger are
-open, in §Q (since 2026-09-28); those with none are closed, in the done file; of §V's deferred rows, only the CRLF test
-flake and the GIO-modules row remain after the 2026-10-06 fix batch._
+_Done, fixed, walked and closed rows live in `open-items-done.md`, under the same section letters — a letter with
+nothing open left is only there. When a row here is done, move it there. Accepted limits with a reopen trigger are open,
+in §Q; those with none are closed, in the done file._
+
+_This file's history is in `open-items-history.md`._
 
 ## B. Verification and release
 - **Unticked smoke lines — recounted 2026-12-04: one**, BP 4 in `smoke-test-post-v1.md` (the fix batch's tooltip row:
@@ -23,7 +20,6 @@ flake and the GIO-modules row remain after the 2026-10-06 fix batch._
   `- [ ]` also matches `smoke-test-post-v1.md:299`, which is prose. (Four records are marked `[n/a]` since close-out
   Phase 0; the three this machine could reach were walked in Phase 1 — both in the done file.)
 
-- **Windows code signing:** done 2026-10-01 (close-out Phase 1b), moved to `open-items-done.md` §B.
 - Linux (WebKitGTK) rendering: walked on 2026-09-05 under WSLg (Ubuntu 24.04, X11 backend) — fonts, both themes, graph,
   panels, styled scrollbars (thumb + hover), all the splitters (the walk said "five"; named 2026-10-04: the sidebar,
   grid/details and the details pane's two in History, files|diff and diff|message in Changes) and the dock drag,
@@ -42,8 +38,6 @@ flake and the GIO-modules row remain after the 2026-10-06 fix batch._
   only the UI (`AppError`, `commands/update.rs`), and only a failed relaunch is logged (`lib.rs:357`), so an update that
   fails on a user's machine before the relaunch leaves no trace of its stage. Nothing failed. **Reopen:** an update
   failure reported, or met in a walk, whose stage the log can't tell.
-- **GitHub moves `ubuntu-latest` to Ubuntu 26 from 2026-10-19:** the three jobs on that label ran on `ubuntu-26.04`
-  and passed in a dry run and in v0.10.26's release; closed 2026-11-14, moved to `open-items-done.md` §B.
 
 ## C. Roadmap — v1 out-of-scope, unchanged, unscheduled
 Custom titlebar (revisited in M6, native kept) · i18n · plugins.
@@ -141,9 +135,6 @@ phases that accepted them; each origin keeps a pointer.
   case is rare; and the fix — always `refs/heads/…` — makes every push preview longer, the line the user reads
   before confirming. Closed 2026-09-20, will not fix (the 2026-09-20 review, F4 / decision D5). **Do not
   re-offer** unless the trigger fires. **Reopen:** the refusal is reported as confusing. *From the done file §I.*
-- **F7 / Linux residual risk (the 2026-09-20 review), a malformed `DBUS_SESSION_BUS_ADDRESS` panicking at startup:**
-  fixed upstream (`tauri-plugin-single-instance` stopped unwrapping at 2.5.4), closed 2026-11-11 and moved to
-  `open-items-done.md` §Q.
 - **The `Menu.tsx` ceiling: a submenu panel takes the parent's width.** A submenu panel is `.menu`-wide, so the
   parent's width stands in for its width; the `ponytail:` comment in `Menu.tsx` still names it. Closed 2026-09-26,
   will not fix (close-out Phase 0). **Reopen:** a submenu's labels clip. *From the done file §I.*
@@ -478,7 +469,6 @@ phases that accepted them; each origin keeps a pointer.
     (`docs/archive/walks/2026-11-11-deps-41-42-walk.md`, *Deviation*). Measured with both binaries; the cause is not
     looked into. There was no window manager, so the trigger does not fire. `smoke-linux.md` now puts every WebDriver
     row under openbox.
-- **N6's Windows update-path persist:** done 2026-10-07 (the v0.10.21 gate), moved to `open-items-done.md` §Q.
 - **N6's Linux full screen, set from the window manager's own menu, isn't seen.** tao's `fullscreen()` on Linux
   reflects only the app's own full screen (`linux/window.rs:699-710`), so a window manager's full screen is
   recorded as a screen-sized normal rect, and relaunched clamped to the work area. Accepted 2026-10-05 (the Tauri
@@ -863,11 +853,6 @@ phases that accepted them; each origin keeps a pointer.
   during a coast. *From `docs/archive/plans/2026-12-02-select-trackpad-coast-plan.md` (its fourth limit) and
   `docs/archive/walks/2026-12-02-select-trackpad-coast-walk.md`, *Not covered*.*
 
-## R. Added 2026-09-29 — close-out Phase 2a's change review, deferred
-
-- **macOS: an Option-typed character never reaches a select's type-ahead:** fixed 2026-10-04 (close-out Phase 5, M4),
-  moved to `open-items-done.md` §R.
-
 ## S. Added 2026-09-29 — v0.10.13's AppImage release walk
 
 - **Review the limits the 0.10.14 hotfix's change review accepted in bulk.** 21 small items (edge cases,
@@ -1137,56 +1122,6 @@ reopen trigger. It predates the branch.
   unfinished. Reasoned from the code, never seen; the O1 fix (`0f3d67b`, `open-items-done.md` §AL) doesn't change it.
   Fix in its own plan. **Reopen:** History rows vanish, or the walk shows as loading after it finished.
 
-## AM. Added 2026-10-15 — Dependabot #27–#32 after v0.10.24
-
-Ruled by the owner after each PR's diff and sources were checked (`.claude/skills/release`, step 1). #27–#30 (CI
-action pins) and #31 (the Cargo group) merged; #31's macOS job passed on a re-run. #32 (the npm group) merged through
-its own plan on 2026-10-16 (`open-items-done.md` §AM).
-
-- **#31's updater changes and their two update walks:** both walks done, the second on 2026-11-14 (v0.10.25 → v0.10.26,
-  Windows and the Linux AppImage); moved to `open-items-done.md` §AM. #42's updater 2.14.1 first runs on the update from
-  v0.10.26: walked on 2026-11-17 (`open-items-done.md` §AW).
-
-## AN. Added 2026-10-17 — seen in the #32 walk, deferred
-
-Seen on the way in `docs/archive/walks/2026-10-16-npm-group-32-walk.md` (Windows, a build of #32 merged into `main`),
-and none compared with 0.10.24. By reading the code, all predate #32. Deferred on the owner's word in the triage.
-
-All four rows were fixed and moved to `open-items-done.md` §AN: the hunk header at the top edge, the content view's
-click and the cut hunk headers on 2026-10-17, the scroll position across a reload on 2026-10-18.
-
-## AO. Added 2026-10-17 — sightings while planning the diff-viewer and per-tab view work, deferred
-
-Found by reading the code while drafting or reviewing `docs/archive/plans/2026-10-17-diff-viewer-polish-plan.md`,
-`docs/archive/plans/2026-10-17-diff-scroll-anchor-plan.md` and `docs/archive/plans/2026-10-17-per-tab-view-plan.md`.
-None of those was reproduced. Deferred on the owner's word. Later rows came from planning, walking and reviewing
-`docs/archive/plans/2026-10-18-diff-viewer-deferred-plan.md` (Plan A), each deferred on the owner's word too. Plan B
-(`docs/archive/plans/2026-10-21-tabs-grid-deferred-plan.md`) took AP2 and AO1 (owner, 2026-10-18), and AO5–AO7, added
-since as candidates.
-
-The whitespace default that didn't reload the diff (AO3) and the view switch's jump to the top (AO4) were fixed and
-walked in that plan, and moved to `open-items-done.md` §AO on 2026-10-20. AO1 and AO5–AO7 were fixed and walked in
-Plan B, and moved to `open-items-done.md` §AS on 2026-10-22.
-
-AO2 was fixed and walked in Plan C (`docs/archive/plans/2026-10-30-tabs-dock-deferred-plan.md`), and moved to
-`open-items-done.md` §AU on 2026-10-30.
-
-## AP. Added 2026-10-17 — seen in the BW walk, deferred
-
-Seen on the way in `docs/archive/walks/2026-10-17-bw-walk.md` (Windows, the per-tab view's walk), and deferred on the
-owner's word in the triage, each with a reopen trigger. AP2 was fixed and walked in Plan B, and moved to
-`open-items-done.md` §AS on 2026-10-22.
-
-AP1 (closed, not seen in 10 launches) and AP3 (done as a feature, the dock per tab) were taken in Plan C and moved to
-`open-items-done.md` §AU on 2026-10-30.
-
-## AQ. Added 2026-10-17 — the BU walk's sightings, deferred
-
-Seen in `docs/archive/walks/2026-10-17-bu-walk.md` (Windows, the diff viewer polish's walk), and deferred on the
-owner's word in the triage. The walk's other sightings were fixed or are in `open-items-done.md` §AN.
-
-AQ1 was closed in Plan C (not seen in 10 launches) and moved to `open-items-done.md` §AU on 2026-10-30.
-
 ## AT. Added 2026-10-30 — Dependabot #33–#35
 
 From `docs/archive/plans/2026-10-23-deps-35-34-plan.md`; the closed rows are in `open-items-done.md` §AT.
@@ -1292,12 +1227,6 @@ closed rows are in `open-items-done.md` §AV, and the two closed by #41 and #42 
     Before taking a version, measure it first: the report holds the program and the run's steps. Lifting the hold is its
     own plan: it measures first, ports `watch.rs`, and removes both `ignore` entries, the pin and the lock's hold
     together.
-- **Dependabot alerts 8, 9 and 10 for `zip`:** closed 2026-11-11 by #42 (`zip` 9.3.0), moved to `open-items-done.md`
-  §AW.
-- **The unnamed error toasts and the Files tab header's hover title:** fixed 2026-11-11 (`c08374bf`), moved to
-  `open-items-done.md` §AV.
-- **Dependabot #40:** superseded by #41 (Dependabot closed it 2026-11-05), which merged 2026-11-11; moved to
-  `open-items-done.md` §AW.
 
 ## AW. Added 2026-11-11 — Dependabot #41 and #42
 
@@ -1308,8 +1237,6 @@ focus test under `jsdom` 31) is in §Q too. #46 (`docs/archive/plans/2026-11-12-
 accepted limit in §Q (the sidebar's resize bar beside a scrollbar on Linux) and a row on the dock's End key, since
 fixed (`open-items-done.md` §AX).
 
-- **#42's exit and update changes, untested until an update walk:** walked 2026-11-17 on the update from v0.10.26
-  to v0.10.27, on the Windows VM and as a Linux AppImage; moved to `open-items-done.md` §AW.
 - **On Windows each in-app update leaves its installer behind in `%TEMP%`.** After the update to 0.10.27 the folder
   `T4 Git UI-0.10.27-updater-…` still held the installer (6.7 MB), and the one from the update to 0.10.26 three days
   before was still there too. Measured on the Windows VM; whether the updater, the installer or Windows is meant to
@@ -1337,10 +1264,6 @@ fixed (`open-items-done.md` §AX).
   test file today has later tests that need either (read). Deferred 2026-11-12 under the owner's 2026-10-21 rule.
   **Reopen:** a test that waits for `requestAnimationFrame`, or for `jsdom` to move the focus, after fake timers in the
   same file, and hangs or fails.
-- **Dependabot #44, the npm group:** replaced by #46 at Dependabot's run of 2026-11-12; #46 merged 2026-11-13
-  (`a9416b22`); moved to `open-items-done.md` §AW.
-- **End on the dock's resize bar collapsing the dock and dropping the keyboard focus:** fixed 2026-11-13
-  (`aa510c6b`), moved to `open-items-done.md` §AX.
 
 ## AX. Added 2026-11-13 — the output dock's resize bar and the keyboard focus
 

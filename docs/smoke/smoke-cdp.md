@@ -1,9 +1,10 @@
 # Driving the smoke tests over CDP
 
-How the 2026-09-05/06 walks of `smoke-test.md` and `smoke-test-post-v1.md` were driven from a
-script instead of by hand. WebView2 exposes the Chrome DevTools Protocol, so Playwright can click
-and read the real installed app; the few native pieces (folder pickers, `ask()` message boxes, the
-OS theme, DPI) are the steps this cannot reach — they stay hand-walked.
+How to drive the walks of `smoke-test.md` and `smoke-test-post-v1.md` from a script instead of by hand. WebView2 exposes
+the Chrome DevTools Protocol, so Playwright can click and read the real installed app; the few native pieces (folder
+pickers, `ask()` message boxes, the OS theme, DPI) are the steps this cannot reach — they stay hand-walked.
+
+This file's history is in `docs/smoke/HISTORY.md`.
 
 ## Launch
 
@@ -28,8 +29,7 @@ while the app is closed.
 
 ## Driving it without Playwright
 
-`docs/smoke/cdp.mjs` is a dependency-free CDP driver, used for the 2026-09-15 pane-resize and
-toast/toolbar walks. Steps run in argv order:
+`docs/smoke/cdp.mjs` is a dependency-free CDP driver. Steps run in argv order:
 
 ```
 node docs/smoke/cdp.mjs --inner 1280x800 --wait 400 --eval "expr" --eval @file.js \
@@ -43,7 +43,7 @@ Playwright's `setViewportSize` or the MCP `browser_resize` for layout work: both
 device-metrics override that pins the viewport and leaves the window unable to reflow until it is
 cleared with a 0x0 `Emulation.setDeviceMetricsOverride`.
 
-Three more gestures, added for the 2026-09-16 walk:
+Three more gestures:
 - `--clickat "sel" dx dy` clicks at an offset from an element's top-left corner, for example a
   toast's padding.
 - `--dragto "from" "to"` presses near the end of one element and releases on another, for example
@@ -54,7 +54,7 @@ Three more gestures, added for the 2026-09-16 walk:
 Synthetic DOM events do not reach library handlers, which is what made the output dock's
 double-click unprovable in an earlier walk.
 
-Two more steps, added for the 2026-10-01 BK re-walk (`docs/archive/walks/2026-10-01-group-bk-walk.md`):
+Two more steps:
 - `--tag "<css>" "<regex>"` clears every `data-w` mark, then marks the first element, in document order, that
   matches the selector and whose `textContent` matches the regex, and prints the first 80 characters of its text.
   A `--click "[data-w]"` after it clicks that element. The regex has no flags (case-sensitive, unanchored) and
@@ -66,8 +66,7 @@ Two more steps, added for the 2026-10-01 BK re-walk (`docs/archive/walks/2026-10
   native `ask()` box, nothing outside the webview (as with `wd.mjs shot`, `smoke-linux.md`). A relative path lands
   in the working directory and `.gitignore` doesn't cover `*.png`, so write shots to the session's scratch folder.
 
-Five more steps and one more way to pick a window, added for the 2026-11-11 and 2026-11-13 dependency walks
-(`docs/archive/walks/2026-11-11-deps-41-42-walk.md`, `docs/archive/walks/2026-11-13-deps-npm-walk.md`):
+Five more steps and one more way to pick a window:
 - `--dragtest "Separator label" "d1,d2,d3"` drags a separator along its own axis by each distance in turn and
   prints, per drag, how far its centre moved, the error against the pointer's distance, and `aria-valuenow` before
   and after. It leaves the separator where the last drag put it.
@@ -95,7 +94,7 @@ Five more steps and one more way to pick a window, added for the 2026-11-11 and 
   `undefined`.
 - `--key` knows `Backspace` too.
 
-One more step, added 2026-11-30 for a reproduction that needs the pointer resting on a list:
+One more step, for a reproduction that needs the pointer resting on a list:
 - `--hover "sel"` moves the real pointer to an element's centre and leaves it there, with no press.
 
 `--inner` does not size the native window at a display scale other than 100 %: at 150 % it resized only the
@@ -142,15 +141,13 @@ pwsh -File docs/smoke/fixtures/smoke-launch.ps1              # the local release
 pwsh -File docs/smoke/fixtures/smoke-launch.ps1 -Installed   # the installed app instead
 ```
 
-It prints the pid, the profile directory and whether the port answered. Group AU was walked this
-way on 2026-09-14 against a local `tauri build --no-bundle` while 0.10.1 stayed installed.
+It prints the pid, the profile directory and whether the port answered.
 
 **The store folder is not isolated.** `%APPDATA%\dev.topher.t4gitui\` — `recents.json`, `layout.json`,
-`.window-state.json` — is one folder for every build on the machine, and a local build rewrites all three:
-opening a fixture pushes it into the installed app's recents, and closing the walk's windows replaces the
-installed app's saved session. Before a walk that opens or closes anything: close the installed app, copy
-the folder's files aside, and copy them back with every build closed — then `cmp` them. Group AZ was walked
-that way on 2026-09-19.
+`.window-state.json` — is one folder for every build on the machine, and a local build rewrites all three: opening a
+fixture pushes it into the installed app's recents, and closing the walk's windows replaces the installed app's saved
+session. Before a walk that opens or closes anything: close the installed app, copy the folder's files aside, and copy
+them back with every build closed — then `cmp` them.
 
 ### Several windows, and what else group AZ needed
 
@@ -185,18 +182,17 @@ that way on 2026-09-19.
 
 ### Pulling the network for the app alone
 
-`docs/smoke/fixtures/throttle-proxy.mjs` is a CONNECT proxy: `node throttle-proxy.mjs 8888 [bytesPerSecond]`.
-Launch the app with `smoke-launch.ps1 -Proxy http://127.0.0.1:8888`, which sets `HTTPS_PROXY` and `HTTP_PROXY` for
-it. The updater follows those variables, and so does git over https. Stop the proxy and the app is
-offline; start it with a rate and a download slows enough to kill it mid-transfer. That is how group AC's
-failed-check and failed-install boxes were walked on 2026-09-24, with no admin rights and no firewall rule. With
-several windows open, `CDP_TITLE="- <repo>"` picks the one `cdp.mjs` drives.
+`docs/smoke/fixtures/throttle-proxy.mjs` is a CONNECT proxy: `node throttle-proxy.mjs 8888 [bytesPerSecond]`. Launch the
+app with `smoke-launch.ps1 -Proxy http://127.0.0.1:8888`, which sets `HTTPS_PROXY` and `HTTP_PROXY` for it. The updater
+follows those variables, and so does git over https. Stop the proxy and the app is offline; start it with a rate and a
+download slows enough to kill it mid-transfer. It needs no admin rights and no firewall rule. With several windows open,
+`CDP_TITLE="- <repo>"` picks the one `cdp.mjs` drives.
 
 ### Inside Windows Sandbox (a clean machine)
 
-Group BF was walked this way on 2026-09-24. It needs the Store-updated Windows Sandbox, the one that ships
-`wsb.exe`: start the built-in one once and the update installs itself in the background. The scripts are in
-`docs/smoke/fixtures/sandbox/`, shared into the Sandbox read-only as `C:\t4in`, with a writable `C:\t4out`:
+It needs the Store-updated Windows Sandbox, the one that ships `wsb.exe`: start the built-in one once and the update
+installs itself in the background. The scripts are in `docs/smoke/fixtures/sandbox/`, shared into the Sandbox read-only
+as `C:\t4in`, with a writable `C:\t4out`:
 
 ```
 wsb start --raw --config "<Configuration><Networking>Enable</Networking><MappedFolders>…</MappedFolders></Configuration>"
@@ -429,6 +425,4 @@ rebuild through its watcher, but close it first if the rebuild hangs on a locked
 `.playwright-mcp/` directory the MCP server leaves in the repo before committing. Steps that pass
 are ticked in the two smoke docs; findings go into a dated file under `docs/archive/walks/`.
 
-On Linux, WebKitGTK has no CDP: `docs/smoke/smoke-linux.md` drives it over WebDriver instead. The
-Linux-only steps before that were walked by hand on a WebKitGTK build under WSLg — see the "Not
-walked" section of `docs/archive/walks/2026-09-05-full-rewalk.md`.
+On Linux, WebKitGTK has no CDP: `docs/smoke/smoke-linux.md` drives it over WebDriver instead.

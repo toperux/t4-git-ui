@@ -1,12 +1,11 @@
 # Smoke test — features shipped after v1 acceptance
 
-Companion to `docs/smoke/smoke-test.md` (the v1 walkthrough, accepted 2026-09-01). Every check below is a
-feature that landed afterwards. The ticks are the record, as in the main doc: ticked = walked and
-passed in its last walk (the 2026-09-05 CDP walks; G2 under WSLg), unticked = never walked here or
-changed since and needs a retest, `[n/a]` = closed without a walk (the box says why). Each group
-names the section of the main walkthrough it belongs to, so it can be run on its own or slotted in
-(B, C and H check out / merge / rebase, which the fixture's dirty tree refuses: start them with
-`git stash -u`, or walk E/F/G first and discard).
+Companion to `docs/smoke/smoke-test.md` (the v1 walkthrough, accepted 2026-09-01). Every check below is a feature that
+landed afterwards. The ticks are the record, as in the main doc: ticked = walked and passed in its last walk, unticked =
+never walked here or changed since and needs a retest, `[n/a]` = closed without a walk (the box says why). Each group
+names the section of the main walkthrough it belongs to, so it can be run on its own or slotted in (B, C and H check out
+/ merge / rebase, which the fixture's dirty tree refuses: start them with `git stash -u`, or walk E/F/G first and
+discard).
 
 Same setup as the main doc: the `docs/smoke/fixtures/smoke-fixtures.ps1` repos under `C:\tmp\t4` (§0 there), a
 dev run or the installed release. Rebuild the fixture with `-Force` if yours predates 2026-09-03:
@@ -20,6 +19,8 @@ On Linux, `smoke-fixtures.sh` builds the same repos under `/tmp/t4`, the group `
 `big-repo` and `c:/tmp/t4/big-repo-clone` stand for any large real repository and a local clone of it.
 Groups AO and AP use their own repository, `C:\tmp\t4\linked`, built by
 `docs/smoke/fixtures/linked-fixture.sh` (worktrees beside it under `linked-wt\`, two submodules).
+
+This file's history is in `docs/smoke/HISTORY.md`.
 
 ---
 

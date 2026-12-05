@@ -280,7 +280,7 @@ src/
                            `role="none"` span holding that title: Chromium gives a disabled control no pointer events, so its
                            own tooltip never fires, and that title is usually the reason it is dead. Button, IconButton,
                            MenuItem and ToolbarButton route through it — Select, TreeRow and SectionHeader render their own
-                           buttons unwrapped. IconButton only passes a `title` through (its `label` alone no longer hints).
+                           buttons unwrapped. IconButton only passes a `title` through.
                            The span is always there, `display: contents` (boxless, no title) until both are true, so the control
                            never remounts when an operation disables it and a node someone captured — a toast's focus return,
                            a dialog's return-focus target — stays live; a
@@ -343,7 +343,7 @@ src/
                            sidebar shows, Ctrl+Shift+`; then the repo menu = open repository name → folder picker / other recents / move to new window /
                            close tab, Fetch = split
                            button: click → default remote w/ prune, ▾ → the Fetch dialog (remote, prune, tags), Pull / Push
-                           dialogs + ahead/behind counts, Branch and Stash menus, the ViewSwitch where the Commit button was,
+                           dialogs + ahead/behind counts, Branch and Stash menus, the ViewSwitch,
                            Repository menu › Commit… / Run git command…, a Command palette IconButton (Ctrl+K) and ThemeToggle
                            beside the Settings gear
                            (dialogStore kind `settings`); the file-history chip (§3) sits left of the search box at the same
