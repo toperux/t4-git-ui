@@ -2938,6 +2938,8 @@ unless the row says otherwise. No reopen trigger on any.
   the go).
 - **The README's *Shipped since v1* line stays.** It is the only place the Features list names cherry-pick / revert,
   interactive rebase, blame, file history, submodules and worktrees. A reframing waits for a rewrite of that section.
+  *(2026-12-05: the rewrite ran, `docs/archive/plans/2026-12-05-readme-features-plan.md`; the line is in
+  `README-history.md`.)*
 - **`open-items.md`'s preamble keeps the sentence on the close-out plan.** The sentence after it says "that plan's" and
   needs it.
 - **`smoke-cdp.md` › *Inside Windows Sandbox* opens with "It needs …".** The sentence before it moved to the history
@@ -2949,3 +2951,13 @@ unless the row says otherwise. No reopen trigger on any.
   and `smoke-test.md` were scanned for dates, version numbers and tense words, with each hit read in context; they were
   not read line by line. `open-items.md` §Q was matched for closed stubs by one phrase only. A journal line with none of
   those marks may remain.
+
+## BD. Added 2026-12-05 — the README's Features rewrite: accepted, closed
+
+From `docs/archive/plans/2026-12-05-readme-features-plan.md`, which added ten bullets for shipped features to
+`README.md` › *Features*. Ruled by the owner that day. No reopen trigger.
+
+- **The new bullets were checked by reading, not in the running app.** Each claim was read in the source or in the
+  feature's smoke group (N, P, Q, R, U, Z, AK, AL, AM, AO and AP in `smoke-test-post-v1.md`, each walked when its
+  feature shipped). No walk ran for the rewrite, so a regression since those walks, or a difference on Linux or macOS,
+  would not have shown.

@@ -19,3 +19,7 @@ GitHub for a newer release and installs it on Windows, macOS and the AppImage, p
 revision with a content view, line blame and a file-history filter on the graph. Since 0.7.0:
 worktrees and submodules in the sidebar — open one in the window, add / remove / lock a worktree,
 update a submodule — and a moved submodule pointer shows as a change.
+
+## From *Features*, moved 2026-12-05
+
+Shipped since v1: cherry-pick / revert from a commit row, interactive rebase, in-app updates, blame, file history, submodules, worktrees, bisect, tabs and windows.
