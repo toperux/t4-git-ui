@@ -13,7 +13,7 @@ plans/
   open-items-history.md  what the two lists said about their own past, and notes of rows that moved
 smoke/
   smoke-test.md            v1 regression walkthrough, ticked as walked
-  smoke-test-post-v1.md    post-v1 feature groups A–AZ, ticked as walked
+  smoke-test-post-v1.md    post-v1 feature groups, ticked as walked
   smoke-cdp.md             driving the installed app over CDP instead of by hand
   smoke-linux.md           the same on Linux: WebKitGTK over WebDriver, Xvfb, xdialog.sh
   HISTORY.md               what the four smoke docs said about past walks
