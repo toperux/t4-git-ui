@@ -1384,6 +1384,17 @@ From `docs/archive/plans/2026-12-04-deps-holds-plan.md`. #51, #52 and the Releas
     tauri-cli@2.12.4, package-lock.json has @tauri-apps/cli 2.12.6". Moving `release.yml`'s pin with it brings a Release
     dry run.
 
+## BE. Added 2026-12-05 — README screenshots, deferred
+
+From the status-and-history sweep of 2026-12-05, which deleted the README's line promising screenshots "with the first
+release". Deferred by the owner that day.
+
+- **The README shows no picture of the app.** No screenshot is in the repository. To do: choose the views (History,
+  Changes, a diff), the theme (light, dark or both) and the platform; capture on a release build against the fixture
+  repository, so that no private repository name or path shows; commit the images and link them under the README's
+  intro. `docs/smoke/cdp.mjs`'s `--shot <file.png>` step captures the page without the title bar; whether that reads
+  well in a README is not judged. **Reopen:** the README's opening is next reworked, or the owner asks.
+
 ## Order
 
 For the rows that were open on 2026-09-26, the order is set by `docs/plans/2026-09-26-close-out-plan.md` (phases 0–6).
