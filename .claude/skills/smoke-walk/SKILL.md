@@ -70,4 +70,4 @@ One row at a time, one driver call at a time (parallel calls race on the same wi
 - Linux: quit through the app, stop tauri-driver / WebKitWebDriver / Xvfb, and check `pgrep` is empty
   (`smoke-linux.md` §4).
 
-Don't commit the ticks or the walk record unless the user asks.
+Commit the ticks and the walk record locally, as `CLAUDE.md` step 4 says.
