@@ -125,7 +125,8 @@ things were run, in a throwaway worktree on Windows that is now deleted; nothing
   start on macOS (about ten lines with `libc`, which `git-core` already depends on under Unix), which moves the limit to
   several hundred: new code in the start path, to be walked on the Mac. (c) Show the user when a repository has no
   watcher: a change to the interface, its own plan. Recommended: (a), since no one has reported opening that many
-  repositories, with (b) as the row's fix if it is ever met. **Ruled: (a).**
+  repositories, with (b) as the row's fix if it is ever met. **Ruled: (a).** The ruling covers the limit as row j
+  confirms it; any other result of that row goes to the owner in step 6.
 - **D3. No Release dry run.** The release builds a universal macOS app, so it compiles `notify`'s new FSEvents backend
   for `x86_64-apple-darwin`, which CI (Apple silicon only) does not. Proposed: the Mac runs
   `cargo check -p git-core --target x86_64-apple-darwin` in step 5, and no dry run is made, because nothing in
@@ -244,7 +245,8 @@ marked *both* is also run on a build of `main` where the first run shows somethi
      which the first `watcher unavailable` line appears (times 12), since a running process's limit is not easily read
      from outside. Then, with 20 open, close five and open five others: each gets a watcher, which shows that a closed
      repository gives its place back. If no `watcher unavailable` line appears with 25 open, the limit was not reached
-     and this row proves nothing about it: the record says so. The result goes to D2.
+     and this row proves nothing about it: the record says so. The result settles whether step 8 writes the §Q row (D2,
+     ruled).
    - k. *The Mac.* `rustup target add x86_64-apple-darwin`, then `cargo check -p git-core --target x86_64-apple-darwin`
      (D3).
    - l. *Both, Linux.* A repository with a directory the app cannot read: `mkdir -m 000 <dir>` inside it, the app run as
@@ -266,7 +268,8 @@ shows no pull request behind it, on the owner's word if it was pushed.
 8. **Records,** reviewed until a pass finds nothing:
    - `open-items.md` §AV: the hold's row leaves; what stays open from the walks gets rows in a new dated section, each
      with a reopen trigger; the macOS limit, if row j confirms it, gets a row in §Q with the raised limit of open files
-     as its fix (D2); §BA's Tauri row no longer waits on this plan;
+     as its fix (D2) and, as its reopen trigger, someone meeting the limit (proposed here; the ruling named the fix, not
+     the trigger); §BA's Tauri row no longer waits on this plan;
    - `open-items-done.md`: a new dated section closes the hold, with the measurement, the walks and the rulings;
    - `docs/smoke/smoke-test-post-v1.md`: the worktree row's note that a lock and unlock inside a second leave no event,
      corrected if row f shows otherwise;
@@ -315,3 +318,6 @@ shows no pull request behind it, on the owner's word if it was pushed.
 - **Pass 4, 2026-12-06,** on the sentences changed since pass 3: no findings.
 - **The owner's rulings, 2026-12-06:** D1 to D4, the proposal in each. They are written into "Decisions", the status
   line, step 8 and "Not in this plan".
+- **Pass 5, 2026-12-06,** on the rulings' text: 0 must-fix, 1 should-fix, 3 notes. All taken: row j no longer reads as
+  if D2 were open; the §Q row names a reopen trigger, marked as proposed here; D2 says any other result of row j goes to
+  the owner. The words "Proposed" stay beside the "Ruled" marks: each shows what was ruled on.
