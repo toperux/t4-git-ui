@@ -3204,3 +3204,53 @@ Measurement: `docs/archive/walks/2026-12-06-notify-9-measurement.md`. Walk recor
   no hang and no `watch error`.
 - **The smoke checklist's note** on a worktree locked and unlocked inside a second (`docs/smoke/smoke-test-post-v1.md`,
   the *Force that still fails* row) now says the pair causes one reload: seen on all three systems with 9.0.0.
+
+## BH. Added 2026-12-06 — Dependabot #56 and #57, closed
+
+Two updates that Dependabot opened on 2026-12-06, a minute after the push that took the `notify` entries out of its
+config: read, and merged the same day on the owner's word. Plan: `docs/archive/plans/2026-12-06-deps-56-57-plan.md`,
+which has the readings in full. Nothing of them stays open; two open rows in `open-items.md` (§AT's `observeVisibleRect`
+row and §BF's row on blank History rows on macOS) got a dated note each. What is only reasoned says so.
+
+- **#56 (the npm group, four updates) merged,** 2026-12-06, squash, as `7f926724`: `vite` 8.4.0 → 8.4.1,
+  `@vitejs/plugin-react` 6.3.0 → 6.3.1, `@tanstack/react-virtual` 3.14.31 → 3.14.32 and `lucide-react` 1.85.0 → 1.87.0,
+  and with them in the lock `@tanstack/virtual-core` 3.19.17 and `@rolldown/pluginutils` 1.1.1. All six come from the
+  npm registry with a provenance attestation, and each `integrity` value in the lock equals the registry's (6 checked, 0
+  differ).
+  - **What ships, measured:** the front end built on `main` and with #56 (`npm ci`, `npm run build -- --manifest`, on
+    Windows). `index.html`, the CSS, the fonts and the grammar chunks are the same. The entry bundle differs in the
+    seven path strings of four icons (`Cherry`, `Cloud`, `Link`, `Undo2`), one line of the icon component,
+    `virtual-core`'s changes, and the dependency ranges it carries. Nothing of `vite` or its plugin shows in it.
+  - **Read, not seen:** the four icons draw the same (the path data is rewritten, not redrawn); the icon component's
+    change needs an icon with children, and the app has none; `virtual-core`'s changed lines sit behind a call the app's
+    five lists never make.
+- **#57 (`actions/setup-node` 7.1.0 → 7.2.0) merged,** 2026-12-06, squash, as `89447ec5`. The pin
+  `8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce` is the commit upstream's tag `v7.2.0` points to. Read in the action's
+  source: a new input that is off by default, aliases we do not use, a second place to read the list of Node versions
+  from when the GitHub API fails, and a token change that needs a mirror, which we do not set. Not read: the action's
+  bundled `dist/`, which is what a runner executes.
+- **The owner's rulings, 2026-12-06,** the recommendation in each:
+  - **No walk** (D1 (a)). The earlier moves of `virtual-core` (#37, #41, #46, #55) were each walked; this is the first
+    merged on a reading. Accepted with it: a wrong reading of the icons or of the list code would first show in use.
+  - **No Release dry run** (D2 (a)). The Node step is none of the steps the release skill asks a dry run for, and CI
+    runs the same action with the same inputs on the same three runner images. Accepted with it: a failure of the step
+    only in a release would leave that release's tag pushed and nothing published.
+  - **The reviewers' seven untaken notes on the plan: left as recorded.** The plan's review record lists them.
+- Checks:
+  - each pull request's CI: runs 47680389716 (#56) and 47680444261 (#57), success on three systems;
+  - the plan's review: six passes, then two on the edit that recorded the rulings, each loop closed by a pass with no
+    must-fix and no should-fix;
+  - the heads checked before each merge, and after the merges `origin/main`'s `package.json` and lock equal to #56's
+    head's and its two workflow files to #57's (`git diff --quiet`, exit 0 each);
+  - `main`'s CI on `89447ec5`: run 47689496931, success on three systems (the run on `7f926724` was cancelled by the
+    second merge). In its log on each system: the action at `8fccf151`, Node 24.22.3 taken from the runner's own tool
+    cache, the npm cache not found and saved at the job's end.
+- **What no run has exercised:** the action's changed code that lists and downloads Node versions. The runners carry
+  Node 24, so neither #57's CI nor `main`'s reached it; it runs only on a runner without one. The save of the npm cache,
+  which #57's own CI did not reach either (its cache was a hit), ran on `main`'s CI.
+- **Taken without a question and listed to the owner:** the order (#56, then #57) and the squash under Dependabot's
+  titles, #56 with a two-line body naming the four packages; no local test run beyond the build comparison, each pull
+  request's CI being the gate; the two together first tested by `main`'s CI; the two dated notes.
+- **Not read:** `vite` 8.4.1's fallback lexer in plain JavaScript (a new file, 67 KB minified, loaded only on a runtime
+  without WebAssembly SIMD). Its WebAssembly lexer is the same as 8.4.0's, character for character (compared).
+- **After the merges:** GitHub removed both Dependabot branches, and Dependabot opened no new pull request.

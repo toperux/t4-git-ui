@@ -1156,8 +1156,8 @@ From `docs/archive/plans/2026-10-23-deps-35-34-plan.md`; the closed rows are in 
   taken: dropping it in the #34 change, which needs its own tests and BY 7's rows again. **Reopen:** the next
   virtualizer work, or a walk showing virtual-core's default does the same. **2026-10-31:** #37 moved virtual-core to
   3.19.7, which does not touch the rect code, and a dependency bump is not virtualizer work, so the trigger does not
-  fire (D7 of `docs/archive/plans/2026-10-30-deps-36-37-38-plan.md`; the walk's rows b and c saw 0 blank rows).
-  No change to the row. **2026-11-11:** the same for #41's move to 3.19.10: 3.19.8–3.19.10 do not touch the rect code
+  fire (D7 of `docs/archive/plans/2026-10-30-deps-36-37-38-plan.md`; the walk's rows b and c saw 0 blank rows). No
+  change to the row. **2026-11-11:** the same for #41's move to 3.19.10: 3.19.8–3.19.10 do not touch the rect code
   (decision I of `docs/archive/plans/2026-11-10-deps-41-42-plan.md`; the walk's rows b and c saw 0 blank frames). No
   change to the row. **2026-11-13:** the same for #46's move to 3.19.11, which changes no rect or observer code
   (decision F of `docs/archive/plans/2026-11-12-deps-npm-group-plan.md`; rows c and d of
@@ -1166,7 +1166,11 @@ From `docs/archive/plans/2026-10-23-deps-35-34-plan.md`; the closed rows are in 
   followed by a re-measure; read, not run). A dependency bump is still not virtualizer work, so the trigger does not
   fire (decision E of `docs/archive/plans/2026-12-04-deps-54-55-plan.md`, taken as obvious and listed to the owner). The
   case the helper was written for, a diff with a horizontal scrollbar reaching its last line, passed on both VMs (row i
-  of `docs/archive/walks/2026-12-05-deps-54-55-walk.md`). No change to the row.
+  of `docs/archive/walks/2026-12-05-deps-54-55-walk.md`). No change to the row. **2026-12-06:** #56 moved virtual-core
+  to 3.19.17, which touches neither the rect code nor the scroll hold: its changes are in `measureElement` and
+  `resizeItem`, which the app does not reach (read, not run). The trigger does not fire (E of
+  `docs/archive/plans/2026-12-06-deps-56-57-plan.md`, taken as obvious and listed to the owner). This move was not
+  walked (D1 (a) of that plan, the owner). No change to the row.
 
 Seen on the way in `docs/archive/walks/2026-10-30-deps-35-34-walk.md` and deferred in the triage (2026-10-30):
 
@@ -1387,7 +1391,9 @@ deferred by the owner: the first on 2026-12-04 (D2 of the plan), the others at t
   Deferred 2026-12-05 by the owner. **To do** (the owner's ruling): a measured probe on the Mac, on both builds, one
   with each `virtual-core`. How, proposed here and not ruled: count the frames with a blank row during a coast;
   WKWebView has no CDP, so the probe has to be built into the app. **Reopen** (proposed here; the ruling named none):
-  the next walk on the Mac, the next History grid or virtualizer work, or a report.
+  the next walk on the Mac, the next History grid or virtualizer work, or a report. **2026-12-06:** `virtual-core` is at
+  3.19.17 since #56, which does not touch the scroll hold (read, not run); the probe still compares a build with the
+  hold and one with 3.19.11.
 - **A tab dragged straight across to a window beside it is not adopted.** On Windows, with two windows side by side at
   the same height, a tab dragged level from one strip onto the other window does not move there: the release counts as a
   reorder within its own strip, and nothing happens. With the target window moved down 300 px the same drop was adopted.
