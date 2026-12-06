@@ -1420,11 +1420,6 @@ From `docs/archive/plans/2026-12-06-notify-9-plan.md` and its walks (`docs/archi
 what is closed is in `open-items-done.md` §BG, and the hold's own row in its §AV.
 
 - **Accepted with a reopen trigger, in §Q:** *Some bursts of changes reload twice, about 60 ms apart*.
-- **The live smoke checklist names a session.** `docs/smoke/smoke-test-post-v1.md` names the session a walk ran in, in
-  four of its walk notes, and a file read as current documentation should not. Deferred 2026-12-06 by the owner, at the
-  triage of the `notify` 9 plan: the live file is scrubbed in a small chore, and the archived plans and walks that hold
-  such names stay as written (the done file's §BG). **To do:** take the session's name out of the four notes. **Reopen**
-  (proposed here; the ruling named the chore, not a trigger): the next edit of that file.
 
 ## Order
 

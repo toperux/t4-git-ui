@@ -3204,6 +3204,10 @@ Measurement: `docs/archive/walks/2026-12-06-notify-9-measurement.md`. Walk recor
   no hang and no `watch error`.
 - **The smoke checklist's note** on a worktree locked and unlocked inside a second (`docs/smoke/smoke-test-post-v1.md`,
   the *Force that still fails* row) now says the pair causes one reload: seen on all three systems with 9.0.0.
+- **The live smoke checklist names a session: closed 2026-12-06.** The row was in `open-items.md` §BG, deferred at the
+  triage above. The session's name is out of the four walk notes of `docs/smoke/smoke-test-post-v1.md` that held it;
+  each now says "Windows VM" and no more. The owner saw the four changes and said to make them. The file's lines were
+  not rewrapped. The archived plans and walks keep such names, as ruled.
 
 ## BH. Added 2026-12-06 — Dependabot #56 and #57, closed
 

@@ -3212,7 +3212,7 @@ restored); Linux under Xvfb with openbox (`docs/smoke/smoke-linux.md`).
 ## BU. The diff viewer: the hunk header on ↑, a click moves the blame cursor, the drill-down's line, full headers
 
 Plan: `docs/archive/plans/2026-10-17-diff-viewer-polish-plan.md` (S1, S2, S2b, S6; D1–D7). Beside AL (Blame) and F / AD
-(staging) in subject, but on a fixture of its own. Windows VM (session git-ui-win) over CDP on a local
+(staging) in subject, but on a fixture of its own. Windows VM over CDP on a local
 `tauri build --no-bundle` of `diff-viewer-polish` (`docs/smoke/smoke-cdp.md`: other instances closed, store backed up
 and restored, `smoke-launch.ps1`, `cdp.mjs`). Linux and macOS: not walked (D5 (a)).
 
@@ -3324,7 +3324,7 @@ A console.error / warn and unhandledrejection hook installed before row 1; the a
 ## BV. A reloaded diff keeps the same line at the top
 
 Plan: `docs/archive/plans/2026-10-17-diff-scroll-anchor-plan.md` (D1–D5). The same `DiffBody` as BU, on a fixture of its
-own. Windows VM (session git-ui-win) over CDP on a local `tauri build --no-bundle` of `diff-scroll-anchor`
+own. Windows VM over CDP on a local `tauri build --no-bundle` of `diff-scroll-anchor`
 (`docs/smoke/smoke-cdp.md`: other instances closed, store backed up and restored, `smoke-launch.ps1`,
 `cdp.mjs --inner 1280x800`, readings through `--eval`). Linux and macOS: not walked (D5 (a)).
 
@@ -3445,7 +3445,7 @@ font or zoom setting), it recomputes them from the measured one and says so.
 
 ## BW. The History / Changes view per tab
 
-Plan: `docs/archive/plans/2026-10-17-per-tab-view-plan.md` (D1–D6, Design 11). Windows VM (session git-ui-win) over
+Plan: `docs/archive/plans/2026-10-17-per-tab-view-plan.md` (D1–D6, Design 11). Windows VM over
 CDP (`docs/smoke/smoke-cdp.md`), on a local `npm run tauri -- build --no-bundle`, launched with `smoke-launch.ps1`.
 Linux and macOS: not walked (no window, restore or Rust code changes; the change is in stores that run the same on
 every webview, reasoned). Set-up, with every build closed and in this order:
@@ -3533,7 +3533,7 @@ fix changed the path they walk: as written, every dropped tab appearing first at
 ## BX. The view switch keeps the top line, whitespace follows another window, the bar, Escape
 
 Plan: `docs/archive/plans/2026-10-18-diff-viewer-deferred-plan.md` (D1, D2, D4). The same `DiffBody` as BV, on a fixture
-of its own. Windows VM (session git-ui-win) over CDP on a local `tauri build --no-bundle` of `diff-viewer-deferred`
+of its own. Windows VM over CDP on a local `tauri build --no-bundle` of `diff-viewer-deferred`
 (`docs/smoke/smoke-cdp.md`: `smoke-launch.ps1`, `cdp.mjs --inner 1280x800`, readings through `--eval`). Linux and macOS:
 not walked (D4 (a)).
 
