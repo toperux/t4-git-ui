@@ -861,6 +861,17 @@ phases that accepted them; each origin keeps a pointer.
   coasts, the longest gap being 69 ms). **Reopen:** a report from such hardware, or a report that a typed match was lost
   during a coast. *From `docs/archive/plans/2026-12-02-select-trackpad-coast-plan.md` (its fourth limit) and
   `docs/archive/walks/2026-12-02-select-trackpad-coast-walk.md`, *Not covered*.*
+- **Some bursts of changes reload twice, about 60 ms apart** (accepted 2026-12-06, the owner). With
+  `notify-debouncer-full` 0.8.0 a burst of file changes that lasts longer than a few milliseconds and less than about 62
+  ms is handed on in two batches, so the app runs `git status` and reads the refs twice where one reload would do. Seen
+  on the Linux VM three times, on a `git worktree add` and on two fetches; two of the three had a build with 0.7.0
+  beside them, which reloaded once. Four later fetches and three commits reloaded once on both. Possibly the same, one
+  run each: one more reload at the open of three repositories on Windows, and one more `refs read` at the open of five
+  on the Mac. Why, read and not measured: 0.8.0's worker counts its 62.5 ms steps from a burst's first event, where
+  0.7.0's ran free. Not measured: the cost on a repository where `git status` takes seconds. Not looked into: whether
+  the frontend's 100 ms delay before a status refresh (`STATUS_DEBOUNCE_MS`) should have merged the pair. A fix would
+  hand the two batches on as one. **Reopen:** doubled refresh cost noticed on a large repository. *From
+  `docs/archive/plans/2026-12-06-notify-9-plan.md` and `docs/archive/walks/2026-12-06-notify-9-walk.md`.*
 
 ## S. Added 2026-09-29 — v0.10.13's AppImage release walk
 
@@ -1099,7 +1110,9 @@ Deferred in the triage of `docs/archive/plans/2026-10-09-runner-exit-paths-plan.
   close it), which also spares the second toast. (The "Changed" dot the Windows walk saw on the *other* tab, `work`,
   means an event — `repo://changed` or `log://progress` — arrived for it in the background (`src/App.tsx:161-169`,
   `TabStrip.tsx:99`); uncommitted changes don't set it. It wasn't checked before the delete, so it may predate it;
-  cause unknown.) **Reopen:** a user confused by a deleted repository's tab, or the next work on the watcher.
+  cause unknown.) With `notify` 9.0.0 the tab still keeps its content and "Clean" on Windows and on macOS, each watched
+  for 60 s on 2026-12-06 (`docs/archive/walks/2026-12-06-notify-9-walk.md`, row m). **Reopen:** a user confused by a
+  deleted repository's tab, or the next work on the watcher.
 
 ## AK. Added 2026-10-13 — the commit-message rules and the parked rewrite
 
@@ -1185,71 +1198,6 @@ triage):
   file by hand: only `refreshRemoteTags` writes the key, with an object. Deferred 2026-10-30 under the owner's
   2026-10-21 rule.
   **Reopen:** the next `repoStore` or `lib/kv` work, or a corrupt store value seen in the wild.
-
-## AV. Added 2026-10-31 — Dependabot #36–#38
-
-From `docs/archive/plans/2026-10-30-deps-36-37-38-plan.md` and `docs/archive/walks/2026-10-31-deps-36-38-walk.md`; the
-closed rows are in `open-items-done.md` §AV, and the two closed by #41 and #42 in its §AW.
-
-- **`notify` is held at 8.2.0** (D10, the owner, 2026-10-30; kept on 2026-11-11 with a measurement, N3 of
-  `docs/archive/plans/2026-11-11-notify-8.2.2-plan.md`; kept again on 2026-12-04, to be lifted in its own plan, D1 of
-  `docs/archive/plans/2026-12-04-deps-holds-plan.md`). 8.2.1 and 8.2.2 change the inotify removal path so that every
-  deleted watched directory makes a pass over all watched paths, and on macOS they swap the FSEvents backend. Held in
-  five places: the manifest pin `notify = "=8.2.0"` and the requirement `notify-debouncer-full = "0.7"` beside it in
-  `crates/git-core/Cargo.toml`, the `notify` and `notify-debouncer-full` entries under `ignore` in
-  `.github/dependabot.yml`, and `Cargo.lock`.
-  - **8.2.2, read 2026-11-11** (published 2026-11-08): on Linux it is 8.2.1 but for one format string. On Windows it
-    fixes a race that 8.2.0 has: a watch stopped as a repository closes can start a read on a handle it has already
-    closed. Read from the code, never seen; the two instants that must coincide are microseconds wide, and the worst
-    case is one stuck background thread until the app exits. **The hold keeps that race.** No macOS file differs from
-    8.2.1.
-  - **The `ignore` entry names `= 8.2.1` and `= 8.2.2`** (N1, `d79d458e`), so a Dependabot PR still tells of each later
-    8.2.x, and each later 8.2.x that keeps the pass needs the same edit. **Since 2026-12-04 it also holds every 9.x, by
-    update type** (`version-update:semver-major`), and a second entry holds `notify-debouncer-full` 0.8
-    (`version-update:semver-minor`), which needs `notify` 9: no PR should tell of a 9.x any more. A security update
-    skips a hold by update type and not one by listed version. Both are read in `dependabot-core`. The first was seen on
-    2026-12-04: the cargo group Dependabot rebuilt after the push of the holds (#54) carries neither crate. The second
-    is not tested.
-  - **Measured 2026-11-11** on the Linux VM with a standalone program
-    (`docs/archive/walks/2026-11-11-notify-8.2.2-measurement.md`): after a mass delete under a recursive watch, 8.2.2
-    reported the next change after 3.7 s at 10 000 directories and 10.8 s at 30 000, against 1.3 s for 8.2.0 at both,
-    its thread's CPU time almost equal to the wait, with about 2 800 Info lines in the log per delete. Every run
-    overflowed the kernel's default event queue. Reasoned from the line count: the overflow capped 8.2.2's passes, so
-    the numbers are a lower bound. The set with a raised queue was not run (N4, it needs `sudo` on the VM), and the cost
-    of a delete that does not overflow is only extrapolated: about one minute for 30 000 directories, two at most. One
-    VM, tmpfs, no app around the watcher, a root that holds only the tree (a repository has more watched paths); no
-    macOS run.
-  - **Upstream:** no issue on `notify-rs/notify` covers the pass (searched 2026-11-11), and upstream's main branch
-    (2026-11-10, the 9.0 line) still makes it on every queued removal. On 2026-11-11 the newest pre-release was
-    9.0.0-rc.8 (2026-11-09); 9.0 needs `notify-debouncer-full` 0.8, also a release candidate. A report was drafted
-    for the owner (N5). **Parked by the owner, 2026-11-14:** not posted; it waits for the owner's word. The draft is
-    not in the repository; the measurement report holds what it was written from.
-    *Superseded 2026-12-04 in what it says of the 9.0 line: see the 9.0.0 bullet. The parked report is as it was.*
-  - **9.0.0, read 2026-12-04** (published 2026-11-21, after nine release candidates; Dependabot's #49 offered it with
-    `notify-debouncer-full` 0.8). Read, nothing built or measured:
-    - its changelog says "stop scanning every watch when a watched path is removed, renamed, or unwatched; the cost now
-      depends on the size of its subtree" (#1094), and `inotify.rs` keeps the watched paths in an ordered set for that
-      and takes a removal's subtree from it. The message 8.2.2 logged at Info is at trace level when the kernel had
-      already removed the watch. **So the hold's reason reads as fixed; it is not measured;**
-    - `watch.rs:220` does not compile against it (#49's CI on three OS): `new_debouncer_opt` now takes a `Config`, the
-      handler and the cache. The full extent of the port is unknown until it builds;
-    - behaviour changes that reach the app, from its upgrade guide: event paths keep the form of the watched path, and
-      `watch.rs` classifies events by path; a file created and removed inside the debounce window now reports a removal;
-      the macOS FSEvents backend changes; the minimum Rust is 1.91;
-    - its changelog lists a Windows fix for races at watch shutdown (#958). Whether that is the stop race the hold keeps
-      is not checked;
-    - **ruled by the owner, 2026-12-04:** the hold stays for now and is lifted in its own plan (D1), which comes after
-      the pass over the rebuilt Dependabot groups and before the Tauri 2.13 plan (D5; §BA).
-  - **Reopen:** the lifting plan itself (D1, D5); or a `notify` release whose removal of a watched directory no longer
-    walks every watched path (9.0.0 reads as that release, unmeasured: the lifting plan's measurement settles it); or a
-    Dependabot PR with a later 8.2.x (read its `inotify.rs` removal path before merging; if the pass is still there, add
-    that version to the entry's `versions`); or the Windows race seen (a watcher thread that never ends after a
-    repository closes; it shows only in a debugger or a thread count; the November plan has the detail); or 2027-01-15,
-    if the lifting plan has not started by then (D8). *Fired and struck on 2026-12-04: "`notify` 9.0 stable", and "a
-    Dependabot PR moving `notify` past 8.2.0" (#49; the hold on the major is there to keep such a PR from opening).*
-    Before taking a version, measure it first: the report holds the program and the run's steps. Lifting the hold is its
-    own plan: it measures first, ports `watch.rs`, and removes both `ignore` entries, the pin and the lock's hold
-    together.
 
 ## AW. Added 2026-11-11 — Dependabot #41 and #42
 
@@ -1359,8 +1307,8 @@ row on the walk tips was done on 2026-12-03 and is there too; what its triage ac
 ## BA. Added 2026-12-04 — Dependabot #49 and #53
 
 From `docs/archive/plans/2026-12-04-deps-holds-plan.md`. #51, #52 and the Release dry run after them are in
-`open-items-done.md` §BA; the `notify` hold is §AV's row; the groups Dependabot rebuilt from #49 and #53, which are #54
-and #55, are in §BF and in the done file's §BF.
+`open-items-done.md` §BA; the `notify` hold, lifted since, is closed in the done file's §AV and §BG; the groups
+Dependabot rebuilt from #49 and #53, which are #54 and #55, are in §BF and in the done file's §BF.
 
 - **Tauri is held at 2.12** (D2, the owner, 2026-12-04). #53 moved `@tauri-apps/api` and `@tauri-apps/cli` to 2.13.0
   with the Rust `tauri` at 2.12.5, and the Tauri CLI refuses a build whose crate and npm package differ in major or
@@ -1387,7 +1335,7 @@ and #55, are in §BF and in the done file's §BF.
       stored per page address is affected is not checked;
     - the minimum Rust is 1.92, and 1.94 for `dialog` 2.9.0 (CI uses `stable`);
     - not read: `wry` 0.58, `tao` 0.38, `muda` 0.22, the NSIS template's changes, `tauri-macos-sign` 2.5.0.
-  - **Reopen:** its own plan, which comes after the `notify` 9 plan (D5: the pass over the rebuilt groups, then `notify`
+  - **Reopen:** its own plan, the next in the order the owner ruled (D5: the pass over the rebuilt groups, then `notify`
     9, then this); or a security update that needs 2.13; or 2027-01-15, if that plan has not started by then (D8).
     Lifting the hold removes both entries.
 
@@ -1459,6 +1407,18 @@ deferred by the owner: the first on 2026-12-04 (D2 of the plan), the others at t
   layout and restores from it the panels that hold a pixel size) and from `DetailsPane.tsx:57-58`: the pane's three
   layouts share one root group, which survives the change. The owner ruled on 2026-12-05 to merge with this row.
   **Reopen:** the next details-pane layout work, or a report.
+
+## BG. Added 2026-12-06 — the `notify` hold lifted
+
+From `docs/archive/plans/2026-12-06-notify-9-plan.md` and its walks (`docs/archive/walks/2026-12-06-notify-9-walk.md`);
+what is closed is in `open-items-done.md` §BG, and the hold's own row in its §AV.
+
+- **Accepted with a reopen trigger, in §Q:** *Some bursts of changes reload twice, about 60 ms apart*.
+- **The live smoke checklist names a session.** `docs/smoke/smoke-test-post-v1.md` names the session a walk ran in, in
+  four of its walk notes, and a file read as current documentation should not. Deferred 2026-12-06 by the owner, at the
+  triage of the `notify` 9 plan: the live file is scrubbed in a small chore, and the archived plans and walks that hold
+  such names stay as written (the done file's §BG). **To do:** take the session's name out of the four notes. **Reopen**
+  (proposed here; the ruling named the chore, not a trigger): the next edit of that file.
 
 ## Order
 

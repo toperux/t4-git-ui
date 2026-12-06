@@ -1,7 +1,7 @@
 # Plan: lift the `notify` hold — `notify` 9.0.0 with `notify-debouncer-full` 0.8.0
 
-_Drafted 2026-12-06 against `origin/main` `de0d81e4`. Status: **reviewed; the owner ruled D1 to D4 on 2026-12-06, the
-proposal in each, and gave the go the same day.**_
+_Drafted 2026-12-06 against `origin/main` `de0d81e4`. Status: **carried out on 2026-12-06. The port is
+`1ee49651`, and the records are in `open-items-done.md` §BG and §AV and in `open-items.md` §BG and §Q.**_
 
 **Goal:** move the file watcher from `notify` 8.2.0 to 9.0.0, after measuring that 9.0.0 no longer pays for a mass
 delete on Linux the way 8.2.1 and 8.2.2 do, and after walking the watcher on the three systems; then remove the hold
@@ -331,3 +331,17 @@ shows no pull request behind it, on the owner's word if it was pushed.
 - **Pass 7, 2026-12-06,** on those edits, in the same passes as the measurement record's review: 1 should-fix, taken
   (the status line said "(a) in each" where only D2 has lettered options); "cargo features" in the plural. Closed by a
   pass with no findings.
+- **Steps 2 to 4, 2026-12-06:** the port on the branch `notify-9` (`1ee49651`); the local gates on Windows green (430
+  tests passed, 0 failed); the change review, one pass, nothing to change; the branch pushed on the owner's word and CI
+  dispatched by the owner, run 47648939271, green on three systems.
+- **Step 5, 2026-12-06:** the walks on the Linux VM, the Windows VM and the owner's Mac
+  (`docs/archive/walks/2026-12-06-notify-9-walk.md`). Row j did not reach the limit: 25 watchers for 25 repositories,
+  and by a measurement on the Mac and a reading of `notify` the limit is 213 watched roots, not 21. Rows h and m did not
+  show the refreshes that D4's second and fourth changes expected. A double refresh on some bursts was new.
+- **Step 6, 2026-12-06:** the triage, six rulings by the owner, the recommendation in each (the walk record, *Triage*).
+  D2's row in §Q is not written; the double refresh is accepted with a row there.
+- **Step 7, 2026-12-06:** nothing to squash, the port and the walk record being one commit each; `main` fast-forwarded
+  to the branch locally.
+- **Step 8, 2026-12-06:** the records: `open-items.md` (§AV's row moved out, §Q's new row, §BG, notes on §AJ and §BA),
+  `open-items-done.md` (§AV, §BG), the walk record's triage, the smoke checklist's note on a lock and unlock inside a
+  second, the memory note on the dated check cut down to the Tauri hold. This plan moved to `docs/archive/plans/`.

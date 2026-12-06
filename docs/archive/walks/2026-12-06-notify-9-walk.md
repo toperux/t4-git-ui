@@ -1,9 +1,9 @@
 # `notify` 9.0.0 with `notify-debouncer-full` 0.8.0 — walks, 2026-12-06
 
-The walks of `docs/plans/2026-12-06-notify-9-plan.md`, its step 5, with step 4's CI before them. The plan lifts the hold
-on the `notify` crate, which was kept at 8.2.0 because 8.2.1 and 8.2.2 on Linux walk every watched path once for each
-deleted watched directory. With the lift the app's file watcher (`crates/git-core/src/watch.rs`) moves from `notify`
-8.2.0 with `notify-debouncer-full` 0.7.0 to 9.0.0 with 0.8.0. The measurement that came first is
+The walks of `docs/archive/plans/2026-12-06-notify-9-plan.md`, its step 5, with step 4's CI before them. The plan lifts
+the hold on the `notify` crate, which was kept at 8.2.0 because 8.2.1 and 8.2.2 on Linux walk every watched path once
+for each deleted watched directory. With the lift the app's file watcher (`crates/git-core/src/watch.rs`) moves from
+`notify` 8.2.0 with `notify-debouncer-full` 0.7.0 to 9.0.0 with 0.8.0. The measurement that came first is
 `docs/archive/walks/2026-12-06-notify-9-measurement.md`. Everything here ran on one walk tree, the branch `notify-9` at
 `1ee49651a774ba175db88180a41f2a85c0a7f640`: one commit, the port (the manifest, three places in `watch.rs`, `Cargo.lock`
 and `dependabot.yml`). The baseline is its parent, `a400542afa3c719daa9392e4c83b74164044e955`, which is where `main`
@@ -53,6 +53,8 @@ What the walks found, worst first:
 - Every row met its own pass line but two: row j, which did not reach the limit it tests, and row i on the Mac, which
   cannot be settled (the thread count ended 4 higher on both trees and no later reading was taken). Row h passed with no
   rescan seen and row m with no refresh seen.
+
+The triage of these is below. Nothing was ruled "fix it".
 
 Terms used below. The row letters (a to m) are the plan's, from its step 5; each row here starts with what it checks.
 "Walk tree" is the port and "baseline" its parent. A pair of counts "2/1" is the number of `git status` runs the app
@@ -338,6 +340,22 @@ The rows:
 - **Row m on Windows:** the plan allowed for Windows refusing the delete. It did not refuse.
 - **The Mac's probe of the limit** (the interposed library and three test programs) was the session's own addition.
 - **The follow-up on the fetch** is not a row of the plan.
+
+## Triage (the owner, 2026-12-06)
+
+- **The Mac's limit: accepted and closed, with no row among the accepted limits.** The reading of 213 watched roots is
+  kept in `docs/plans/open-items-done.md`, section BG.
+- **Two refreshes on some bursts: accepted, with a reopen trigger,** doubled refresh cost noticed on a large repository
+  (`docs/plans/open-items.md`, section Q).
+- **Windows, the burst that brought no rescan: accepted as recorded,** read from the code and not seen.
+- **The Mac's thread count and its `lsof` count: accepted as recorded.**
+- **The reviewers' untaken notes on this record, on the measurement record and on the plan, the one Linux timing, and
+  Windows' missing baseline for row c: left as recorded.**
+- **Outside the walks, machine and session names in older records:** the live smoke checklist is scrubbed in a chore of
+  its own; the archived plans and walks stay as written.
+- Taken on the recommendation, without a question, and listed to the owner: a deleted repository's folder going
+  unnoticed is an open row already (`docs/plans/open-items.md`, section AJ), which gets a dated note; the port's parent
+  as the baseline; row g on all three systems; the follow-up to the Linux VM.
 
 ## Clean up
 

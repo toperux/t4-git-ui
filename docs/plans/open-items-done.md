@@ -2308,7 +2308,7 @@ branch: run 41032359500, green on three OS.
   a fix and a hold) merged together,** 2026-10-31 (2026-10-30 UTC), squash, in that order: #36 as `161f79cf`, #37 as
   `4e9bc10a`, #38 as `575ab723`. #37 moves `@tauri-apps/cli` to 2.12.4, so the pin commit (`5faae9a1`, on #37's branch)
   moved `release.yml`'s `tauri-cli` to 2.12.4. #38 got a fix commit for `parking_lot` 0.13 (`b49f6d52`) and the `notify`
-  hold (`7b738876`, D10; the open row is in `open-items.md` §AV).
+  hold (`7b738876`, D10; its row, closed on 2026-12-06, is the last of this section).
   - **One walked tree:** `deps-36-38` at `3a37b3c6`. Merged with `--admin` and `--match-head-commit`; `origin/main`
     equalled the walk tree, and the remote branch was deleted after a PR lookup showed it backed none.
   - Checks:
@@ -2408,6 +2408,67 @@ branch: run 41032359500, green on three OS.
     - An older test in `CommitPanel.test.tsx` rejects with an error kind the app does not define; it works, and it is
       not this change's.
 - Plan commit for the toast names: `7d84c500` (with the `notify` 8.2.2 plan).
+- *The row below moved here from `open-items.md` §AV on 2026-12-06, when the hold was lifted (§BG). It is as it stood
+  while the hold was open.*
+- **`notify` is held at 8.2.0** (D10, the owner, 2026-10-30; kept on 2026-11-11 with a measurement, N3 of
+  `docs/archive/plans/2026-11-11-notify-8.2.2-plan.md`; kept again on 2026-12-04, to be lifted in its own plan, D1 of
+  `docs/archive/plans/2026-12-04-deps-holds-plan.md`). 8.2.1 and 8.2.2 change the inotify removal path so that every
+  deleted watched directory makes a pass over all watched paths, and on macOS they swap the FSEvents backend. Held in
+  five places: the manifest pin `notify = "=8.2.0"` and the requirement `notify-debouncer-full = "0.7"` beside it in
+  `crates/git-core/Cargo.toml`, the `notify` and `notify-debouncer-full` entries under `ignore` in
+  `.github/dependabot.yml`, and `Cargo.lock`.
+  - **8.2.2, read 2026-11-11** (published 2026-11-08): on Linux it is 8.2.1 but for one format string. On Windows it
+    fixes a race that 8.2.0 has: a watch stopped as a repository closes can start a read on a handle it has already
+    closed. Read from the code, never seen; the two instants that must coincide are microseconds wide, and the worst
+    case is one stuck background thread until the app exits. **The hold keeps that race.** No macOS file differs from
+    8.2.1.
+  - **The `ignore` entry names `= 8.2.1` and `= 8.2.2`** (N1, `d79d458e`), so a Dependabot PR still tells of each later
+    8.2.x, and each later 8.2.x that keeps the pass needs the same edit. **Since 2026-12-04 it also holds every 9.x, by
+    update type** (`version-update:semver-major`), and a second entry holds `notify-debouncer-full` 0.8
+    (`version-update:semver-minor`), which needs `notify` 9: no PR should tell of a 9.x any more. A security update
+    skips a hold by update type and not one by listed version. Both are read in `dependabot-core`. The first was seen on
+    2026-12-04: the cargo group Dependabot rebuilt after the push of the holds (#54) carries neither crate. The second
+    is not tested.
+  - **Measured 2026-11-11** on the Linux VM with a standalone program
+    (`docs/archive/walks/2026-11-11-notify-8.2.2-measurement.md`): after a mass delete under a recursive watch, 8.2.2
+    reported the next change after 3.7 s at 10 000 directories and 10.8 s at 30 000, against 1.3 s for 8.2.0 at both,
+    its thread's CPU time almost equal to the wait, with about 2 800 Info lines in the log per delete. Every run
+    overflowed the kernel's default event queue. Reasoned from the line count: the overflow capped 8.2.2's passes, so
+    the numbers are a lower bound. The set with a raised queue was not run (N4, it needs `sudo` on the VM), and the cost
+    of a delete that does not overflow is only extrapolated: about one minute for 30 000 directories, two at most. One
+    VM, tmpfs, no app around the watcher, a root that holds only the tree (a repository has more watched paths); no
+    macOS run.
+  - **Upstream:** no issue on `notify-rs/notify` covers the pass (searched 2026-11-11), and upstream's main branch
+    (2026-11-10, the 9.0 line) still makes it on every queued removal. On 2026-11-11 the newest pre-release was
+    9.0.0-rc.8 (2026-11-09); 9.0 needs `notify-debouncer-full` 0.8, also a release candidate. A report was drafted
+    for the owner (N5). **Parked by the owner, 2026-11-14:** not posted; it waits for the owner's word. The draft is
+    not in the repository; the measurement report holds what it was written from.
+    *Superseded 2026-12-04 in what it says of the 9.0 line: see the 9.0.0 bullet. The parked report is as it was.*
+  - **9.0.0, read 2026-12-04** (published 2026-11-21, after nine release candidates; Dependabot's #49 offered it with
+    `notify-debouncer-full` 0.8). Read, nothing built or measured:
+    - its changelog says "stop scanning every watch when a watched path is removed, renamed, or unwatched; the cost now
+      depends on the size of its subtree" (#1094), and `inotify.rs` keeps the watched paths in an ordered set for that
+      and takes a removal's subtree from it. The message 8.2.2 logged at Info is at trace level when the kernel had
+      already removed the watch. **So the hold's reason reads as fixed; it is not measured;**
+    - `watch.rs:220` does not compile against it (#49's CI on three OS): `new_debouncer_opt` now takes a `Config`, the
+      handler and the cache. The full extent of the port is unknown until it builds;
+    - behaviour changes that reach the app, from its upgrade guide: event paths keep the form of the watched path, and
+      `watch.rs` classifies events by path; a file created and removed inside the debounce window now reports a removal;
+      the macOS FSEvents backend changes; the minimum Rust is 1.91;
+    - its changelog lists a Windows fix for races at watch shutdown (#958). Whether that is the stop race the hold keeps
+      is not checked;
+    - **ruled by the owner, 2026-12-04:** the hold stays for now and is lifted in its own plan (D1), which comes after
+      the pass over the rebuilt Dependabot groups and before the Tauri 2.13 plan (D5; §BA).
+  - **Reopen:** the lifting plan itself (D1, D5); or a `notify` release whose removal of a watched directory no longer
+    walks every watched path (9.0.0 reads as that release, unmeasured: the lifting plan's measurement settles it); or a
+    Dependabot PR with a later 8.2.x (read its `inotify.rs` removal path before merging; if the pass is still there, add
+    that version to the entry's `versions`); or the Windows race seen (a watcher thread that never ends after a
+    repository closes; it shows only in a debugger or a thread count; the November plan has the detail); or 2027-01-15,
+    if the lifting plan has not started by then (D8). *Fired and struck on 2026-12-04: "`notify` 9.0 stable", and "a
+    Dependabot PR moving `notify` past 8.2.0" (#49; the hold on the major is there to keep such a PR from opening).*
+    Before taking a version, measure it first: the report holds the program and the run's steps. Lifting the hold is its
+    own plan: it measures first, ports `watch.rs`, and removes both `ignore` entries, the pin and the lock's hold
+    together.
 
 ## AW. Added 2026-11-11 — Dependabot #41 and #42, closed
 
@@ -2867,9 +2928,10 @@ of 2026-12-03 were fixed in that work's commit.
 
 Two single-file bumps, each checked for what it changes and where it comes from, and merged on the owner's word of
 2026-12-04. Recorded by `docs/archive/plans/2026-12-04-deps-holds-plan.md`; what is still open of that Dependabot run
-(the two holds) is in `open-items.md` §BA and §AV; the groups rebuilt from #49 and #53 are closed in §BF. What the rows
-state was checked on 2026-12-04: the merge commits' diffs, crates.io for a manifest's range, upstream's repository and
-release notes for #52's pin, and the API for the alert and for the runs and their jobs. What is only reasoned says so.
+(the Tauri hold) is in `open-items.md` §BA, the `notify` hold being closed in §AV and §BG; the groups rebuilt from #49
+and #53 are closed in §BF. What the rows state was checked on 2026-12-04: the merge commits' diffs, crates.io for a
+manifest's range, upstream's repository and release notes for #52's pin, and the API for the alert and for the runs and
+their jobs. What is only reasoned says so.
 
 - **#51 (`cookie` 0.18.2 → 0.18.3) merged,** 2026-12-04, squash, as `31fae1dd`. `Cargo.lock` only, from crates.io. The
   lock also resolves `syn` for `cssparser-macros` to 2.0.119 where it was 3.0.4, which that crate's manifest allows
@@ -3064,3 +3126,79 @@ record: `docs/archive/walks/2026-12-05-deps-54-55-walk.md`. What stays open is i
 - **The branches:** GitHub removed #55's branch on its own. `deps-54-55` and #54's branch were deleted on 2026-12-06 on
   the owner's word, each after a lookup showed no open pull request behind it. The local walk worktree and its three
   branches are removed.
+
+## BG. Added 2026-12-06 — the `notify` hold lifted, closed
+
+The file watcher moved from `notify` 8.2.0 with `notify-debouncer-full` 0.7.0 to 9.0.0 with 0.8.0, and the hold of
+2026-10-30 is gone from the five places that kept it. Plan: `docs/archive/plans/2026-12-06-notify-9-plan.md`.
+Measurement: `docs/archive/walks/2026-12-06-notify-9-measurement.md`. Walk record:
+`docs/archive/walks/2026-12-06-notify-9-walk.md`. The hold's own row, as it stood, is in §AV. What stays open is in
+`open-items.md` §BG and §Q.
+
+- **The port, `1ee49651`:** `crates/git-core/Cargo.toml` asks for `notify = "9"` and `notify-debouncer-full = "0.8"`,
+  the pin and its comment gone; `watch.rs` sets the debouncer up through its own `Config` (the import, the constructor
+  call, a clause in one comment); `Cargo.lock` moves six entries (`notify` 9.0.0, `notify-debouncer-full` 0.8.0 and
+  `notify-types` 2.3.1 in; `fsevent-sys` out; `objc2-core-services` 0.3.2 and `xxhash-rust` 0.8.21 new);
+  `.github/dependabot.yml` loses the two `ignore` entries and their comment. Later `notify` versions come through
+  Dependabot's cargo group like any other crate.
+- **The owner's rulings on the plan, 2026-12-06,** the proposal in each of D1 to D4: the measurement's pass mark (the
+  watcher thread's CPU time at most twice 8.2.0's, in both set-ups of 9.0.0, at both tree sizes, in both ways of
+  deleting); the macOS limit of 21 watched repositories accepted with a §Q row, if the walk confirmed it; no Release dry
+  run, and a check of the Intel build on the Mac in its place; the four changes in behaviour that come with the upgrade
+  taken (a refresh for a file created and removed inside the debounce window; full refreshes on Windows when a burst
+  overflows the read buffer; a warning and a full refresh on a watcher error, with a watcher on Linux where a directory
+  cannot be read; a refresh when a repository's folder goes away).
+- **The measurement, on the Linux VM, before any code changed:** 62 runs of a standalone program. The mark was met in
+  all eight cells. The watcher thread's median CPU time, 8.2.0 against 9.0.0 set up as the app sets it up: 527 against
+  106 ms and 672 against 340 ms for 10 000 and 30 000 directories deleted at once; 724 against 140 ms and 2239 against
+  444 ms for the same trees deleted slowly. The control, 8.2.2 on the slow delete of 30 000 directories: 114 951 ms, 51
+  times 8.2.0's.
+- Checks:
+  - the plan's readings of the published crates, and its review: six passes, and a seventh on the edits after the go,
+    each loop closed by a pass with nothing to change;
+  - the measurement record's review against the raw rows: four passes, the last with no findings;
+  - local gates on Windows: `cargo fmt --all --check`, clippy with `-D warnings` and `cargo test --workspace --locked`
+    (430 passed, 0 failed);
+  - the change review of the port: one pass, nothing to change;
+  - CI on the branch `notify-9`, pushed on the owner's word and dispatched by the owner: run 47648939271, green on three
+    systems;
+  - the walks on the Linux VM, on the Windows VM and on the owner's Mac, on release builds of the port and of its
+    parent, with one follow-up on Linux;
+  - the Intel build of the new macOS backend, checked on the Mac in place of a Release dry run (D3):
+    `cargo check -p git-core --target x86_64-apple-darwin`, exit 0, no warning;
+  - the walk record's review against the raw reports: ten passes, the last with no must-fix and no should-fix.
+- **What the walks found** (the walk record has the rows): every row met its pass line but two on the Mac, the limit
+  row, which did not reach the limit, and the open-and-close row, which cannot be settled. After a delete of 10 000
+  directories the next edit showed as fast as with 8.2.0 on Linux and on Windows, and on Linux the app used 0.13 s of
+  CPU where 8.2.0 used 0.57 s. The only `watch error` lines were the ones the unreadable directories of the Linux walk
+  are meant to cause.
+- **The triage, 2026-12-06, the owner:**
+  - **The macOS limit: accepted and closed, with no §Q row.** The walk did not reach it: 25 repositories open, 25
+    watchers. Measured on the Mac: the system raises the process's soft limit of open files from 256 to 2560 at the
+    first FSEvents stream. Read from `notify` 9.0.0 (`fsevent.rs:592`, `:981`), not measured: the limit is then 213
+    watched roots, one for an ordinary repository and three for a linked worktree. The plan's D2 was ruled for 21.
+  - **Some bursts of changes reload twice: accepted, with a reopen trigger** (`open-items.md` §Q).
+  - **Windows, the full refreshes after a burst: accepted and closed as read, not seen.** 50 000 files from one writer,
+    about 2 400 to 3 200 a second, brought no rescan on either build. The burst took 20.8 s to write with 9.0.0 and 15.5
+    s with 8.2.0, one run each, not looked into.
+  - **The Mac's two open readings: accepted and closed.** The thread count after 30 rounds of open and close ended 4
+    higher on both builds, and no later reading was taken; `lsof` lists 124 lines against 67 with the same five tabs
+    open, flat over the rounds, not explained.
+  - **Machine and session names in older records: the live smoke checklist is scrubbed in a chore of its own**
+    (`open-items.md` §BG); the 36 archived plans and walks that hold such names stay as written.
+  - **The reviewers' untaken notes and two small readings: left as recorded.** The notes are wording in the plan, the
+    measurement record and the walk record. The readings: one Linux timing that showed a fetched commit before the stamp
+    taken for its fetch, not repeated in 16 runs; and the rename row, which Windows did not run on 8.2.0 (Linux and the
+    Mac did, and found no difference).
+- **Not seen, of the four changes taken:** the full refreshes after a burst on Windows (above), and the refresh when a
+  repository's folder goes away. On Windows and on the Mac the tab kept its content on both builds, which is
+  `open-items.md` §AJ's row; a dated note there says so.
+- **Taken without a question and told to the owner:** one program file for the measurement's four builds, switched by
+  cargo features; the slow delete paced by the watcher thread's idleness; a slow run counted when no rescan came during
+  the delete; the port's commit type, `build:`; the port's parent as the walks' baseline; the delete of 10 000
+  directories asked of all three systems; one follow-up to the Linux VM.
+- **The Windows stop race** the hold kept (a watch stopped as a repository closes could start a read on a handle it had
+  closed; read in 8.2.0, never seen): 9.0.0's stop path reads as fixed, and 30 rounds of open and close on Windows left
+  no hang and no `watch error`.
+- **The smoke checklist's note** on a worktree locked and unlocked inside a second (`docs/smoke/smoke-test-post-v1.md`,
+  the *Force that still fails* row) now says the pair causes one reload: seen on all three systems with 9.0.0.

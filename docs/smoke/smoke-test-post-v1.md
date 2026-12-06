@@ -1493,7 +1493,7 @@ marked † — re-walked 2026-09-13 on a release build of `7bdda90`; all pass. A
       lock it from a terminal (`git worktree lock …/feature`) → **Force remove** → the dialog closes,
       error toast *Removing the worktree failed — fatal: cannot remove a locked working tree, lock
       reason: …*, the row now shows `locked`. (A lock + unlock inside one second from a terminal
-      leaves no event for the watcher — nothing to show either.)
+      causes one reload and leaves nothing to show.)
 - [x] **Broken `.gitmodules`** ‡: make it unparsable (`[submodule "sub"` without the `]`) → on
       the next refs event the Worktrees section is unchanged, the Submodules section is gone, no
       toast (one `WARN` in the log); status still runs. Restore the file → the section is back

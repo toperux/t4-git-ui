@@ -1,7 +1,7 @@
 # `notify` 9.0.0 against 8.2.0 on a mass delete — measurement, 2026-12-06
 
-Step 1 of `docs/plans/2026-12-06-notify-9-plan.md`. A standalone program, built with `notify` 8.2.0 (what the app
-ships), with 9.0.0 in two set-ups, and with 8.2.2 as a control, watches a directory tree recursively the way the app
+Step 1 of `docs/archive/plans/2026-12-06-notify-9-plan.md`. A standalone program, built with `notify` 8.2.0 (what the
+app ships), with 9.0.0 in two set-ups, and with 8.2.2 as a control, watches a directory tree recursively the way the app
 does, deletes the tree, and measures what the watcher's two threads spend on it and how long the next change takes to
 arrive. It ran on the Linux VM, in a scratch directory on `/tmp`; nothing in the repository was touched. **Result:**
 9.0.0 is inside the owner's pass mark (D1 of the plan) in every cell, in both set-ups: its watcher thread used less CPU
