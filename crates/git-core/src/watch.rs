@@ -19,7 +19,7 @@ use std::time::{Duration, Instant};
 
 use git2::Repository;
 use notify::{RecommendedWatcher, RecursiveMode};
-use notify_debouncer_full::{new_debouncer_opt, DebounceEventResult, Debouncer, NoCache};
+use notify_debouncer_full::{new_debouncer_opt, Config, DebounceEventResult, Debouncer, NoCache};
 use parking_lot::Mutex;
 use serde::{Deserialize, Serialize};
 
@@ -179,7 +179,8 @@ impl Watcher {
                         // inotify reports opens and reads too; nothing changed. Left in,
                         // `is_path_ignored` reading `.gitignore` right here would report
                         // `.gitignore` as edited on the next round — and so would every
-                        // file an editor opens.
+                        // file an editor opens. The debouncer's default configuration
+                        // does not ask for these events; the test stays for one that does.
                         if ev.kind.is_access() {
                             continue;
                         }
@@ -218,11 +219,9 @@ impl Watcher {
         };
 
         let mut debouncer = new_debouncer_opt::<_, RecommendedWatcher, NoCache>(
-            DEBOUNCE,
-            None,
+            Config::default().with_timeout(DEBOUNCE),
             handler,
             NoCache::new(),
-            notify::Config::default(),
         )
         .map_err(notify_err)?;
         debouncer
