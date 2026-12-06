@@ -1,7 +1,7 @@
 # Plan: lift the `notify` hold — `notify` 9.0.0 with `notify-debouncer-full` 0.8.0
 
-_Drafted 2026-12-06 against `origin/main` `de0d81e4`. Status: **reviewed; the owner ruled D1 to D4 on 2026-12-06, (a) in
-each. Not started: it waits for the owner's go.**_
+_Drafted 2026-12-06 against `origin/main` `de0d81e4`. Status: **reviewed; the owner ruled D1 to D4 on 2026-12-06, the
+proposal in each, and gave the go the same day.**_
 
 **Goal:** move the file watcher from `notify` 8.2.0 to 9.0.0, after measuring that 9.0.0 no longer pays for a mass
 delete on Linux the way 8.2.1 and 8.2.2 do, and after walking the watcher on the three systems; then remove the hold
@@ -168,7 +168,7 @@ Nothing below starts before the owner's go. A push, and a dispatch of CI, each n
 
 1. **Measure on the Linux VM.** No change to the app. The VM's `rustc --version` is checked first: 9.0.0 needs 1.91.
    - The program, the tree builder and the run's steps are in November's record. Four cargo projects with the same
-     `src/main.rs` except the constructor call, their locks recorded:
+     `src/main.rs`, the constructor call chosen by cargo features, their locks recorded:
      - *8.2.0:* 8.2.0 with 0.7, as in November, the baseline;
      - *9-app:* 9.0.0 with 0.8, set up exactly as the port sets up the app (`Config::default().with_timeout(250 ms)`,
        `NoCache`, a recursive watch on the root);
@@ -182,10 +182,12 @@ Nothing below starts before the owner's go. A push, and a dispatch of CI, each n
      thread's CPU time. Both CPU times are read when the watcher thread has been still for 5 s (November read its one at
      the probe, and again 5 s later). The counts of events and of rescan events are not comparable between set-ups that
      ask the kernel for different events; the record says so.
-   - **Set P,** paced: the same trees, deleted one package directory at a time with a pause after every 50, so that no
-     run has a rescan event; a run with one is thrown away and repeated with a longer pause. Three runs for each of
-     8.2.0, 9-app and 9-wide at each size, and one run of 8.2.2 at each size. Measured: both threads' CPU time from the
-     start of the delete until the watcher thread has been still for 5 s, and the probe latency after the last package.
+   - **Set P,** paced: the same trees, deleted 25 package directories at a time, the next 25 once the watcher thread has
+     gone idle, so that no run has a rescan event during the delete; a run with one is thrown away and repeated with 10
+     at a time. The watch's own set-up events are let drain first, and a rescan event among them is counted apart, not
+     against the run. Three runs for each of 8.2.0, 9-app and 9-wide at each size, and one run of 8.2.2 at each size.
+     Measured: both threads' CPU time from the start of the delete until the watcher thread has been still for 5 s, and
+     the probe latency after the last package.
    - **The control:** in Set P at 30 000 directories, 8.2.2's watcher thread must use at least three times 8.2.0's CPU
      time. If it does not, Set P does not show the cost it is there to show, and it is void: to the owner.
    - The threads are found by name: `notify-rs inotify loop` and `notify-rs debouncer loop` in every version here
@@ -321,3 +323,11 @@ shows no pull request behind it, on the owner's word if it was pushed.
 - **Pass 5, 2026-12-06,** on the rulings' text: 0 must-fix, 1 should-fix, 3 notes. All taken: row j no longer reads as
   if D2 were open; the §Q row names a reopen trigger, marked as proposed here; D2 says any other result of row j goes to
   the owner. The words "Proposed" stay beside the "Ruled" marks: each shows what was ruled on.
+- **Pass 6, 2026-12-06,** the closing pass over the whole plan: no must-fix and no should-fix; 2 optional notes, not
+  taken, for the owner at triage.
+- **The owner's go, 2026-12-06,** and step 1 run. The status line says so, and step 1 now says what was run: one
+  `src/main.rs` with cargo features, and Set P paced by the watcher thread's idleness, the set-up's rescan event counted
+  apart. The measurement record lists the three differences from the text as approved.
+- **Pass 7, 2026-12-06,** on those edits, in the same passes as the measurement record's review: 1 should-fix, taken
+  (the status line said "(a) in each" where only D2 has lettered options); "cargo features" in the plural. Closed by a
+  pass with no findings.
