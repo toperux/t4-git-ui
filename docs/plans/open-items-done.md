@@ -2867,9 +2867,9 @@ of 2026-12-03 were fixed in that work's commit.
 
 Two single-file bumps, each checked for what it changes and where it comes from, and merged on the owner's word of
 2026-12-04. Recorded by `docs/archive/plans/2026-12-04-deps-holds-plan.md`; what is still open of that Dependabot run
-(the two holds, and the groups rebuilt from #49 and #53) is in `open-items.md` §BA and §AV. What the rows state was
-checked on 2026-12-04: the merge commits' diffs, crates.io for a manifest's range, upstream's repository and release
-notes for #52's pin, and the API for the alert and for the runs and their jobs. What is only reasoned says so.
+(the two holds) is in `open-items.md` §BA and §AV; the groups rebuilt from #49 and #53 are closed in §BF. What the rows
+state was checked on 2026-12-04: the merge commits' diffs, crates.io for a manifest's range, upstream's repository and
+release notes for #52's pin, and the API for the alert and for the runs and their jobs. What is only reasoned says so.
 
 - **#51 (`cookie` 0.18.2 → 0.18.3) merged,** 2026-12-04, squash, as `31fae1dd`. `Cargo.lock` only, from crates.io. The
   lock also resolves `syn` for `cssparser-macros` to 2.0.119 where it was 3.0.4, which that crate's manifest allows
@@ -2905,7 +2905,7 @@ notes for #52's pin, and the API for the alert and for the runs and their jobs. 
 - **The holds are pushed,** 2026-12-04, on the owner's go: `c212395f..0be786e6`, six commits. Asked for the push, the
   owner had the eight local commits squashed first; they became six, with the tree unchanged but for one line of the
   plan (a local hash the squash removed), and the six messages were reviewed in two passes. CI run 47296342298 on
-  `0be786e6`: success on the three systems. What Dependabot opened after it is in `open-items.md` §BA.
+  `0be786e6`: success on the three systems. What Dependabot opened after it, #54 and #55, is in §BF.
 
 ## BB. Added 2026-12-05 — two rulings kept only in a memory note: accepted, closed
 
@@ -2961,3 +2961,106 @@ From `docs/archive/plans/2026-12-05-readme-features-plan.md`, which added ten bu
   feature's smoke group (N, P, Q, R, U, Z, AK, AL, AM, AO and AP in `smoke-test-post-v1.md`, each walked when its
   feature shipped). No walk ran for the rewrite, so a regression since those walks, or a difference on Linux or macOS,
   would not have shown.
+
+## BF. Added 2026-12-06 — Dependabot #54 and #55, closed
+
+The two groups Dependabot rebuilt after the holds of 2026-12-04, each with one commit of ours, walked on one tree and
+merged back to back on the owner's word of 2026-12-06. Plan: `docs/archive/plans/2026-12-04-deps-54-55-plan.md`. Walk
+record: `docs/archive/walks/2026-12-05-deps-54-55-walk.md`. What stays open is in `open-items.md` §BF.
+
+- **#54 (the cargo group, 5 updates) merged,** 2026-12-06, squash, as `6181e827`: `windows-sys` 0.61.2 → 0.101.0,
+  `tauri` 2.12.5 → 2.12.7, `tauri-plugin-opener` 2.7.2 → 2.7.3, `tauri-plugin-store` 2.5.0 → 2.5.1 and `tauri-build`
+  2.7.4 → 2.7.6. With it our fix (`10bfa99b` on its branch): `"Win32_Security"` added to `windows-sys`'s feature list in
+  `crates/git-core/Cargo.toml`. `CreateJobObjectW` sits behind that feature in both versions (read in the crate). On
+  0.61.2 four other crates turned it on for the shared copy; only three crates use 0.101.0 and none asks for it
+  (`cargo metadata`), which is why #54 was red on Windows (CI run 47296628928, E0432 at Clippy). With the fix the
+  Windows gates pass (measured).
+- **#55 (the npm group, 14 updates) merged,** 2026-12-06, squash, as `de0d81e4`: among them `react-resizable-panels`
+  4.21.0 → 4.27.0, `@tanstack/react-virtual` 3.14.26 → 3.14.31 (`virtual-core` 3.19.11 → 3.19.16), `lucide-react` 1.70.0
+  → 1.85.0, `vite` 8.3.7 → 8.4.0 (`rolldown` 1.2.18 → 1.3.4), `@tauri-apps/api` 2.12.4 → 2.12.5,
+  `@tauri-apps/plugin-store` 2.5.0 → 2.5.1 and `@tauri-apps/cli` 2.12.4 → 2.12.6. With it our pin (`da4f5be6` on its
+  branch): `release.yml` installs `tauri-cli` 2.12.6, to match the npm CLI, which `checks.yml` enforces and which is why
+  #55 was red on Linux (CI run 47296705518).
+  - **What `open-items.md` §BA's row on the rebuilt groups held,** before it moved here: #49 (cargo) and #53 (npm) could
+    not merge as they stood. Within three minutes of the push of the holds (`0be786e6`) Dependabot closed both and
+    opened #54 and #55, without `notify` 9, `notify-debouncer-full` 0.8 and the Tauri 2.13 line. Both were left for a
+    plan of their own, which this is.
+- **The owner's rulings on the plan, 2026-12-04, (a) in each of D1 to D6:** `windows-sys` 0.101.0 taken, with the
+  feature fix; the macOS restart as a deferred row (`open-items.md` §BF); a short hand walk on the Mac; the dry run read
+  from its log and artifacts, with no install; `vite` 8.4.0 taken with its new native Windows package,
+  `napi-windows-process-start-time` 0.1.0, whose binaries were not inspected (the same maintainer and publishing route
+  as `vite`); row a6, the panels at a 150 % display scale, re-run.
+- **One walked tree:** the branch `deps-54-55` at `90981f07`, which is `origin/main` `0be786e6` with both heads and the
+  two commits merged in. Every gate and walk ran on it. Merged with `--admin` and `--match-head-commit`, each on the
+  first try; `git diff --quiet deps-54-55 origin/main` exited 0 afterwards.
+- Checks:
+  - the plan's readings of the published crates and packages, and its review: five passes, the last with no findings;
+  - local gates on Windows: `npm ci` (0 vulnerabilities), Tauri CLI 2.12.6, the pin check by hand, tsc, the full test
+    suite three times (85 files and 1350 tests each, 0 failures), the build, `cargo fmt`, clippy, `cargo test`,
+    `tauri build --no-bundle`, one launch of the exe, and no `VCRUNTIME140.dll`;
+  - the build compared with `main`'s, file by file (below);
+  - the change review of the two commits: one pass, nothing to change;
+  - each pull request's own CI with our commit, green on three systems: runs 47325466521 (#54) and 47325470165 (#55);
+  - CI on the walk tree, dispatched by the owner: run 47547869646, green on three systems;
+  - the walks on the Windows VM, on the Linux VM and by the owner's hand on the Mac, with three follow-ups that compared
+    readings against a build of `main` (the walk record);
+  - the two squash messages reviewed before the merges: one pass, nothing to change;
+  - `main`'s CI after the merges: run 47605354405 on `de0d81e4`, success on three systems on its first attempt (the run
+    on `6181e827` was cancelled by the second merge).
+- **The build comparison:** the same 13 files in `dist/assets` by name; `index.html` identical once the hashes are
+  masked; all six grammars still loaded on demand; the CSS 14 bytes larger. **One stop condition fired: the entry chunk
+  grew by 11792 bytes** (711404 → 723196), over the plan's 10 kB. Measured from source maps: `react-resizable-panels`
+  +7837, `@tanstack/virtual-core` +4042, `lucide-react` +189, `@lezer/common` +78, `@tauri-apps/api` +46, `react-dom`
+  −504, 104 bytes not attributed, and no package new to the entry. Put to the owner at once, who ruled to continue
+  (2026-12-04).
+- **The walks:**
+  - **The Windows VM: every row passed by its count, but for the plan's two wrong expectations (below),** among them the
+    two that reach `windows-sys` 0.101.0 (a cancelled fetch's process tree was gone 0.23 s after the cancel: the job
+    object; tabs dragged out of and into windows) and BH 10 (row a4), as its accepted-limit row asks on a
+    `react-resizable-panels` upgrade.
+  - **150 % display scaling** (row a6): across five window sizes and back to the first, every pixel-held panel stayed
+    within 0.01 px of its first reading, and a build of `main` read the same within 0.01 px. The numbers follow the
+    window size the app starts from; 2026-11-13's were reproduced by neither procedure on either build.
+  - **The Linux VM: the rows passed, and the web process died once,** deferred (`open-items.md` §BF).
+  - **The Mac: the file list, the diff, a separator and the recent repositories across a restart pass;** blank History
+    rows in very fast coasts, the same on `main`, deferred (§BF).
+  - **Compared with a build of `main`** (`0be786e6`), the same on both: the diff cursor's far case (0 px now, where #46
+    read 40; a dated note on `open-items.md` §AT's row); a tab dropped level on a window beside it (deferred, §BF); row
+    a6; the focus after End on the dock's resize bar (the fix of §AX); the `.html` highlight counts; no loss of the web
+    process in 20 runs each. **One reading differs:** the details pane's side column after the window was narrow
+    (deferred, §BF).
+- **Triage (the owner, 2026-12-05):** four deferred rows, in `open-items.md` §BF beside D2's: the Linux web process,
+  with a soak before the next release; the Mac's blank rows, with a measurement; the tab drop; the side column. And one
+  accepted:
+  - **Accepted, closed, with no reopen trigger: on the Mac the owner had to click twice to put the focus on a commit,**
+    and Home and End did nothing until a row had it. Reasoned by the Mac's session, not verified with the app in front:
+    the terminal was in front, and the first click on a macOS window that is not active only activates it.
+  - Taken on the recommendation, without a question, and listed to the owner: the new-tab button's "(Ctrl+T)" tooltip on
+    macOS is covered by `open-items.md`'s row on the shortcut hints; the far case's dated note; the follow-ups to the
+    VMs, sent without asking, as the repeat on `main` that the plan asks of row g, extended to the other readings that
+    differed; and what the walk record holds as seen on the way and as limits of its method.
+- **Two misses of the plan,** both found by the walks: row j expected highlight spans inside an `.html` file's `<style>`
+  and `<script>` blocks, which the app's bare HTML parser never gives (`src/lib/highlight.ts:46`; the same on `main`,
+  measured); and row d expected the far case to scroll 40 px, which neither build does any more.
+- **Left as they are,** by the plan's decisions C, E and F: the versions newer than the pull requests' wait for
+  Dependabot; `open-items.md` §AT's `observeVisibleRect` row is not reopened; the row on a release run building ssign
+  and the Tauri CLI from source stays deferred.
+- **The Release dry run** that the pin calls for: run 47609076207 on `de0d81e4`, dispatched by the owner on 2026-12-06,
+  its `signing` gate approved through the API on the owner's word. Success in every job but `checks`, which a dispatch
+  skips. Read in its log and artifacts (D4 of the plan: no install):
+  - `tauri-cli v2.12.6` installed on all three legs;
+  - *Pin the AppImage tools*: four `OK`, and the Linux bundle step's own check for a `Downloading` line passed; the
+    AppImage's runtime reads type2-runtime `dd6cebe` (`--appimage-version` on the artifact under WSL), as before;
+  - the Windows leg made exactly two downloads, `nsis-3.13.zip` and `nsis_tauri_utils.dll` v0.5.3, as in run
+    41168581743; the exe unpacked from the installer lists no `VCRUNTIME140.dll` (`dumpbin /dependents`);
+  - the `.rpm` staged as `T4-Git-UI_0.10.27_x86_64.rpm`, the asset name v0.10.27 has (the bundler's own name for it:
+    `T4 Git UI-0.10.27-1.x86_64.rpm`);
+  - the signature checks green: the Windows check printed `Valid` and timestamped for its three files, the macOS
+    signature is valid on disk, and `verify` printed OK for the three updater packages, each with `version:0.10.27`;
+  - the draft created and deleted; no draft release and no `dry-run-…` tag is left;
+  - build times: `cargo install tauri-cli` 7 m 21 s on Windows, 6 m 22 s on macOS and 4 m 43 s on Linux; ssign 2 m 26 s;
+    the legs 19 m 38 s, 23 m 49 s and 12 m 38 s. Noted on `open-items.md`'s row on a release run building both from
+    source, and on §Q's row on what the Release build still fetches unpinned.
+- **The branches:** GitHub removed #55's branch on its own. `deps-54-55` and #54's branch were deleted on 2026-12-06 on
+  the owner's word, each after a lookup showed no open pull request behind it. The local walk worktree and its three
+  branches are removed.

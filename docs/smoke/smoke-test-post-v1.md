@@ -2161,7 +2161,10 @@ trip the installed app's next launch.
       2026-09-29. `docs/archive/walks/2026-11-11-deps-41-42-walk.md`, row a.)* *(Walked again 2026-11-13 on the
       Windows VM, a release build of `0df2549c` with `react-resizable-panels` 4.21.0: pass; a width dragged to 320
       in Changes came back after Alt+1 and Alt+2, and the new window opened at the default 260.
-      `docs/archive/walks/2026-11-13-deps-npm-walk.md`, row a4.)*
+      `docs/archive/walks/2026-11-13-deps-npm-walk.md`, row a4.)* *(Walked again 2026-12-05 on the Windows VM, a release
+      build of `90981f07` with `react-resizable-panels` 4.27.0: pass; a width dragged to 320 in Changes came back after
+      Alt+1 and Alt+2, and a new window opened at the default 260. `docs/archive/walks/2026-12-05-deps-54-55-walk.md`,
+      row a4.)*
 - [x] 11. **T8 proxy check** (triage T8): launch with `smoke-launch.ps1 -Proxy http://127.0.0.1:8888` and
       `throttle-proxy.mjs` running; `CONNECT github.com` in the proxy's log.
 - [x] 12. **Update badge in a new window** (optional regression): with an update available, Ctrl+Shift+N shows the

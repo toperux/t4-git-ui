@@ -212,7 +212,9 @@ phases that accepted them; each origin keeps a pointer.
   4.14.4 (#32, `1fa34308`), 4.14.6 (#34, `267de797`) and 4.15.0 (#37, `4e9bc10a`). The row stands for the next
   upgrade. (The plan writes 4.14.1 for the first move: that is the commit's floor, and the lock took 4.14.2.)
   **2026-11-13:** the trigger fired again with #46 (4.16.1 → 4.21.0), and BH 10 was re-walked on the Windows VM: pass
-  (row a4 of `docs/archive/walks/2026-11-13-deps-npm-walk.md`). The row stands for the next upgrade.
+  (row a4 of `docs/archive/walks/2026-11-13-deps-npm-walk.md`). The row stands for the next upgrade. **2026-12-05:** the
+  trigger fired again with #55 (4.21.0 → 4.27.0), and BH 10 was re-walked on the Windows VM: pass (row a4 of
+  `docs/archive/walks/2026-12-05-deps-54-55-walk.md`). The row stands for the next upgrade.
 - **A Flatpak or snap build would need its own way to start host programs.** The 0.10.14 scrub (`host_command`)
   handles an AppImage's environment only; inside a Flatpak or snap sandbox a host program is reached through
   `flatpak-spawn --host` or not at all. None is planned. Accepted 2026-09-29. **Reopen:** a Flatpak or snap build is
@@ -266,6 +268,10 @@ phases that accepted them; each origin keeps a pointer.
   2.10.4 (tauri-cli 2.12.4, #37) changes no file under `nsis/` but the template and language files, so the trigger
   does not fire (D7 of `docs/archive/plans/2026-10-30-deps-36-37-38-plan.md`); dry run 41168581743's Windows leg
   made exactly the same two downloads, `nsis-3.13.zip` and `nsis_tauri_utils.dll` v0.5.3. No re-acceptance.
+  **2026-12-06:** bundler 2.10.6 (tauri-cli 2.12.6, #55) changes no download address or hash (`nsis/mod.rs`'s five
+  constants are the same as in 2.10.4, read), so the trigger does not fire
+  (`docs/archive/plans/2026-12-04-deps-54-55-plan.md`); dry run 47609076207's Windows leg made exactly the same two
+  downloads, `nsis-3.13.zip` and `nsis_tauri_utils.dll` v0.5.3. No re-acceptance.
   **Reopen:** a bundler change moves either fetch or adds a Windows download, or a toolchain release breaks the build.
   *From Phase 1b's change review (`docs/archive/plans/2026-09-30-phase-1b-plan.md`, "Not in this phase").*
 - **On Linux and macOS a tool open holds the repository's git2 lock ~300 ms.** Detecting an early-failing custom
@@ -771,7 +777,10 @@ phases that accepted them; each origin keeps a pointer.
   showed a scrollbar there was not read. Reasoned, not checked: WebKitGTK keeps a press on a native scrollbar from
   reaching the page. Accepted 2026-11-13 by the owner. Not taken: space between the scrollbar and the bar.
   **Reopen:** a report that the bar is hard to grab on Linux, or the next sidebar layout work. *From
-  `docs/archive/walks/2026-11-13-deps-npm-walk.md`.*
+  `docs/archive/walks/2026-11-13-deps-npm-walk.md`.* **2026-12-05:** seen as before on the Linux VM, on the walk tree of
+  #54 and #55 (`react-resizable-panels` 4.27.0): with the dock open the press 2 px left of the bar landed on the
+  scrollbar and moved 0, 2 of 2, and every other press grabbed (row a2 of
+  `docs/archive/walks/2026-12-05-deps-54-55-walk.md`). No change to the row.
 - **A focused control that the new layout does not have stays lost** (accepted by the owner, 2026-11-14; D4 of
   `docs/archive/plans/2026-11-14-focus-loss-plan.md`). When the window's width rebuilds the details pane or the commit
   panel, or the Changes view swaps between a clean and a dirty tree, the control that held the focus takes it back
@@ -996,7 +1005,10 @@ fixes"), with its reopen trigger.
   10 m 37 s on Windows, 6 m 58 s on macOS, 3 m 50 s on Linux, ssign 2 m 56 s. **2026-10-31:** the pin to 2.12.4
   (#37) and #36 fired the trigger again, and the owner kept it deferred (D6 of
   `docs/archive/plans/2026-10-30-deps-36-37-38-plan.md`). Re-measured on dry run 41168581743 (tauri-cli 2.12.4):
-  8 m 11 s on Windows, 7 m 29 s on macOS, 6 m 02 s on Linux, ssign 2 m 11 s.
+  8 m 11 s on Windows, 7 m 29 s on macOS, 6 m 02 s on Linux, ssign 2 m 11 s. **2026-12-06:** the pin to 2.12.6 (#55)
+  fired the trigger again, and the row stays deferred (decision F of `docs/archive/plans/2026-12-04-deps-54-55-plan.md`,
+  taken as obvious and listed to the owner). Re-measured on dry run 47609076207 (tauri-cli 2.12.6): 7 m 21 s on Windows,
+  6 m 22 s on macOS, 4 m 43 s on Linux, ssign 2 m 26 s.
 
 ## AE. Added 2026-10-06 — the fix batch
 
@@ -1136,7 +1148,12 @@ From `docs/archive/plans/2026-10-23-deps-35-34-plan.md`; the closed rows are in 
   (decision I of `docs/archive/plans/2026-11-10-deps-41-42-plan.md`; the walk's rows b and c saw 0 blank frames). No
   change to the row. **2026-11-13:** the same for #46's move to 3.19.11, which changes no rect or observer code
   (decision F of `docs/archive/plans/2026-11-12-deps-npm-group-plan.md`; rows c and d of
-  `docs/archive/walks/2026-11-13-deps-npm-walk.md` saw 0 blank frames). No change to the row.
+  `docs/archive/walks/2026-11-13-deps-npm-walk.md` saw 0 blank frames). No change to the row. **2026-12-05:** #55 moved
+  virtual-core to 3.19.16. Unlike the moves before it, this one changes the rect observer (its first delivery is
+  followed by a re-measure; read, not run). A dependency bump is still not virtualizer work, so the trigger does not
+  fire (decision E of `docs/archive/plans/2026-12-04-deps-54-55-plan.md`, taken as obvious and listed to the owner). The
+  case the helper was written for, a diff with a horizontal scrollbar reaching its last line, passed on both VMs (row i
+  of `docs/archive/walks/2026-12-05-deps-54-55-walk.md`). No change to the row.
 
 Seen on the way in `docs/archive/walks/2026-10-30-deps-35-34-walk.md` and deferred in the triage (2026-10-30):
 
@@ -1146,7 +1163,13 @@ Seen on the way in `docs/archive/walks/2026-10-30-deps-35-34-walk.md` and deferr
   far case), so it predates virtual-core 3.19.6. The near case, the cursor a few rows outside the view and still
   mounted, works. **Reopen:** the next diff-viewer cursor or focus work. **2026-11-13:** seen again on the Windows VM
   on #46's build: after a wheel scroll of 6000 px the focus was on `body` and ↓ scrolled the pane 40 px; the near case
-  passed (row d of `docs/archive/walks/2026-11-13-deps-npm-walk.md`). No change to the row.
+  passed (row d of `docs/archive/walks/2026-11-13-deps-npm-walk.md`). No change to the row. **2026-12-05:** on the
+  Windows VM the far case now scrolls 0 px, on the walk tree of #54 and #55 and on a build of `main` at `0be786e6` alike
+  (four runs on each: three by wheel, one with `scrollTop` set to 6000). The focus still falls to `body` and ↓ does not
+  bring the cursor back; only the 40 px scroll is gone, and it was reproduced on neither build. What changed it since
+  2026-11-13 is not traced. The near case passed on the walk tree (row d of
+  `docs/archive/walks/2026-12-05-deps-54-55-walk.md`; the comparison with `main` ran the far case only). No change to
+  the row's trigger.
 - **The start screen's cards wrap at 800×600.** The window a second launch opens (Linux, the single-instance hand-off)
   is 800×600, and there the START cards' text wraps over 2–3 lines ("Open repository…") and the Clone card's
   Ctrl+Shift+O chip pokes out on the right. Cosmetic; seen once, on Linux. **Reopen:** the next start-screen or window
@@ -1336,7 +1359,8 @@ row on the walk tips was done on 2026-12-03 and is there too; what its triage ac
 ## BA. Added 2026-12-04 — Dependabot #49 and #53
 
 From `docs/archive/plans/2026-12-04-deps-holds-plan.md`. #51, #52 and the Release dry run after them are in
-`open-items-done.md` §BA; the `notify` hold is §AV's row.
+`open-items-done.md` §BA; the `notify` hold is §AV's row; the groups Dependabot rebuilt from #49 and #53, which are #54
+and #55, are in §BF and in the done file's §BF.
 
 - **Tauri is held at 2.12** (D2, the owner, 2026-12-04). #53 moved `@tauri-apps/api` and `@tauri-apps/cli` to 2.13.0
   with the Rust `tauri` at 2.12.5, and the Tauri CLI refuses a build whose crate and npm package differ in major or
@@ -1366,23 +1390,6 @@ From `docs/archive/plans/2026-12-04-deps-holds-plan.md`. #51, #52 and the Releas
   - **Reopen:** its own plan, which comes after the `notify` 9 plan (D5: the pass over the rebuilt groups, then `notify`
     9, then this); or a security update that needs 2.13; or 2027-01-15, if that plan has not started by then (D8).
     Lifting the hold removes both entries.
-- **The rebuilt cargo and npm groups: to do**, in their own plan. #49 (cargo) and #53 (npm) could not merge as they
-  stood. The holds were pushed on 2026-12-04 (`0be786e6`). Within three minutes Dependabot closed both ("these
-  dependencies are no longer being updated") and opened #54 and #55, without `notify` 9, `notify-debouncer-full` 0.8 and
-  the Tauri 2.13 line. Both are read, not merged, and are that plan's input. Both are red, each for a reason of its own:
-  - **#54, the cargo group** (head `6fd5832e`), five updates: `windows-sys` 0.61.2 → 0.101.0, `tauri` 2.12.5 → 2.12.7,
-    `tauri-plugin-opener` 2.7.2 → 2.7.3, `tauri-plugin-store` 2.5.0 → 2.5.1 and `tauri-build` 2.7.4 → 2.7.6. It changes
-    `Cargo.lock` and one line in each of `crates/git-core/Cargo.toml` and `src-tauri/Cargo.toml`. CI run 47296628928:
-    macOS and Linux pass. Windows fails at Clippy, and the steps after it did not run there:
-    `crates/git-core/src/cli/runner.rs:617` imports `CreateJobObjectW` from `windows_sys::Win32::System::JobObjects`,
-    and the compiler finds no such name there (E0432). Why the name is gone is not read. `windows-sys` was not in #49;
-    why it is in the group now is not read either.
-  - **#55, the npm group** (head `a6a57bb4`), 14 updates, among them `@tauri-apps/api` 2.12.4 → 2.12.5,
-    `@tauri-apps/cli` 2.12.4 → 2.12.6, `@tauri-apps/plugin-store` 2.5.0 → 2.5.1, `vite` 8.3.7 → 8.4.0, `lucide-react`
-    1.70.0 → 1.85.0 and `react-resizable-panels` 4.21.0 → 4.27.0. It changes `package.json` and `package-lock.json`. CI
-    run 47296705518: Windows and macOS pass. Linux fails at `checks.yml`'s pin check, as expected: "release.yml pins
-    tauri-cli@2.12.4, package-lock.json has @tauri-apps/cli 2.12.6". Moving `release.yml`'s pin with it brings a Release
-    dry run.
 
 ## BE. Added 2026-12-05 — README screenshots, deferred
 
@@ -1394,6 +1401,64 @@ release". Deferred by the owner that day.
   repository, so that no private repository name or path shows; commit the images and link them under the README's
   intro. `docs/smoke/cdp.mjs`'s `--shot <file.png>` step captures the page without the title bar; whether that reads
   well in a README is not judged. **Reopen:** the README's opening is next reworked, or the owner asks.
+
+## BF. Added 2026-12-06 — Dependabot #54 and #55
+
+From `docs/archive/plans/2026-12-04-deps-54-55-plan.md` and its walks
+(`docs/archive/walks/2026-12-05-deps-54-55-walk.md`); what is closed is in `open-items-done.md` §BF. Each row was
+deferred by the owner: the first on 2026-12-04 (D2 of the plan), the others at the walks' triage on 2026-12-05.
+
+- **macOS: after an in-app update the restarted app may open behind other windows.** `tauri` 2.12.6 adds `-g` to the
+  `open -n` its restart runs (read in its `process.rs`; upstream: "so it doesn't take focus from the app the user is
+  working in"). The app restarts in one place, after an in-app update (`src-tauri/src/commands/update.rs:226`). Not run,
+  so what it looks like is not known. The restart is done by the version being replaced, so it first shows on the update
+  from the first release built with Tauri 2.12.6 or later to the one after it. Deferred 2026-12-04 by the owner (D2
+  (a)), merged in #54. **Reopen:** that update walk, on the Mac; if the app comes back behind other windows, a fix is
+  planned.
+- **Linux: the WebKit web process died once in a walk, with no trace.** On the Linux VM (WebKitGTK 2.52.6, Ubuntu 26.04,
+  a debug build of the walk tree), about 10 minutes after launch with four tabs open: partway through a run of WebDriver
+  wheel actions over History (1500 commits; 70 × 600 px down, 70 up, 50 ms apart) the page froze on its last frame, no
+  `WebKitWebProcess` was left, and the window no longer answered a real wheel. The app process stayed up and closed
+  cleanly. No line on the app's stderr or in the journal; about 5.7 GB of memory free. A comparison the same day lost
+  none: 20 runs on the walk tree and 20 on a build of `main` at `0be786e6`, the same pid throughout on each, resident
+  memory (VmRSS) 665,092 to 710,776 kB against 681,924 to 724,860 kB. Overall 1 loss in 25 runs on the walk tree and 0
+  in 20 on `main`, which neither ties the loss to #54 or #55 nor clears them. Cause unknown; reasoned, none checked: the
+  engine, the driver's synthetic wheel, or `virtual-core` 3.19.16's wheel hold, which runs in WebKit only. `coredumpctl`
+  is not installed on the VM. If only the web process dies the app does not notice (§Q, *The crash breaker doesn't catch
+  a webview-only crash*). Deferred 2026-12-05 by the owner, the merges going ahead. **To do, before the next release**
+  (the owner's ruling): a soak on the Linux VM with core dumps kept. How, proposed here and not ruled: the same wheel
+  runs for longer, on a build of the commit to be released, and a loss with a core goes to the owner. **Reopen**
+  (proposed here; the ruling said "before the next release"): the next release's gate, or a report of a frozen window on
+  Linux.
+- **macOS: History rows are blank for a moment during very fast trackpad coasts.** By the owner's eye on the Mac (an M1
+  Pro, macOS 26.7.1, debug builds, 100,000 commits): "the drawing of the commits were delayed while scrolling really
+  really fast but they appear when slowed down or coming to a stop". The same on a build of `main` at `0be786e6`, before
+  #55. The last row is reached, and no jump was reported. The owner: "the rendering is acceptable though, I didn't even
+  notice something was wrong until I asked what a missing line is". Not measured: no probe and no frame count, so
+  whether `virtual-core` 3.19.16's 150 ms scroll hold in WebKit makes it better or worse than 3.19.11 is not known.
+  Deferred 2026-12-05 by the owner. **To do** (the owner's ruling): a measured probe on the Mac, on both builds, one
+  with each `virtual-core`. How, proposed here and not ruled: count the frames with a blank row during a coast;
+  WKWebView has no CDP, so the probe has to be built into the app. **Reopen** (proposed here; the ruling named none):
+  the next walk on the Mac, the next History grid or virtualizer work, or a report.
+- **A tab dragged straight across to a window beside it is not adopted.** On Windows, with two windows side by side at
+  the same height, a tab dragged level from one strip onto the other window does not move there: the release counts as a
+  reorder within its own strip, and nothing happens. With the target window moved down 300 px the same drop was adopted.
+  Read, not run under a debugger: the strip test at `useTabDrag.tsx:183`, which decides while the pointer moves whether
+  the drag is a reorder or a tear-off, checks the vertical band only, with no horizontal bound. Measured on the Windows
+  VM on the walk tree and on a build of `main` at `0be786e6`: the same, so it is not from #54 or #55. Deferred
+  2026-12-05 by the owner. **Reopen:** the next tab-drag work, or a report.
+- **The details pane's side column does not come back to its width after the window was narrow.** In History with a
+  commit selected the pane has a layout for each width (`DetailsPane.tsx`): two columns, with a side column of 300 px by
+  default, and a narrow one, with a file column of 220 px. Make the window narrow and wide again, and the side column is
+  240 px with #55 (`react-resizable-panels` 4.27.0); before it (4.21.0) it came back at about 445 px. Neither is the 300
+  it started at. With #55 a width dragged in one layout also carries into the other (360 px dragged with the window at
+  1280 leaves the diff 379 px at 780), where before no dragged width survived the change. Between the two- and the
+  three-column layout both builds are stable. Measured on the Windows VM on both builds, live, with no reload (sequences
+  A, B and D of the walk record; in C, after a page reload at 780, both builds came back at 300); not walked on Linux or
+  macOS. Not traced in the library; reasoned from the plan's reading of the package's sources (a group remembers its
+  layout and restores from it the panels that hold a pixel size) and from `DetailsPane.tsx:57-58`: the pane's three
+  layouts share one root group, which survives the change. The owner ruled on 2026-12-05 to merge with this row.
+  **Reopen:** the next details-pane layout work, or a report.
 
 ## Order
 
