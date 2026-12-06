@@ -345,3 +345,5 @@ shows no pull request behind it, on the owner's word if it was pushed.
 - **Step 8, 2026-12-06:** the records: `open-items.md` (§AV's row moved out, §Q's new row, §BG, notes on §AJ and §BA),
   `open-items-done.md` (§AV, §BG), the walk record's triage, the smoke checklist's note on a lock and unlock inside a
   second, the memory note on the dated check cut down to the Tauri hold. This plan moved to `docs/archive/plans/`.
+- **Landed, 2026-12-06:** `main` pushed on the owner's word; CI on `main`, run 47680240658, green on three systems;
+  the branch `notify-9` deleted on the owner's word, no pull request behind it.

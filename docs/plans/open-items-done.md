@@ -3166,7 +3166,9 @@ Measurement: `docs/archive/walks/2026-12-06-notify-9-measurement.md`. Walk recor
     parent, with one follow-up on Linux;
   - the Intel build of the new macOS backend, checked on the Mac in place of a Release dry run (D3):
     `cargo check -p git-core --target x86_64-apple-darwin`, exit 0, no warning;
-  - the walk record's review against the raw reports: ten passes, the last with no must-fix and no should-fix.
+  - the walk record's review against the raw reports: ten passes, the last with no must-fix and no should-fix;
+  - CI on `main`, pushed on the owner's word on 2026-12-06: run 47680240658, green on three systems. The branch
+    `notify-9` was deleted after it, on the owner's word, with no pull request behind it.
 - **What the walks found** (the walk record has the rows): every row met its pass line but two on the Mac, the limit
   row, which did not reach the limit, and the open-and-close row, which cannot be settled. After a delete of 10 000
   directories the next edit showed as fast as with 8.2.0 on Linux and on Windows, and on Linux the app used 0.13 s of
