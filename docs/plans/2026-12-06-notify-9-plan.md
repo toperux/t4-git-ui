@@ -106,9 +106,12 @@ things were run, in a throwaway worktree on Windows that is now deleted; nothing
   set-ups: as the app will run it, and asking the kernel for the wider set of events 8.2.0 asked for, so that the
   removal path is compared under the same load. The measure that decides is CPU time, because the wait is coarse:
   8.2.0's 1.3 s in November was, by that record's reasoning, a first probe lost to a full queue, which 9.0.0 as the app
-  will run it may never fill. Proposed, for both set-ups of 9.0.0, at both tree sizes, in both ways of deleting:
-  - the watcher thread's median CPU time, counted until the thread has been still for 5 s, at most twice 8.2.0's of the
-    same day (by November's numbers about 0.8 to 1.0 s, where 8.2.2 used 3.5 s and 10.8 s);
+  will run it may never fill. Proposed, for both set-ups of 9.0.0, at both tree sizes (10 000 and 30 000 directories),
+  in both ways of deleting:
+  - the watcher thread's median CPU time at most twice 8.2.0's of the same day. It is counted from the end of the
+    watch's set-up (the delete at once) or from the start of the delete (the slow delete) until it has not grown for 5
+    s. For the delete at once, November's numbers put the mark at about 0.8 to 1.0 s, where 8.2.2 used 3.5 s and 10.8 s,
+    and 8.2.0's own runs spread from 0.42 to 0.51 s; for the slow delete the baseline is first measured that day;
   - the debouncer thread's, counted the same way, at most twice 8.2.0's or 100 ms more, whichever is larger (that thread
     does little, so a bare ratio would fail on noise);
   - the median wait for the probe no longer than 8.2.0's plus one second, one step of the probe.
@@ -130,16 +133,18 @@ things were run, in a throwaway worktree on Windows that is now deleted; nothing
 - **D4. Four changes in what the app does come with the upgrade and cannot be switched off** (a fifth, the macOS limit,
   is D2).
   - (i) A file created and removed within 250 ms causes one refresh where there was none: the lists reload and, in the
-    usual case, look the same.
+    usual case, look the same. By reading.
   - (ii) On Windows, a burst of changes that overflows the read buffer causes full refreshes, status and refs, where
-    events were lost in silence and the lists could stay stale.
+    events were lost in silence and the lists could stay stale. By reading.
   - (iii) An error from the watcher's backend causes a warning in the log and a full refresh, where 8.2.0 either stopped
     the watcher or said nothing. On Linux a repository with a directory the user cannot read gains automatic refresh,
-    which by reading it did not have.
+    which by reading it did not have. The Windows half (failed and malformed reads) is read from the code and has no
+    walk row: such errors cannot be made at will.
   - (iv) A repository whose folder is deleted while it is open (Windows and macOS), or renamed (macOS), causes a refresh
     of a folder that is gone. What the app then shows is not known.
-  - Proposed: take them. Each has a walk row in step 5 that stops the plan if it fails: the no-loop row (f), the burst
-    row (h), the unreadable-directory row (l) and the vanished-folder row (m). The other choice is to keep the hold.
+  - Proposed: take them. Each has a walk row in step 5: the no-loop row (f), the burst row (h), the unreadable-directory
+    row (l, Linux) and the vanished-folder row (m). A row that fails goes to the owner in step 6, before any merge. The
+    other choice is to keep the hold.
 
 **Taken as obvious, for the owner to overturn.**
 
@@ -212,16 +217,17 @@ marked *both* is also run on a build of `main` where the first run shows somethi
      directory → the same for its files; a switch to a branch that adds one directory and removes another, then an edit
      to a file inside the new directory → the edit shows as in row a.
    - d. *Both.* A repository whose git directory lies outside its work tree (a linked worktree): `git worktree add` from
-     a terminal → the row appears; a commit in the linked worktree → its refs refresh. Counted as in row f: one change
-     gives no more `git status` runs and `refs read` lines than on `main`.
+     a terminal → the row appears. Then, with the linked worktree open in its own tab (only then are its git directory
+     and the common `.git` around it both watched), a commit in it from a terminal → its refs refresh. Counted as in row
+     f: that one change gives no more `git status` runs and `refs read` lines than on `main`.
    - e. 2 000 files written into an ignored directory → no `git status` run and no `refs read` line follows (counted
      with `GIT_TRACE` for the `git status` runs and the app log for the `refs read` lines, as `smoke-test-post-v1.md`'s
      macOS fsmonitor step does).
    - f. *Both.* No loop: after one outside edit, count the `git status` runs and `refs read` lines over 60 s of quiet;
-     then `git worktree lock` and `unlock` at once (a file created and removed inside the window), and count again.
-     Pass: a bounded count that ends, no more than on `main` plus one refresh for the lock pair. On a repository with
-     `core.fsmonitor` on (Windows and the Mac), the checklist's fsmonitor row as written: "the repo opened and left idle
-     a minute → no repeating scans in the log".
+     then `git worktree lock` and `unlock` of row d's linked worktree at once (a file created and removed inside the
+     window), and count again. Pass: a bounded count that ends, no more than on `main` plus one refresh for the lock
+     pair. On a repository with `core.fsmonitor` on (Windows and the Mac), the checklist's fsmonitor row as written:
+     "the repo opened and left idle a minute → no repeating scans in the log".
    - g. *Both, Linux first.* The hold's case inside the app: an ignored tree of 10 000 directories in an open
      repository, `rm -rf` of it, then an edit to a tracked file → the edit shows within about 2 s, and the app log gains
      no flood of lines.
@@ -235,14 +241,16 @@ marked *both* is also run on a build of `main` where the first run shows somethi
      `watcher unavailable` lines, and read `launchctl limit maxfiles`. The limit in force is read from the count at
      which the first `watcher unavailable` line appears (times 12), since a running process's limit is not easily read
      from outside. Then, with 20 open, close five and open five others: each gets a watcher, which shows that a closed
-     repository gives its place back. The result goes to D2.
+     repository gives its place back. If no `watcher unavailable` line appears with 25 open, the limit was not reached
+     and this row proves nothing about it: the record says so. The result goes to D2.
    - k. *The Mac.* `rustup target add x86_64-apple-darwin`, then `cargo check -p git-core --target x86_64-apple-darwin`
      (D3).
    - l. *Both, Linux.* A repository with a directory the app cannot read: `mkdir -m 000 <dir>` inside it, the app run as
      an ordinary user (no `sudo` needed). Record whether a `watcher started` or a `watcher unavailable` line follows the
      open, the `watch error` lines, the refreshes at open and over 60 s of quiet, and whether `git status` itself
-     succeeds there. Then make a second such directory with the repository open. Pass: a watcher; one warning and one
-     refresh for each such directory, none repeating.
+     succeeds there. Then make a second such directory with the repository open. Pass: a watcher; one `watch error` line
+     for each such directory, none repeating; refreshes that end, counted against `main` for the same steps (the new
+     directory's own creation also causes one).
    - m. *Both.* A folder that goes away under an open repository, on throwaway clones. Windows: delete the folder from a
      terminal; if Windows refuses because files are open, that is the result. The Mac: rename the folder and rename it
      back, then delete it. Pass: the app neither hangs nor refreshes without end; what it shows is recorded.
@@ -296,3 +304,8 @@ shows no pull request behind it, on the owner's word if it was pushed.
     review.
   - Notes: the toolchain check in step 1; errors during one of the app's own operations are dropped; how row j reads the
     limit; a miss in the wider set-up alone also stops the plan; where `libc` already is.
+- **Pass 3, 2026-12-06,** on the text changed since pass 2: 0 must-fix, 3 should-fix, 5 notes. All taken: row l's pass
+  counts warnings and compares refreshes with `main`; D1 names the tree sizes, says from when the CPU time is counted
+  and which baseline is known; D4 says a failed row goes to the owner, marks what is by reading, and that the Windows
+  errors have no row; row d opens the linked worktree in its own tab; row f names its worktree; row j says when it
+  proves nothing.
