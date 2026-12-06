@@ -65,8 +65,8 @@ things were run, in a throwaway worktree on Windows that is now deleted; nothing
   events. The app then refreshes where it did nothing before. Under `.git` the names the app filters (`*.lock`,
   `objects`, `fsmonitor--daemon`) stay filtered, so git's lock files still start nothing. The risk to rule out is a
   refresh that itself creates and removes a file the watcher reports, which would loop. Not measured: step 5, row f.
-- **Errors now reach the app where 8.2.0 gave up or said nothing.** `watch.rs` answers every error handed to it with a
-  "watch error" warning in the log and a full refresh.
+- **Errors now reach the app where 8.2.0 gave up or said nothing.** `watch.rs` answers every batch of errors handed to
+  it, outside one of the app's own operations, with a "watch error" warning in the log and a full refresh.
   - Linux: 8.2.0 ended a recursive watch at the first directory it could not add (its `inotify.rs:407-414`), so a
     repository with a directory the user cannot read got no watcher at all (reasoned from the code, not run). 9.0.0
     reports that directory to the handler and watches the rest (`inotify.rs:1166-1178`, `walk.rs:14-22`): such a
@@ -78,9 +78,9 @@ things were run, in a throwaway worktree on Windows that is now deleted; nothing
 - **A linked worktree has nested watches.** Its git directory (`.git/worktrees/<name>`) and the common `.git` around it
   are both watched (`watch.rs:231-236`), and 9.0.0 rewrote how nested and shared watches report (changelog, #1038,
   #1072, #1097). Whether one change there now arrives more than once is not read: step 5, row d counts.
-- **A watched root that is deleted or renamed now reports it** on Windows (a removal event; changelog rc.5) and on macOS
-  (an event marked "root changed"; the guide). The app then refreshes a repository whose folder is gone. Not measured:
-  step 5, row m.
+- **A watched root that goes away now reports it:** on Windows when it is deleted (a removal event,
+  `windows.rs:943-961`; a rename is not reported, by reading), on macOS when it is deleted or renamed (an event marked
+  "root changed"; the guide). The app then refreshes a repository whose folder is gone. Not measured: step 5, row m.
 - **macOS, a new backend with a limit.** FSEvents is reached through `objc2-core-services` in place of `fsevent-sys`,
   and the backend file is rewritten (651 lines → 3377 with its tests). 9.0.0 refuses to watch more than
   `floor(soft RLIMIT_NOFILE / 12)` stream roots in one process, 21 at the usual soft limit of 256, "to avoid an FSEvents
@@ -100,33 +100,46 @@ things were run, in a throwaway worktree on Windows that is now deleted; nothing
 
 **For the owner.**
 
-- **D1. The pass mark of the measurement.** The measure that decides is CPU time. The wait is coarse: the probe is
-  written once a second, and 8.2.0's 1.3 s in November was a first probe lost to a full kernel queue, which 9.0.0 as the
-  app will run it may never fill, since it asks the kernel for fewer events. Proposed, for 9.0.0 in both of its set-ups
-  (step 1), at both tree sizes, in Set A and in Set P: the median CPU time of the watcher thread, and of the debouncer
-  thread, each at most twice 8.2.0's of the same day, and a median wait no longer than 8.2.0's plus one second (one step
-  of the probe). By November's numbers the watcher thread's mark is about 0.8 to 1.0 s, where 8.2.2 used 3.5 s and 10.8
-  s; the record states every mark in milliseconds once the 8.2.0 runs are in. Anything else stops the plan before any
-  code changes and goes to the owner with the numbers.
+- **D1. The pass mark of the measurement.** The test watches a tree of directories, deletes it, and then writes a small
+  file (the probe) once a second until the watcher reports one. It runs in two ways: the tree deleted at once, as in
+  November, and the tree deleted slowly enough that the kernel's event queue never overflows. 9.0.0 is tested in two
+  set-ups: as the app will run it, and asking the kernel for the wider set of events 8.2.0 asked for, so that the
+  removal path is compared under the same load. The measure that decides is CPU time, because the wait is coarse:
+  8.2.0's 1.3 s in November was, by that record's reasoning, a first probe lost to a full queue, which 9.0.0 as the app
+  will run it may never fill. Proposed, for both set-ups of 9.0.0, at both tree sizes, in both ways of deleting:
+  - the watcher thread's median CPU time, counted until the thread has been still for 5 s, at most twice 8.2.0's of the
+    same day (by November's numbers about 0.8 to 1.0 s, where 8.2.2 used 3.5 s and 10.8 s);
+  - the debouncer thread's, counted the same way, at most twice 8.2.0's or 100 ms more, whichever is larger (that thread
+    does little, so a bare ratio would fail on noise);
+  - the median wait for the probe no longer than 8.2.0's plus one second, one step of the probe.
+  - The record states every mark in milliseconds once the day's 8.2.0 runs are in. A miss in either set-up, the wider
+    one too though the app never runs it, stops the plan before any code changes and goes to the owner with the numbers.
 - **D2. The macOS limit of 21 watched repositories,** if step 5 confirms it. (a) Accept it as a limit with a row in
   `open-items.md` §Q: no code; past the 21st open repository the Mac refreshes only by hand, and only the log says so.
   notify's documentation gives the limit's reason as an FSEvents bug that closes unrelated files of the process; whether
   8.2.0 past that count would meet the bug is reasoned, not established. (b) Raise the app's soft limit of open files at
-  start on macOS (about ten lines and a direct `libc` dependency in `src-tauri`), which moves the limit to several
-  hundred: new code in the start path, to be walked on the Mac. (c) Show the user when a repository has no watcher: a
-  change to the interface, its own plan. Recommended: (a), since no one has reported opening that many repositories,
-  with (b) as the row's fix if it is ever met.
+  start on macOS (about ten lines with `libc`, which `git-core` already depends on under Unix), which moves the limit to
+  several hundred: new code in the start path, to be walked on the Mac. (c) Show the user when a repository has no
+  watcher: a change to the interface, its own plan. Recommended: (a), since no one has reported opening that many
+  repositories, with (b) as the row's fix if it is ever met.
 - **D3. No Release dry run.** The release builds a universal macOS app, so it compiles `notify`'s new FSEvents backend
   for `x86_64-apple-darwin`, which CI (Apple silicon only) does not. Proposed: the Mac runs
   `cargo check -p git-core --target x86_64-apple-darwin` in step 5, and no dry run is made, because nothing in
   `release.yml` or the bundling changes. The other choice is a dry run after the merge, started and approved by the
   owner, about 25 minutes of runner time.
-- **D4. Three changes in what the app does come with the upgrade and cannot be switched off** (the fourth, the macOS
-  limit, is D2). (i) A file created and removed within 250 ms causes one refresh where there was none. (ii) On Windows,
-  a burst of changes that overflows the read buffer causes full refreshes where events were lost in silence. (iii) An
-  error from the watcher's backend causes a warning in the log and a full refresh where 8.2.0 either stopped the watcher
-  or said nothing; on Linux a repository with a directory the user cannot read gains a watcher. Proposed: take them,
-  each checked by a walk row (f, h, l) that stops the plan if it fails. The other choice is to keep the hold.
+- **D4. Four changes in what the app does come with the upgrade and cannot be switched off** (a fifth, the macOS limit,
+  is D2).
+  - (i) A file created and removed within 250 ms causes one refresh where there was none: the lists reload and, in the
+    usual case, look the same.
+  - (ii) On Windows, a burst of changes that overflows the read buffer causes full refreshes, status and refs, where
+    events were lost in silence and the lists could stay stale.
+  - (iii) An error from the watcher's backend causes a warning in the log and a full refresh, where 8.2.0 either stopped
+    the watcher or said nothing. On Linux a repository with a directory the user cannot read gains automatic refresh,
+    which by reading it did not have.
+  - (iv) A repository whose folder is deleted while it is open (Windows and macOS), or renamed (macOS), causes a refresh
+    of a folder that is gone. What the app then shows is not known.
+  - Proposed: take them. Each has a walk row in step 5 that stops the plan if it fails: the no-loop row (f), the burst
+    row (h), the unreadable-directory row (l) and the vanished-folder row (m). The other choice is to keep the hold.
 
 **Taken as obvious, for the owner to overturn.**
 
@@ -145,7 +158,7 @@ things were run, in a throwaway worktree on Windows that is now deleted; nothing
 
 Nothing below starts before the owner's go. A push, and a dispatch of CI, each need the owner's word at that moment.
 
-1. **Measure on the Linux VM.** No change to the app.
+1. **Measure on the Linux VM.** No change to the app. The VM's `rustc --version` is checked first: 9.0.0 needs 1.91.
    - The program, the tree builder and the run's steps are in November's record. Four cargo projects with the same
      `src/main.rs` except the constructor call, their locks recorded:
      - *8.2.0:* 8.2.0 with 0.7, as in November, the baseline;
@@ -158,19 +171,21 @@ Nothing below starts before the owner's go. A push, and a dispatch of CI, each n
    - **Set A,** November's runs: 10 000 and 30 000 directories, `rm -rf` of the tree, then a probe file once a second;
      three runs for each of 8.2.0, 9-app and 9-wide at each size, in turn. The columns are November's (watch set up,
      `rm`, probe latency, probes written, thread CPU, events, rescan events, Info lines) and one more, the debouncer
-     thread's CPU time. The counts of events and of rescan events are not comparable between set-ups that ask the kernel
-     for different events; the record says so.
+     thread's CPU time. Both CPU times are read when the watcher thread has been still for 5 s (November read its one at
+     the probe, and again 5 s later). The counts of events and of rescan events are not comparable between set-ups that
+     ask the kernel for different events; the record says so.
    - **Set P,** paced: the same trees, deleted one package directory at a time with a pause after every 50, so that no
      run has a rescan event; a run with one is thrown away and repeated with a longer pause. Three runs for each of
      8.2.0, 9-app and 9-wide at each size, and one run of 8.2.2 at each size. Measured: both threads' CPU time from the
      start of the delete until the watcher thread has been still for 5 s, and the probe latency after the last package.
    - **The control:** in Set P at 30 000 directories, 8.2.2's watcher thread must use at least three times 8.2.0's CPU
      time. If it does not, Set P does not show the cost it is there to show, and it is void: to the owner.
-   - The threads are found by name: `notify-rs inotify loop` in both versions (read), and the debouncer's
-     `notify-rs debouncer loop` (read in both).
+   - The threads are found by name: `notify-rs inotify loop` and `notify-rs debouncer loop` in every version here
+     (read). Linux keeps 15 bytes of a name, so the program matches `notify-rs inoti`, as November's did, and
+     `notify-rs debou`.
    - The record: `docs/archive/walks/<date>-notify-9-measurement.md`, with the program's differences from November's,
-     the raw rows, the medians, D1's marks in milliseconds, what was reasoned and what was not run. It is committed on
-     `main` locally, whether or not the plan goes on.
+     the raw rows, the medians, D1's marks in milliseconds, what was reasoned and what was not run. It is reviewed
+     against the raw rows until a pass finds nothing, and committed on `main` locally, whether or not the plan goes on.
    - **Stop:** D1's pass mark missed, the control void, or a run that errors: to the owner with the numbers, before step
      2.
 2. **Port, on a branch `notify-9` from `main`.**
@@ -196,8 +211,8 @@ marked *both* is also run on a build of `main` where the first run shows somethi
    - c. From a terminal: a rename of a tracked file → the Changes list shows the removal and the new file; `git mv` of a
      directory → the same for its files; a switch to a branch that adds one directory and removes another, then an edit
      to a file inside the new directory → the edit shows as in row a.
-   - d. A repository whose git directory lies outside its work tree (a linked worktree): `git worktree add` from a
-     terminal → the row appears; a commit in the linked worktree → its refs refresh. Counted as in row f: one change
+   - d. *Both.* A repository whose git directory lies outside its work tree (a linked worktree): `git worktree add` from
+     a terminal → the row appears; a commit in the linked worktree → its refs refresh. Counted as in row f: one change
      gives no more `git status` runs and `refs read` lines than on `main`.
    - e. 2 000 files written into an ignored directory → no `git status` run and no `refs read` line follows (counted
      with `GIT_TRACE` for the `git status` runs and the app log for the `refs read` lines, as `smoke-test-post-v1.md`'s
@@ -217,17 +232,20 @@ marked *both* is also run on a build of `main` where the first run shows somethi
    - i. *Both.* Open and close the same repository 30 times: the app's thread count (and on Windows its handle count)
      returns to its value before, within a few; no `watch error` line in the log.
    - j. *Both, the Mac.* The limit: a layout file that restores 25 small repositories; count the `watcher started` and
-     `watcher unavailable` lines, and read the app's soft limit of open files (`launchctl limit maxfiles` and the
-     running process). Then, with 20 open, close five and open five others: each gets a watcher, which shows that a
-     closed repository gives its place back. The result goes to D2.
+     `watcher unavailable` lines, and read `launchctl limit maxfiles`. The limit in force is read from the count at
+     which the first `watcher unavailable` line appears (times 12), since a running process's limit is not easily read
+     from outside. Then, with 20 open, close five and open five others: each gets a watcher, which shows that a closed
+     repository gives its place back. The result goes to D2.
    - k. *The Mac.* `rustup target add x86_64-apple-darwin`, then `cargo check -p git-core --target x86_64-apple-darwin`
      (D3).
-   - l. *Both, Linux.* A repository with a directory the user cannot read (owned by another user, mode 0700; if that
-     needs `sudo` the VM's session asks there): whether a `watcher started` or a `watcher unavailable` line follows the
-     open, the `watch error` lines, and the refreshes at open and over 60 s of quiet. Pass: a watcher, a bounded number
-     of warnings and refreshes, none repeating.
-   - m. *Both, Windows and the Mac.* With a repository open, rename its folder from a terminal, then rename it back: the
-     app neither hangs nor refreshes without end; what it shows is recorded.
+   - l. *Both, Linux.* A repository with a directory the app cannot read: `mkdir -m 000 <dir>` inside it, the app run as
+     an ordinary user (no `sudo` needed). Record whether a `watcher started` or a `watcher unavailable` line follows the
+     open, the `watch error` lines, the refreshes at open and over 60 s of quiet, and whether `git status` itself
+     succeeds there. Then make a second such directory with the repository open. Pass: a watcher; one warning and one
+     refresh for each such directory, none repeating.
+   - m. *Both.* A folder that goes away under an open repository, on throwaway clones. Windows: delete the folder from a
+     terminal; if Windows refuses because files are open, that is the result. The Mac: rename the folder and rename it
+     back, then delete it. Pass: the app neither hangs nor refreshes without end; what it shows is recorded.
    - The record: `docs/archive/walks/<date>-notify-9-walk.md`. No private host, user or session name in it.
 6. **Triage** with the owner, one item at a time: every row that failed, every difference from `main`, everything a
 session waved off.
@@ -268,3 +286,13 @@ shows no pull request behind it, on the owner's word if it was pushed.
     the wording on the Windows fix.
   - Two suggestions were taken in another form: the marks are given in milliseconds in the record, once the day's 8.2.0
     runs are in, not in this plan; the debouncer thread's CPU time is measured in place of the whole process's.
+- **Pass 2, 2026-12-06:** 1 must-fix, 7 should-fix, 5 notes. All taken.
+  - Must-fix: a folder that goes away under an open repository was named under "What moves" and missing from the owner's
+    decision; it is D4's fourth item.
+  - Should-fix: Windows reports a deleted root, not a renamed one (the bullet and row m); row d marked *both*; D1 says
+    when the CPU time is read, gives the debouncer thread a floor, and the thread names are matched by their first 15
+    bytes; D1 and D4 explain their terms and say what the user sees; November's "lost probe" is marked as reasoned; row
+    l needs no `sudo` and adds a directory made while the repository is open; the measurement record gets its own
+    review.
+  - Notes: the toolchain check in step 1; errors during one of the app's own operations are dropped; how row j reads the
+    limit; a miss in the wider set-up alone also stops the plan; where `libc` already is.
