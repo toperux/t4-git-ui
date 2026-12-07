@@ -31,14 +31,6 @@ updates:
       cargo:
         patterns:
           - "*"
-    ignore:
-      # Tauri 2.13 waits for its own plan (open-items.md, section BA): it moves
-      # the Linux WebKit bindings a major version and the GTK ones with them,
-      # and release.yml's AppImage tool pins and its no-download check need
-      # work first. Every Tauri crate's minor updates wait with it; patches
-      # and security updates still come.
-      - dependency-name: "tauri*"
-        update-types: ["version-update:semver-minor"]
 
   # Same for the frontend and its package-lock.json — for patch and minor bumps.
   # A major (TypeScript, Vite, Vitest) can break the build on its own, and in
@@ -57,9 +49,3 @@ updates:
         update-types:
           - minor
           - patch
-    # Tauri 2.13 waits, as on the cargo side (open-items.md, section BA): the
-    # Tauri CLI refuses a build whose npm packages and crates differ in minor
-    # version.
-    ignore:
-      - dependency-name: "@tauri-apps/*"
-        update-types: ["version-update:semver-minor"]

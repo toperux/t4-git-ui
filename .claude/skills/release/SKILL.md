@@ -228,7 +228,7 @@ carries no version.
   timestamped:` for the installer and each exe in it; a missing timestamp fails it too. A wrong
   thumbprint means a different certificate signed it; never get past it by bypassing the step.
 - **`Pin the AppImage tools` failed, or `Bundle and sign` says "bundler downloaded a tool the pins
-  do not cover".** A tool's hash or URL changed, or a CLI bump moved the bundler. Re-derive the four
+  do not cover".** A tool's hash or URL changed, or a CLI bump moved the bundler. Re-derive the five
   names, URLs and hashes from the bundler source at the pinned CLI version.
 - **A dry-run draft or `dry-run-<run_id>` tag is left behind.** Delete it by hand:
   `gh release delete dry-run-<id> --yes --repo toperux/t4-git-ui`, and the tag ref if one exists
