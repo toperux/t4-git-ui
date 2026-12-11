@@ -4217,16 +4217,31 @@ reloaded. Now the window that sets the theme tells every other one, and a Settin
 the new choice. Each row is walked on a release build of the branch `tauri-2.13`, with two windows of one running app:
 the Windows VM over CDP, the Linux VM over WebDriver, the Mac by hand.
 
-- [ ] 1. **The toggle (every system):** two windows, both light; where they are not, *Light* is picked in Settings
+- [x] 1. **The toggle (every system):** two windows, both light; where they are not, *Light* is picked in Settings
       first. Click the theme toggle in one (an entry of the *More* menu when the window is narrow) → both windows turn
       dark, the other with no click and no reload. Click the toggle in the other window → both turn light.
-- [ ] 2. **Settings (every system):** after row 1, with both windows light: Settings open on General in both, A and B.
+
+      *(Walked 2026-12-11 on release builds of `efe2d0de`, on the Windows VM over CDP, on the Linux VM over WebDriver
+      and on the Mac by the owner's hand: pass on all three. The toggle in A turned both windows dark and the toggle in
+      B both light, read from each root element's `data-theme` on the VMs, and by eye and from screenshots on the Mac,
+      where the toggle was the *More* menu's entry. That neither page reloaded was read on Windows alone.)*
+- [x] 2. **Settings (every system):** after row 1, with both windows light: Settings open on General in both, A and B.
       Pick *Dark* in A → both windows turn dark, and B's Theme list reads *Dark*. Pick *Light* in B → both turn light,
       and A's list reads *Light*. Pick *Follow system* in A → both follow the system's theme, and B's list reads
       *Follow system*.
-- [ ] 3. **A later window, and a relaunch (every system):** pick the theme the system is not on (*Dark* on a light
+
+      *(Walked 2026-12-11 on the same builds: pass on all three. Each pick turned both windows, and the other window's
+      Theme list read it. *Follow system* left both windows dark on Windows and on the Mac, which are dark systems, and
+      light on Linux, where the virtual display's system reads light, so there the pick showed in the lists alone. On
+      the Mac the last pick was made, and the lists read, by script.)*
+- [x] 3. **A later window, and a relaunch (every system):** pick the theme the system is not on (*Dark* on a light
       system, *Light* on a dark one), then tear off a tab → the new window has the picked theme. Quit and relaunch →
       every window comes back with it.
+
+      *(Walked 2026-12-11 on the same builds: pass on all three, with *Light* on Windows and on the Mac and *Dark* on
+      Linux. The new window came from a tab dragged out with the real mouse on Linux, from a drag made over CDP on
+      Windows, and from the keys of *Move to new window* on the Mac, where the row was driven by script. It had the
+      picked theme, and after a quit and a relaunch all three windows came back with it.)*
 
 ## Reporting
 
