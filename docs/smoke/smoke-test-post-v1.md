@@ -4093,6 +4093,121 @@ Known and accepted (`docs/plans/open-items.md` §Q): after a key in the open lis
 open, the first real move can be only noted and the second takes the option. Do not fail rows 8 or 11 for that; those
 rows start from a pointer the list has already seen, or from a list a key merely opened.
 
+## CD. Tauri 2.13: the crate bumps, the page's stored data, the installer, the Linux packages
+
+Plan: `docs/plans/2026-12-07-tauri-2.13-plan.md` (step 4; D3 under *Decisions*); walk record
+`docs/archive/walks/2026-12-07-tauri-2.13-walk.md`. The update moves the crates under windows, menus, native dialogs,
+drags and the installer (tauri 2.13.0, wry 0.58.2, tao 0.38.0, muda 0.22.2, rfd 0.18.0, tauri-bundler 2.11.0) and the
+Linux bindings (webkit2gtk 3.1.0, gtk 0.19.0), which unit tests and CI don't reach. Walked on release builds of the
+branch: the Windows VM over CDP, the Linux VM over WebDriver and on its desktop, the Mac by hand with real input and,
+for some steps, by script through accessibility. Local builds use the npm CLI (`npm run tauri -- build …`, 2.13.0),
+never `cargo tauri`; each machine's `npx tauri --version` and `rustc --version` (1.94 or later) are read before its
+first build. Each machine's store is backed up before its first row and restored after its last.
+
+- [x] 1. **Launch and single-instance (every system):** launch, open a repository → refs and status load; a second
+      launch hands over to the running app (BO 1).
+
+      *(Walked 2026-12-07 on a Windows release build of `bba73655`, on a Linux one (reported 2026-12-08) and, on
+      2026-12-08, on a macOS one: pass on all three. On macOS a second launch twice left the terminal in front; twelve
+      more, six of them on a build of `origin/main` (`89447ec5`), all brought the app forward.)*
+- [x] 2. **Tear-off (every system):** a tab torn off near a screen corner opens wholly on screen; the new window moves,
+      resizes and closes (BO 2).
+
+      *(Walked 2026-12-07 on a Windows release build of `bba73655`, on a Linux one (reported 2026-12-08) and, on
+      2026-12-08, on a macOS one: pass on all three, the new window flush with the screen's right and bottom edges each
+      time.)*
+- [x] 3. **Restore, plugins, store, updater check (every system):** two windows, one maximized, quit, relaunch → both
+      come back, the maximized one maximized (BO 3). A native confirm answers; *Copy SHA* copies; *Open* and *Reveal*
+      work; *Save as…* saves a file; the *Open repository…* picker opens and returns a folder; a Settings change
+      survives a relaunch; *Check now* answers (BO 4 to 6).
+
+      *(Walked 2026-12-07 on a Windows release build of `bba73655`, on a Linux one (reported 2026-12-08) and, on
+      2026-12-08, on a macOS one: pass on all three. On Linux *Open* and *Reveal* mapped no window under Xvfb and were
+      done on the desktop by the owner's hand. On macOS the save panel's name field hides the extension, as on a build
+      of `origin/main`.)*
+- [x] 4. **Stored page data survives the move (every system):** on a build of `main`, set the theme, the diff view mode
+      and the file list mode away from their defaults and make a commit with a message; then start the branch's build on
+      the same store → all four are as left (the message in the commit message history). On macOS and Linux the page's
+      address gains a slash with this update; on Windows it does not change, so Windows is the control.
+
+      *(Walked 2026-12-07 on a Windows release build of `bba73655`, on a Linux one (reported 2026-12-08) and, on
+      2026-12-08, on a macOS one: pass on all three, the four values the same on both builds. The address read
+      `http://tauri.localhost/` on both builds on Windows, and `tauri://localhost` then `tauri://localhost/` on Linux;
+      on macOS it could not be read, and the values were read from WebKit's storage file.)*
+- [x] 5. **Windows, drags:** drag selected text inside the commit message box; drag a file from Explorer onto the window
+      → nothing breaks, and the window stays usable.
+
+      *(Walked 2026-12-07 on a Windows release build of `bba73655`: pass. The text drag gave the same events as a build
+      of `origin/main` (`89447ec5`), so the refusal the plan expected could not be told apart from 2.12 (injected input;
+      no drag by hand); the file drag gave `tauri://drag-enter`, `drag-over` and `drag-drop` on both builds.)*
+- [x] 6. **Windows, the focus under a window drag:** with the caret in an input, drag the window by its title bar and
+      resize it → the caret stays where it was.
+
+      *(Walked 2026-12-07 on a Windows release build of `bba73655`: pass, with no focus or blur event. Not read on a
+      build of `origin/main`.)*
+- [x] 7. **Windows, the installer:** the branch's NSIS setup, built on the VM as BO 8 says (no updater files, so no
+      signing key), with `makensis` not on the VM's `PATH` and `NSIS_PATH` not set, checked first. First the path a user
+      takes: the last published release installed and running with two windows, then the branch's setup run over it, as
+      BO 9 does → one question before the old copy is closed, then one install left, and the app comes back. Then the
+      setup over its own running copy, as BO 8 (i) and (ii). Then an uninstall → it asks about app data as before.
+      Afterwards the last published setup is installed again, and the installed program's version and signature are
+      read.
+
+      *(Walked 2026-12-07 on a Windows release build of `bba73655`: pass. The bundler downloaded NSIS 3.13 and
+      `nsis_tauri_utils` 0.6.1 and validated both hashes. Over the published copy and as BO 8 (i): one "T4 Git UI is
+      running!" question, one install left, both windows back. As BO 8 (ii): no question, both windows back. The
+      uninstall kept the app data with its box unticked. The published v0.10.27 setup put back: file version 0.10.27,
+      signature valid. The pages' wording was compared with BO 8 and BO 9 for the running question only; the window's
+      title has a trailing space from the install-location page on.)*
+- [x] 8. **macOS, *Save as…*:** the Mac's macOS version is recorded first. *Save as…* on a file row → the dialog opens
+      in Downloads with the file's name filled in.
+
+      *(Walked 2026-12-08 on a macOS release build of `bba73655`, macOS 26.7.1: pass. The panel is titled "Save
+      README.md" and opens in Downloads; its name field reads "README", the extension hidden, as on a build of
+      `origin/main`. The saved file equals git's.)*
+- [x] 9. **macOS, menus and keys:** the Edit menu's Undo, Cut, Copy, Paste and Select All work in the commit message
+      box; Cmd+Q, Cmd+W and Cmd+M work.
+
+      *(Walked 2026-12-08 on a macOS release build of `bba73655` by the owner's hand: pass.)*
+- [x] 10. **macOS, windows and input:** a second window saved at a spot of its own, and one saved maximized: quit and
+      relaunch → each appears where it was, with no jump from another place. A tab torn off, and windows closed quickly
+      while a repository still loads → no crash. In a new window, type at once without clicking, press Tab and Cmd+. →
+      no crash and no beep. In the commit message box, a line with an accented letter made with a dead key (Option+E,
+      then E) types. A long History scrolls with the trackpad, slowly and with a flick. The pointer changes over a
+      resize bar and over text. A window zooms and unzooms, enters and leaves full screen, and closes; a click on the
+      Dock icon with no window open brings one.
+
+      *(Walked 2026-12-08 on a macOS release build of `bba73655`: ticked by the owner's ruling of 2026-12-10 with two
+      parts not met as written. Cmd+. gives one beep, as on a build of `origin/main`. The app quits when its last window
+      closes, on both builds, so the Dock click was walked with every window minimized, and it brought the window back.
+      Everything else passed.)*
+- [x] 11. **Linux, X11 and Wayland:** rows 2 and 3 on a `--no-bundle` build run directly, once under X11 and once under
+      Wayland on the VM's desktop. (An AppImage is always X11: the app sets that itself.) A blank window on this VM is
+      first tried again with `WEBKIT_DISABLE_DMABUF_RENDERER=1`, its known workaround (BO 10), and compared with
+      `main`'s build before it counts.
+
+      *(Walked on a Linux release build of `bba73655`, reported 2026-12-08: pass, with no blank window in either run.
+      Two restore faults were seen, both on a build of `origin/main` (`89447ec5`) too: under Wayland a second,
+      unmaximized window grows by 52 x 89 px at every relaunch, and under either a window can come back maximized when
+      the window labelled `main` was gone at quit. The tear-off, *Open*, *Reveal*, *Save as…* and the picker were done
+      by the owner's hand.)*
+- [x] 12. **Linux, a `%` in a native confirm:** a file named `100%d.txt` with a change: *Discard hunk* on it → a native
+      confirm whose text has the name as typed. The confirm is outside the page: read from a screenshot, or by hand.
+
+      *(Walked on a Linux release build of `bba73655`, reported 2026-12-08: pass, under Xvfb from a screenshot: "Discard
+      this hunk from 100%d.txt? This cannot be undone." A build of `origin/main` reads "10012.txt" there.)*
+- [x] 13. **Linux, the `.deb`:** a local `.deb` of the branch and one of `main` (`--bundles deb` with
+      `createUpdaterArtifacts` off, as BO 10 builds its AppImage) → the listings (`dpkg -c`) differ by the plugin file
+      `libgsttauriasset.so` and its folders only, and the control fields (`dpkg -I`) by the installed size only.
+      Installed, the app starts, and its log has no GStreamer line that `main`'s lacks. The local `.deb` is removed
+      afterwards. The `.rpm` is not walked: no machine of the walks installs one.
+
+      *(Walked on a Linux release build of `bba73655`, reported 2026-12-08: pass. Four more entries in the listing
+      (`usr/lib`, `usr/lib/T4 Git UI`, its `gstreamer-1.0` and the plugin file, mode 0644, the pinned SHA-256);
+      `Installed-Size` 20641 against 21081. The one download was the plugin, hash validated. Installed, 10 s under Xvfb:
+      no GStreamer line in the terminal output or the log. The package was removed and the published 0.10.23 put back;
+      the two `.deb` files are still in the VM's scratch folder.)*
+
 ## Reporting
 
 As in the main doc: for anything that fails, note the group and bullet (`G2`), what you saw, and the
