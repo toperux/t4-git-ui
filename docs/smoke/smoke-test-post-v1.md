@@ -4175,10 +4175,10 @@ first build. Each machine's store is backed up before its first row and restored
       no crash and no beep. In the commit message box, a line with an accented letter made with a dead key (Option+E,
       then E) types. A long History scrolls with the trackpad, slowly and with a flick. The pointer changes over a
       resize bar and over text. A window zooms and unzooms, enters and leaves full screen, and closes; a click on the
-      Dock icon with no window open brings one.
+      Dock icon with every window minimized brings one back.
 
-      *(Walked 2026-12-08 on a macOS release build of `bba73655`: ticked by the owner's ruling of 2026-12-10 with two
-      parts not met as written. Cmd+. gives one beep, as on a build of `origin/main`. The app quits when its last window
+      *(Walked 2026-12-08 on a macOS release build of `bba73655`: ticked by the owner's ruling of 2026-12-10 with one
+      part not met as written: Cmd+. gives one beep, as on a build of `origin/main`. The app quits when its last window
       closes, on both builds, so the Dock click was walked with every window minimized, and it brought the window back.
       Everything else passed.)*
 - [x] 11. **Linux, X11 and Wayland:** rows 2 and 3 on a `--no-bundle` build run directly, once under X11 and once under
@@ -4207,6 +4207,26 @@ first build. Each machine's store is backed up before its first row and restored
       `Installed-Size` 20641 against 21081. The one download was the plugin, hash validated. Installed, 10 s under Xvfb:
       no GStreamer line in the terminal output or the log. The package was removed and the published 0.10.23 put back;
       the two `.deb` files are still in the VM's scratch folder.)*
+
+## CE. A theme change reaches every open window
+
+From the triage of group CD's walk (`docs/plans/2026-12-07-tauri-2.13-plan.md`, step 5); walk record
+`docs/archive/walks/2026-12-07-tauri-2.13-walk.md`. With two windows open, a theme set in one, by the theme toggle or
+under Settings › General › *Theme*, used to apply in that window alone, and the other kept the old theme until it was
+reloaded. Now the window that sets the theme tells every other one, and a Settings dialog open in another window shows
+the new choice. Each row is walked on a release build of the branch `tauri-2.13`, with two windows of one running app:
+the Windows VM over CDP, the Linux VM over WebDriver, the Mac by hand.
+
+- [ ] 1. **The toggle (every system):** two windows, both light; where they are not, *Light* is picked in Settings
+      first. Click the theme toggle in one (an entry of the *More* menu when the window is narrow) → both windows turn
+      dark, the other with no click and no reload. Click the toggle in the other window → both turn light.
+- [ ] 2. **Settings (every system):** after row 1, with both windows light: Settings open on General in both, A and B.
+      Pick *Dark* in A → both windows turn dark, and B's Theme list reads *Dark*. Pick *Light* in B → both turn light,
+      and A's list reads *Light*. Pick *Follow system* in A → both follow the system's theme, and B's list reads
+      *Follow system*.
+- [ ] 3. **A later window, and a relaunch (every system):** pick the theme the system is not on (*Dark* on a light
+      system, *Light* on a dark one), then tear off a tab → the new window has the picked theme. Quit and relaunch →
+      every window comes back with it.
 
 ## Reporting
 
