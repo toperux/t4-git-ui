@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 // No Tauri runtime: the store plugin fails to load and lib/kv falls back to localStorage.
@@ -149,6 +149,16 @@ describe("SettingsDialog", () => {
     fireEvent.click(getByRole("combobox", { name: "Theme" }));
     fireEvent.click(getByRole("option", { name: "Dark" }));
     expect(setThemeMock).toHaveBeenCalledWith("dark");
+  });
+
+  it("the Theme list follows a change made while the dialog is open", async () => {
+    const actual = await vi.importActual<typeof import("../../theme/theme")>("../../theme/theme");
+    const { getByRole } = render(<SettingsDialog onClose={() => {}} />);
+    expect(getByRole("combobox", { name: "Theme" }).textContent).toBe("Follow system");
+    act(() => actual.setTheme("dark"));
+    expect(getByRole("combobox", { name: "Theme" }).textContent).toBe("Dark");
+    act(() => actual.setTheme("system"));
+    expect(getByRole("combobox", { name: "Theme" }).textContent).toBe("Follow system");
   });
 
   it("Apply tries the typed executable and reports the version", async () => {

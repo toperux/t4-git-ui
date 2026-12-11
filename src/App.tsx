@@ -178,7 +178,7 @@ export default function App() {
         useStatusStore.getState().onChanged(p);
       }),
       onOpEvent((e) => useOpsStore.getState().onEvent(e)),
-      // Another window wrote a preference: re-read it, or this one keeps a stale theme / diff default.
+      // Another window wrote a preference: re-read it, or this one keeps a stale diff default.
       onSettingsChanged(() => void useSettingsStore.getState().load()),
       // The window a tab was moved to never opened (the build fails after `spawn_window` returns):
       // take the tab back rather than lose it, with its state (a hand-over's one path).

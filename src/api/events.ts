@@ -34,13 +34,24 @@ export const onRepoChanged = (cb: (p: RepoChanged) => void) => subscribe<RepoCha
 
 /**
  * A preference was written in one window (`settings://changed`). Every window — the one that wrote
- * it included — reloads `settingsStore`, or the others keep a stale theme / diff default.
+ * it included — reloads `settingsStore`, or the others keep a stale diff default.
  */
 export const onSettingsChanged = (cb: () => void) => subscribe<null>("settings://changed", () => cb());
 
 /** Tells every window a preference changed; a no-op outside Tauri. */
 export function emitSettingsChanged() {
   emit("settings://changed").catch((e: unknown) => console.warn("events: could not emit \"settings://changed\"", e));
+}
+
+/**
+ * The theme was set in one window (`theme://changed`). The payload is the preference: a page's
+ * view of `localStorage` can lag another window's write, so the listener is told, not left to read.
+ */
+export const onThemeChanged = (cb: (pref: unknown) => void) => subscribe<unknown>("theme://changed", cb);
+
+/** Tells every window the theme preference; a no-op outside Tauri. */
+export function emitThemeChanged(pref: string) {
+  emit("theme://changed", pref).catch((e: unknown) => console.warn("events: could not emit \"theme://changed\"", e));
 }
 
 /** Subscribes to an event the backend addresses to this window alone (`emit_to(label, …)`). */

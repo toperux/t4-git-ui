@@ -15,7 +15,7 @@ import { Input, Select } from "../../components/ui/Input/Input";
 import { Progress } from "../../components/ui/Progress/Progress";
 import { APP_NAME } from "../../lib/app";
 import { cx } from "../../lib/cx";
-import { getThemePref, setTheme, type ThemePref } from "../../theme/theme";
+import { setTheme, useThemePref, type ThemePref } from "../../theme/theme";
 import { MAX_CONTEXT, MAX_FOLDERS_MAX, useSettingsStore, type SidebarFolders } from "../../store/settingsStore";
 import { toastError } from "../../store/toastStore";
 import { useUpdateStore } from "../../store/updateStore";
@@ -67,7 +67,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
   // The path is edited freely and only tried on Apply / Enter — trying it runs `git --version`.
   const [path, setPath] = useState(gitPath);
   const [busy, setBusy] = useState(false);
-  const [pref, setPref] = useState<ThemePref>(getThemePref);
+  const pref = useThemePref();
   // The number is a string while it is typed: an emptied field is not "0", and applying every keystroke
   // would persist and reload the diff for each one. Re-synced when the store moves (a clamp, another dialog).
   const [context, setContext] = useState(String(diffContext));
@@ -147,9 +147,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
             : `${APP_NAME} ${pkg.version}`));
 
   function pickTheme(v: string) {
-    const next = v as ThemePref;
-    setPref(next);
-    setTheme(next);
+    setTheme(v as ThemePref);
   }
 
   return (

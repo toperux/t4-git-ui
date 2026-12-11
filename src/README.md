@@ -32,9 +32,10 @@ src/
     ipc.ts                 `call()` (the one `invoke` wrapper) + one typed function per command, including the start-screen
                            cloneRepo {url,dest,recurseSubmodules,depth?} / initRepo {path} → RepoSummary; every
                            rejection is an AppError {kind, message}; isAppError/toAppError
-    events.ts              onLogProgress / onRepoChanged / onOpEvent / onSettingsChanged (cb) → unlisten
+    events.ts              onLogProgress / onRepoChanged / onOpEvent / onSettingsChanged / onThemeChanged (cb) → unlisten
                            (`log://progress`, `repo://changed`, `op://event`, `settings://changed` — broadcast by
-                           emitSettingsChanged after a preference is written, so every window re-reads it) and
+                           emitSettingsChanged after a preference is written, so every window re-reads it —,
+                           `theme://changed` — broadcast by emitThemeChanged with the preference as its payload) and
                            onTabSpawnFailed (`tab-spawn-failed` — the window some moved tabs were promised never opened, so
                            all of them come back here, with a moved tab's carry); onOpEventReady / onUpdateProgressReady /
                            onUpdateCheckedReady (cb) → Promise<unlisten> for callers that must be listening before they
@@ -226,7 +227,8 @@ src/
     base.css               reset, body, scrollbar, :focus-visible, .selectable, reduced-motion
     fonts.css              @font-face for the bundled variable fonts in assets/fonts
     theme.ts               light/dark preference → <html data-theme>; also mirrored into kv `theme` so src-tauri/lib.rs can
-                           colour the native window before the first paint
+                           colour the native window before the first paint; setTheme broadcasts `theme://changed` and
+                           initTheme listens, so every open window follows; useThemePref is the stored choice, live
     useThemeTokens.ts      reads --graph-0..7 / --lane-w / --node-r / --lane-stroke / --row-h via getComputedStyle; re-reads on data-theme change
   assets/fonts/            InterVariable(.woff2, -Italic), JetBrainsMono[wght](.woff2, -Italic) + licenses
   lib/                     cx(), relativeDate()/absoluteDate(), multiSelect.ts (pure click/ctrl/shift/↑↓/Ctrl+A model over an all-items list plus the visible
