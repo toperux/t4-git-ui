@@ -3258,3 +3258,82 @@ row and §BF's row on blank History rows on macOS) got a dated note each. What i
 - **Not read:** `vite` 8.4.1's fallback lexer in plain JavaScript (a new file, 67 KB minified, loaded only on a runtime
   without WebAssembly SIMD). Its WebAssembly lexer is the same as 8.4.0's, character for character (compared).
 - **After the merges:** GitHub removed both Dependabot branches, and Dependabot opened no new pull request.
+
+## BI. Added 2026-12-11 — the Tauri hold lifted, closed
+
+Tauri moved from 2.12.7 to 2.13.0 in one change, and the hold of 2026-12-04 is gone from `.github/dependabot.yml`. Plan:
+`docs/archive/plans/2026-12-07-tauri-2.13-plan.md`, which has the readings of the source in full. Walk record:
+`docs/archive/walks/2026-12-07-tauri-2.13-walk.md`, which has every walk and the triages. What stays open is in
+`open-items.md` §BI, §Q, §AT and §AA. What is only reasoned says so.
+
+- **The update, `bba73655`:** `Cargo.lock` (`tauri` 2.13.0, `wry` 0.58.2, `tao` 0.38.0, `muda` 0.22.2, `rfd` 0.18.0,
+  `tauri-plugin-dialog` 2.9.0; on Linux `webkit2gtk` 3.1.0 and `gtk` 0.19.0); `package-lock.json` (`@tauri-apps/api` and
+  `@tauri-apps/cli` 2.13.0, `@tauri-apps/plugin-dialog` 2.9.0) and the dialog's floor `^2.9.0` in `package.json`;
+  `release.yml` (the CLI pin 2.13.0, which brings `tauri-bundler` 2.11.0; the step *Pin the AppImage tools* rewritten
+  for the bundler's new cache folders, with the GStreamer plugin as its fifth file; a check on Windows that fails when
+  `makensis` is on `PATH` or `NSIS_PATH` is not empty); the release skill's count of pinned names; and
+  `.github/dependabot.yml` without the two `ignore` entries and their comments. Later Tauri versions come through
+  Dependabot's groups like any other package.
+- **The owner's rulings on the plan, 2026-12-07,** the recommendation in each of D1 to D5: the GStreamer plugin ships in
+  the `.deb` and the `.rpm`, where the `.rpm` owns a folder `/usr/lib/T4 Git UI`; the two Windows downloads accepted
+  again, with the check above (`open-items.md` §Q has the row); a walk of 13 rows on three systems, smoke group CD; the
+  five commands that `core:default` gains left granted, the capability file unchanged; the plan's list of unread source
+  accepted.
+- **A fix that came out of the walks, `63d1ca6b`:** a theme set in one window now reaches every open window, and a
+  Settings dialog open in another window shows the new choice. Before, on 2.12 as on 2.13, the other window kept the old
+  theme until it was reloaded. Smoke group CE is its check, walked on the three systems on 2026-12-11.
+- **The owner's rulings at the three triages, 2026-12-10 to 2026-12-12.** The walk record lists each; in short:
+  - deferred, rows in `open-items.md` §BI: the Linux window that comes back maximized, and the Wayland window that grows
+    at every relaunch;
+  - accepted with a reopen trigger, rows in §Q: the GStreamer plugin is never loaded, and an install of the `.rpm` has
+    never been tested;
+  - added to §AT's row on the start screen's cards: the Mac's reading at 700 px;
+  - accepted and closed, with no trigger: the Mac's beep at Cmd+.; the app quitting when its last window closes on
+    macOS; the Windows text drag that showed no difference from 2.12; what was read on one system or one build only; the
+    Mac's full screen, the same on both builds from one start size; and the limits of the theme check (*Follow system*
+    seen against a light system only on Linux, no window manager there, part of the Mac's walk by script, no console
+    reading on the Mac); and from the dry run, the AppImage's six small differences from v0.10.27's, the CLI's faster
+    install on macOS, the dry run's AppImage read by eye, and the lines an AppImage writes to its terminal on 2.12 as on
+    2.13 (a WebKit error when a blank window is closed, an accessibility warning, four sound-module messages).
+- **The accepted limit *Linux: BO 3's maximize is unreachable under Xvfb (#38)* is closed,** its trigger met (the owner,
+  2026-12-10): the restore of a maximized window was walked on Linux under a window manager and on the desktop. The row
+  as it stood in `open-items.md` §Q: "No window manager on the Linux VM's harness; BO 3's maximized case walked on
+  Windows only. Accepted 2026-10-05 (the Tauri 2.12 triage). **Reopen:** a window manager in the Linux harness, or a
+  Linux maximize report."
+- Checks:
+  - the plan's review and the change's review, each loop closed by a pass with no must-fix and no should-fix;
+  - CI on the branch at `bba73655`: run 47785783853, success on three systems;
+  - the walks: group CD's 13 rows and group CE's 3 rows ticked, on release builds on a Windows VM, a Linux VM and a Mac,
+    with a build of `origin/main` at `89447ec5` as the control;
+  - `main`'s CI on `fe2f4e39`: run 48864882102, success on three systems;
+  - the Release dry run on `main`: run 48867496491, success. In its log: the five tool pins `OK`; `tauri-cli v2.13.0`
+    installed on each system; two bundler downloads in all, on Windows, `nsis-3.13.zip` and `nsis_tauri_utils.zip`
+    v0.6.1; the `libwayland-client` check, the Windows and macOS signature checks and the three updater signatures
+    green; the draft made and deleted;
+  - the dry run's packages against v0.10.27's: the `.deb` and the `.rpm` gain `libgsttauriasset.so` (194 696 bytes, mode
+    0755, where the walk's local `.deb` has 0644) with its folders, and lose nothing; the AppImage has the same 532
+    paths and no plugin, with six files of another size (the binary and five system libraries, by 24 to 88 bytes) and
+    one documentation file's mode changed;
+  - the dry run's AppImage on the Linux VM's desktop (a VMware guest, a Wayland session), four launches by the owner's
+    hand. A first one with no variable set gave a blank window for 13 minutes, the app running behind it; the request
+    had left out `WEBKIT_DISABLE_DMABUF_RENDERER=1`. With the variable the AppImage paints, opens a repository, shows a
+    commit's files and diff and reads 0.10.27. The published v0.10.27 AppImage, built with Tauri 2.12.5, is blank
+    without the variable and paints with it. So the blank window is the accepted limit of `open-items.md` §Q
+    (*AppImage always under XWayland*) and not new;
+  - the `.rpm`'s header against v0.10.27's: the same requirements and provides, no scriptlet, and in its file list the
+    plugin and the two folders it now owns.
+- **What `open-items.md` §BA's row on the hold held,** before it moved here: Tauri was held at 2.12 by two `ignore`
+  entries in `.github/dependabot.yml`, each for `version-update:semver-minor` (`tauri*` on the cargo side,
+  `@tauri-apps/*` on the npm side), by the owner's ruling of 2026-12-04 (D2 of
+  `docs/archive/plans/2026-12-04-deps-holds-plan.md`): #53 had moved the npm packages to 2.13.0 with the Rust crate at
+  2.12.5, and the Tauri CLI refuses such a build. Its reopen triggers were its own plan, a security update that needs
+  2.13, or 2027-01-15.
+- **Not read or not run:** why the five libraries and the one mode differ in the AppImage; which runner the earlier dry
+  runs had on macOS, where the CLI now installs in under 3 minutes against 6 to 7 before (this run's log shows no cache
+  and a full build from source); the self-update from a copy built with 2.12, which the first release after this proves
+  at its gate.
+- **Taken without a question and listed to the owner:** the versions (the newest of each); the landing by a branch with
+  no pull request; the dialog's floor; the row on building ssign and the CLI from source kept deferred, with its times
+  (§AA).
+- **After the push to `main`:** Dependabot opened #61 (the cargo group, two updates) and #62 (the npm group, four
+  updates). They are read, not merged, and brought to the owner; they are not part of this section.

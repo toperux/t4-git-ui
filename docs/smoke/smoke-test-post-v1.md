@@ -4095,7 +4095,7 @@ rows start from a pointer the list has already seen, or from a list a key merely
 
 ## CD. Tauri 2.13: the crate bumps, the page's stored data, the installer, the Linux packages
 
-Plan: `docs/plans/2026-12-07-tauri-2.13-plan.md` (step 4; D3 under *Decisions*); walk record
+Plan: `docs/archive/plans/2026-12-07-tauri-2.13-plan.md` (step 4; D3 under *Decisions*); walk record
 `docs/archive/walks/2026-12-07-tauri-2.13-walk.md`. The update moves the crates under windows, menus, native dialogs,
 drags and the installer (tauri 2.13.0, wry 0.58.2, tao 0.38.0, muda 0.22.2, rfd 0.18.0, tauri-bundler 2.11.0) and the
 Linux bindings (webkit2gtk 3.1.0, gtk 0.19.0), which unit tests and CI don't reach. Walked on release builds of the
@@ -4210,7 +4210,7 @@ first build. Each machine's store is backed up before its first row and restored
 
 ## CE. A theme change reaches every open window
 
-From the triage of group CD's walk (`docs/plans/2026-12-07-tauri-2.13-plan.md`, step 5); walk record
+From the triage of group CD's walk (`docs/archive/plans/2026-12-07-tauri-2.13-plan.md`, step 5); walk record
 `docs/archive/walks/2026-12-07-tauri-2.13-walk.md`. With two windows open, a theme set in one, by the theme toggle or
 under Settings › General › *Theme*, used to apply in that window alone, and the other kept the old theme until it was
 reloaded. Now the window that sets the theme tells every other one, and a Settings dialog open in another window shows

@@ -255,7 +255,8 @@ phases that accepted them; each origin keeps a pointer.
 - **What the Release build still fetches unpinned.** `toolchain: stable` (whatever rustup resolves that day); the apt
   packages, unpinned and with no version floor (`squashfs-tools`' floor, triage U5, went with the AppImage repack at
   tauri-cli 2.12.1), `python3-cryptography` an import check; and two downloads the Windows bundler makes during *Bundle
-  and sign* with the keys in env, `nsis-3.13.zip` and `nsis_tauri_utils.dll` v0.5.3 (both from `tauri-apps` GitHub
+  and sign* with the keys in env, `nsis-3.13.zip` and `nsis_tauri_utils.zip` v0.6.1 (`nsis_tauri_utils.dll` v0.5.3
+  before bundler 2.11.0; both from `tauri-apps` GitHub
   releases; the DLL is then signed with our certificate as an NSIS plugin; `nsis-3.11.zip` seen in dry run
   36674994686's log, `nsis-3.13.zip` in 41004735897's). The
   bundler checks both against a SHA-1 (read in tauri-bundler 2.9.4, `nsis/mod.rs`; 2.10.1, which tauri-cli 2.12.1 locks,
@@ -272,6 +273,12 @@ phases that accepted them; each origin keeps a pointer.
   constants are the same as in 2.10.4, read), so the trigger does not fire
   (`docs/archive/plans/2026-12-04-deps-54-55-plan.md`); dry run 47609076207's Windows leg made exactly the same two
   downloads, `nsis-3.13.zip` and `nsis_tauri_utils.dll` v0.5.3. No re-acceptance.
+  **2026-12-11:** bundler 2.11.0 (tauri-cli 2.13.0) fires the trigger: the plugin's fetch moves to
+  `nsis_tauri_utils.zip` v0.6.1, and the bundler now first takes a `makensis.exe` found on `PATH` or under `NSIS_PATH`,
+  with no hash check (read in its `nsis/mod.rs`). Re-accepted 2026-12-07 by the owner (D2 (a) of
+  `docs/archive/plans/2026-12-07-tauri-2.13-plan.md`), with a check added to *Bundle and sign*: on Windows it fails if
+  `makensis` is on `PATH` or `NSIS_PATH` is not empty. Dry run 48867496491's Windows leg passed the check and made
+  exactly two downloads, `nsis-3.13.zip` and `nsis_tauri_utils.zip` v0.6.1. Same reopen trigger.
   **Reopen:** a bundler change moves either fetch or adds a Windows download, or a toolchain release breaks the build.
   *From Phase 1b's change review (`docs/archive/plans/2026-09-30-phase-1b-plan.md`, "Not in this phase").*
 - **On Linux and macOS a tool open holds the repository's git2 lock ~300 ms.** Detecting an early-failing custom
@@ -494,15 +501,24 @@ phases that accepted them; each origin keeps a pointer.
 - **New AppImage stderr line, `GStreamer element appsink not found. Please install it.` (#4).** Seen on the
   branch's AppImage in BO 10, new with the 2.12 bundle; its cause not traced. Accepted 2026-10-05 (the Tauri 2.12
   triage). **Reopen:** media is needed in the webview, or a GStreamer-related crash is reported.
+- **The GStreamer plugin in the `.deb` and the `.rpm` is never loaded.** Since Tauri 2.13 (tauri-bundler 2.11.0) both
+  packages carry `libgsttauriasset.so` (194 696 bytes) under `/usr/lib/T4 Git UI/gstreamer-1.0`, with no setting to
+  leave it out; the owner ruled on 2026-12-07 to ship it (D1 of `docs/archive/plans/2026-12-07-tauri-2.13-plan.md`).
+  The app reaches it only under the Cargo feature `protocol-asset`, which is off, so no walk loaded it: the installed
+  `.deb` ran with no GStreamer line on its terminal or in its log. Accepted 2026-12-11 (the Tauri 2.13 triage).
+  **Reopen:** media is needed in the webview, or `protocol-asset` is turned on.
+- **An install of the `.rpm` has never been tested.** No machine of the walks installs one. Since Tauri 2.13 the package
+  also carries the GStreamer plugin and owns two folders, `/usr/lib/T4 Git UI` and `gstreamer-1.0` in it. Read in the
+  `.rpm` of dry run 48867496491: its file list, the same requirements and provides as v0.10.27's, and no install
+  script. Not known: how an install, an upgrade from an earlier version or a removal behaves, for one whether a removal
+  leaves the folders. The `.deb` with the same files was installed and started in the walk. Accepted 2026-12-12 (the
+  triage of the Tauri 2.13 dry run). **Reopen:** a report from a user of the `.rpm`, or a machine that can install one.
 - **With GNOME File History off, every AppImage picker opens in the mount (#6).** Pre-existing in 0.10.18 (the
   bundled XSETTINGS), not a 2.12 regression; N4's `GSETTINGS_BACKEND=memory` fix doesn't reach it. Accepted
   2026-10-05 (the Tauri 2.12 triage). **Reopen:** a report of a picker opening inside the AppImage.
 - **The AppImage ignores the user's GNOME settings (#7).** As 0.10.18 did; the GNOME proxy is moot under the
   app's CSP. Accepted 2026-10-05 (the Tauri 2.12 triage). **Reopen:** a report that a GNOME setting isn't honoured
   in the AppImage.
-- **Linux: BO 3's maximize is unreachable under Xvfb (#38).** No window manager on the Linux VM's harness; BO 3's
-  maximized case walked on Windows only. Accepted 2026-10-05 (the Tauri 2.12 triage). **Reopen:** a window manager
-  in the Linux harness, or a Linux maximize report.
 - **The folder-picker sidebar shows a `usr` entry (#41).** Cosmetic: it's the app's own working folder inside the
   AppImage mount, pre-existing. Accepted 2026-10-05 (the Tauri 2.12 triage). **Reopen:** a report, or start-folder
   work on the pickers.
@@ -1020,6 +1036,10 @@ fixes"), with its reopen trigger.
   fired the trigger again, and the row stays deferred (decision F of `docs/archive/plans/2026-12-04-deps-54-55-plan.md`,
   taken as obvious and listed to the owner). Re-measured on dry run 47609076207 (tauri-cli 2.12.6): 7 m 21 s on Windows,
   6 m 22 s on macOS, 4 m 43 s on Linux, ssign 2 m 26 s.
+  **2026-12-11:** the pin to 2.13.0 fired the trigger again, and the row stays deferred (decision F of
+  `docs/archive/plans/2026-12-07-tauri-2.13-plan.md`, taken as obvious and listed to the owner). Re-measured on dry
+  run 48867496491 (tauri-cli 2.13.0): 8 m 17 s on Windows, 2 m 58 s on macOS, 6 m 39 s on Linux, ssign 2 m 27 s. Why
+  macOS took under half its earlier times was not looked into.
 
 ## AE. Added 2026-10-06 — the fix batch
 
@@ -1191,6 +1211,9 @@ Seen on the way in `docs/archive/walks/2026-10-30-deps-35-34-walk.md` and deferr
   is 800×600, and there the START cards' text wraps over 2–3 lines ("Open repository…") and the Clone card's
   Ctrl+Shift+O chip pokes out on the right. Cosmetic; seen once, on Linux. **Reopen:** the next start-screen or window
   sizing work.
+  **2026-12-11:** on the Mac at 700 px wide, the window's least width, the cards' texts wrap over their boxes and a
+  horizontal scrollbar shows; the same on a build with Tauri 2.12.7
+  (`docs/archive/walks/2026-12-07-tauri-2.13-walk.md`). Added by the owner's ruling of 2026-12-10, same trigger.
 
 Added 2026-10-30 — from `docs/archive/plans/2026-10-30-tabs-dock-deferred-plan.md` (Plan C's P1-2, deferred in its
 triage):
@@ -1310,38 +1333,9 @@ row on the walk tips was done on 2026-12-03 and is there too; what its triage ac
 
 ## BA. Added 2026-12-04 — Dependabot #49 and #53
 
-From `docs/archive/plans/2026-12-04-deps-holds-plan.md`. #51, #52 and the Release dry run after them are in
-`open-items-done.md` §BA; the `notify` hold, lifted since, is closed in the done file's §AV and §BG; the groups
-Dependabot rebuilt from #49 and #53, which are #54 and #55, are in §BF and in the done file's §BF.
-
-- **Tauri is held at 2.12** (D2, the owner, 2026-12-04). #53 moved `@tauri-apps/api` and `@tauri-apps/cli` to 2.13.0
-  with the Rust `tauri` at 2.12.5, and the Tauri CLI refuses a build whose crate and npm package differ in major or
-  minor version (read in `tauri-cli` 2.13.0, `info/plugins.rs`; not run). Held in two `ignore` entries in
-  `.github/dependabot.yml`, by update type (D4): `tauri*` on the cargo side and `@tauri-apps/*` on the npm side, each
-  for `version-update:semver-minor`. Patches still come: seen on 2026-12-04, when the groups Dependabot rebuilt after
-  the push of the holds (#54, #55) moved Tauri packages only within their minor line. A security update skips a hold by
-  update type (read in `dependabot-core`, not tested). The cost: no PR tells of a later 2.13.x or 2.14, and a Tauri
-  plugin's minor release waits too.
-  - **What 2.13.0 needs, read 2026-12-04** (published 2026-11-28; nothing built):
-    - 82 packages move in `Cargo.lock` (`cargo update --dry-run`, run on `main`), among them `wry` 0.57.0 → 0.58.2,
-      `tao` 0.37.1 → 0.38.0, `muda` 0.20.0 → 0.22.1, `webkit2gtk` 2.0.2 → 3.1.0 and `gtk` 0.18.2 → 0.19.0. `tauri`
-      cannot move alone;
-    - `tauri-plugin-dialog` 2.9.0 comes with it (it needs `tauri` ^2.13), and then `@tauri-apps/plugin-dialog` 2.9.0 on
-      the npm side, which #53 did not carry;
-    - `tauri-cli` 2.13.0 locks `tauri-bundler` 2.11.0 and `tauri-macos-sign` 2.5.0. That bundler looks for linuxdeploy
-      and the AppImage plugin in new sub-folders of its tool cache, so `release.yml`'s "Pin the AppImage tools" has to
-      be rewritten;
-    - the `.deb` and the `.rpm` would gain a GStreamer plugin, `libgsttauriasset.so`, downloaded at bundle time (checked
-      against a hash in the bundler's source), with no setting found to leave it out. The app does not use it: the
-      runtime reaches it only under the `protocol-asset` Cargo feature, which is off. `release.yml`'s no-download check
-      fails on it. **Whether to ship it is a ruling to ask for;**
-    - on macOS and Linux the page loads at `tauri://localhost/`, where it was `tauri://localhost`. Whether anything
-      stored per page address is affected is not checked;
-    - the minimum Rust is 1.92, and 1.94 for `dialog` 2.9.0 (CI uses `stable`);
-    - not read: `wry` 0.58, `tao` 0.38, `muda` 0.22, the NSIS template's changes, `tauri-macos-sign` 2.5.0.
-  - **Reopen:** its own plan, the next in the order the owner ruled (D5: the pass over the rebuilt groups, then `notify`
-    9, then this); or a security update that needs 2.13; or 2027-01-15, if that plan has not started by then (D8).
-    Lifting the hold removes both entries.
+From `docs/archive/plans/2026-12-04-deps-holds-plan.md`. Nothing of it is open: #51, #52 and the Release dry run after
+them are in `open-items-done.md` §BA, the `notify` hold in its §AV and §BG, the Tauri hold in its §BI, and the groups
+Dependabot rebuilt from #49 and #53, which are #54 and #55, in §BF here and in the done file's §BF.
 
 ## BE. Added 2026-12-05 — README screenshots, deferred
 
@@ -1420,6 +1414,26 @@ From `docs/archive/plans/2026-12-06-notify-9-plan.md` and its walks (`docs/archi
 what is closed is in `open-items-done.md` §BG, and the hold's own row in its §AV.
 
 - **Accepted with a reopen trigger, in §Q:** *Some bursts of changes reload twice, about 60 ms apart*.
+
+## BI. Added 2026-12-11 — the Tauri hold lifted
+
+From `docs/archive/plans/2026-12-07-tauri-2.13-plan.md` and its walks
+(`docs/archive/walks/2026-12-07-tauri-2.13-walk.md`); what is closed is in `open-items-done.md` §BI. The two faults
+below were deferred by the owner at the walks' triage on 2026-12-10. Both are the same on a build with Tauri 2.12.7, so
+neither came with the update.
+
+- **Linux: a window stored unmaximized can come back maximized.** When the window labelled `main` was gone at quit and
+  only later windows were left, the first saved window takes `main`'s place at the next launch, and the old `main` entry
+  in `.window-state.json` (maximized) decides its placement, not the window's own saved rect: a window saved at 1276 x
+  779, not maximized, came back 1853 x 1168, maximized. Seen under X11 and under Wayland; the same two files replayed
+  gave the same result on both builds. Read in `src-tauri/src/commands/window.rs`, where the first entry seeds `main`
+  without its rect. **Reopen:** the next window-restore work, or a user's report.
+- **Linux, Wayland only: a second window that is not maximized grows at every relaunch,** by 52 x 89 px: 1232 x 861,
+  then 1284 x 950, then 1336 x 1039. The X11 run kept 1232 x 861 exactly. Why is not established. **Reopen:** the next
+  window-restore work, or a Wayland report.
+- **Accepted with a reopen trigger, in §Q:** *The GStreamer plugin in the `.deb` and the `.rpm` is never loaded*, and
+  *An install of the `.rpm` has never been tested*.
+- **Added to a row of §AT:** *The start screen's cards wrap at 800×600*.
 
 ## Order
 
