@@ -2164,7 +2164,9 @@ trip the installed app's next launch.
       `docs/archive/walks/2026-11-13-deps-npm-walk.md`, row a4.)* *(Walked again 2026-12-05 on the Windows VM, a release
       build of `90981f07` with `react-resizable-panels` 4.27.0: pass; a width dragged to 320 in Changes came back after
       Alt+1 and Alt+2, and a new window opened at the default 260. `docs/archive/walks/2026-12-05-deps-54-55-walk.md`,
-      row a4.)*
+      row a4.)* *(Walked again 2026-12-12 on the Windows VM, a release build of `c96e8b8a` with #58, #61 and #62 merged
+      in and `react-resizable-panels` 4.27.2: pass; a width dragged to 320 in Changes came back after Alt+1 and Alt+2,
+      and a new window opened at the default 260. `docs/archive/walks/2026-12-12-deps-58-61-62-walk.md`, row a4.)*
 - [x] 11. **T8 proxy check** (triage T8): launch with `smoke-launch.ps1 -Proxy http://127.0.0.1:8888` and
       `throttle-proxy.mjs` running; `CONNECT github.com` in the proxy's log.
 - [x] 12. **Update badge in a new window** (optional regression): with an update available, Ctrl+Shift+N shows the
@@ -4124,7 +4126,10 @@ first build. Each machine's store is backed up before its first row and restored
       *(Walked 2026-12-07 on a Windows release build of `bba73655`, on a Linux one (reported 2026-12-08) and, on
       2026-12-08, on a macOS one: pass on all three. On Linux *Open* and *Reveal* mapped no window under Xvfb and were
       done on the desktop by the owner's hand. On macOS the save panel's name field hides the extension, as on a build
-      of `origin/main`.)*
+      of `origin/main`.)* *(The restore half walked again 2026-12-12 with `tauri-plugin-window-state` 2.5.1, on builds
+      of `c96e8b8a` with #58, #61 and #62 merged in, on the Windows VM, the Linux VM and the Mac: pass on all three; a
+      single window also kept its place and size over three readings with a quit and a start between them.
+      `docs/archive/walks/2026-12-12-deps-58-61-62-walk.md`, rows R1 and R2.)*
 - [x] 4. **Stored page data survives the move (every system):** on a build of `main`, set the theme, the diff view mode
       and the file list mode away from their defaults and make a commit with a message; then start the branch's build on
       the same store → all four are as left (the message in the commit message history). On macOS and Linux the page's

@@ -3337,3 +3337,70 @@ Tauri moved from 2.12.7 to 2.13.0 in one change, and the hold of 2026-12-04 is g
   (§AA).
 - **After the push to `main`:** Dependabot opened #61 (the cargo group, two updates) and #62 (the npm group, four
   updates). They are read, not merged, and brought to the owner; they are not part of this section.
+
+## BJ. Added 2026-12-14 — Dependabot #58, #61 and #62, closed
+
+Three updates that Dependabot opened on 2026-12-10 (#58) and 2026-12-11 (#61 and #62): read, walked on three machines on
+2026-12-12, and merged on 2026-12-14 on the owner's word. Plan: `docs/archive/plans/2026-12-12-deps-58-61-62-plan.md`,
+which has the readings in full; walks: `docs/archive/walks/2026-12-12-deps-58-61-62-walk.md`. One accepted limit is new
+in `open-items.md` (§Q, a second watcher test), and three open rows there got a dated note each (§Q's watcher-test row
+and its `react-resizable-panels` row, and §BI's first row). What is only reasoned says so.
+
+- **#58 (`dtolnay/rust-toolchain`, the pin `683b588c` → `d915a31d`) merged,** 2026-12-14, squash, as `2fc361f7`: one
+  line in `checks.yml` and one in `release.yml`. Upstream's tag `v1` points at the new commit. Between the two pins
+  upstream changed its own CI workflow and one script; `action.yml` is not among the changed files (read from the file
+  list, not from the files).
+- **#61 (the cargo group, two updates) merged,** 2026-12-14, squash, as `938a9283`: `serde_json` 1.0.154 → 1.0.157 and
+  `tauri-plugin-window-state` 2.5.0 → 2.5.1, in `Cargo.lock` only. With them 14 crates build against `windows-sys`
+  0.61.2 (13 of them) or 0.101.0 (`dirs-sys`) in place of 0.60.2. No crate version is added or removed by that; why the
+  resolver moved them was not established.
+  - **The plugin, read in both crates' source:** for a window saved maximized, the check that its position is on a
+    connected monitor now uses the position from before it was maximized; on macOS the size saved is the outer size less
+    the title bar's height. The app registers the plugin for the window labelled `main` only.
+  - **Walked** (rows R1 to R3 of the walk record): two windows, one maximized, came back as they were on Windows, Linux
+    and macOS, and a single window kept its place and size over three readings with a quit and a start between them. On
+    Linux the deferred fault of §BI shows the same with 2.5.0 and 2.5.1.
+- **#62 (the npm group, four updates) merged,** 2026-12-14, squash, as `bcd719e9`: `vite` 8.4.1 → 8.4.2 (with `rolldown`
+  1.3.4 → 1.4.0), `react-resizable-panels` 4.27.0 → 4.27.2, `lucide-react` 1.87.0 → 1.89.0 and `@lezer/python` 1.1.20 →
+  1.1.21.
+  - **What ships, measured:** the front end built on `main` and on the merged tree (`npx vite build --manifest`, on
+    Windows). The same 15 files; the page, the stylesheet and the fonts are the same; two script files differ, the entry
+    script (724347 → 724697 bytes) and the Python grammar's chunk (37939 → 37283 bytes).
+  - **Walked** (rows a4, a1, a5 and h of the walk record, on the Windows VM): BH 10 passes, the separators follow the
+    pointer but for one that stops at its limit, as it does on a build of `main`, and the dock and the panels that
+    unmount come back as before. The dock in a small window reads 231 where the record of 2026-12-05 has 199, the same
+    on a build of `main`.
+- **The watcher test `ignored_dir_and_lock_files_are_silent`** failed in #62's first macOS run and passed in the re-run.
+  Counted over the CI runs since 2026-09-01: about one failure in a hundred macOS attempts. A print-only run on a Mac
+  did not fail in 160 runs; the cause is not proven. The test's failure message now prints the report it received, a
+  test-only change.
+- **The owner's rulings, 2026-12-12,** the recommendation in each:
+  - **The watcher test: accepted again, and its message prints what arrived** (D1 (b)).
+  - **Restore rows on three systems** (D2 (b)), the third Linux row narrowed to the "comes back maximized" fault, by
+    script.
+  - **BH 10 and three more panel rows on the Windows VM** (D3 (b)).
+  - **No Release dry run** (D4 (a)). Accepted with it: a failure of the Rust step only in a release would leave that
+    release's tag pushed and nothing published.
+  - **The second watcher test: accepted, with a row** (D5 (a)).
+  - **The walks' triage,** 2026-12-12 and 2026-12-14: 17 items, 16 accepted and closed with no reopen trigger and one a
+    dated note; the walk record lists them. Two stay unexplained: on the Mac the saved size equals the whole frame, and
+    on Windows one nested group is 6.4 px larger on the walk tree than on `main`.
+- Checks:
+  - each pull request's CI: runs 48545063734 (#58), 48865074756 (#61) and 48865156577 (#62, on its second attempt),
+    success on three systems;
+  - local gates on the merged tree, on Windows: `npx tsc --noEmit` exit 0, `npx vitest run` 85 files and 1354 tests
+    passed, `npm run build` exit 0, `cargo test --workspace --locked` exit 0;
+  - the plan's review: 17 passes, the last with no findings; the walk record's: three passes, the last with no findings;
+  - the heads checked before the merges, and after them `origin/main`'s files equal to each head's (`git diff --quiet`,
+    exit 0 each);
+  - `main`'s CI on `bcd719e9`: run 49248641132, success on three systems (the runs on the two earlier merges were
+    cancelled by the next);
+  - the test change: `cargo fmt --all --check`, `cargo clippy --workspace --all-targets --locked -- -D warnings` and
+    `cargo test -p git-core --locked`, exit 0 each; one review pass, no findings.
+- **What no run has exercised:** a start of the plugin's 2.5.1 on a file saved by 2.5.0; the panel rows on macOS and
+  Linux; the new pin in the Release workflow, which the next release is the first to run.
+- **After the merges:** no new pull request from Dependabot (read 2026-12-14). #61's leftover branch was deleted on the
+  owner's word, after a lookup showed it backed #61 alone.
+- **Taken without a question and listed to the owner:** the order of the merges and the squash under Dependabot's
+  titles, #61 and #62 with a short body naming what moved; the last five items of the walks' triage, on the owner's word
+  for the rest.

@@ -214,7 +214,9 @@ phases that accepted them; each origin keeps a pointer.
   **2026-11-13:** the trigger fired again with #46 (4.16.1 → 4.21.0), and BH 10 was re-walked on the Windows VM: pass
   (row a4 of `docs/archive/walks/2026-11-13-deps-npm-walk.md`). The row stands for the next upgrade. **2026-12-05:** the
   trigger fired again with #55 (4.21.0 → 4.27.0), and BH 10 was re-walked on the Windows VM: pass (row a4 of
-  `docs/archive/walks/2026-12-05-deps-54-55-walk.md`). The row stands for the next upgrade.
+  `docs/archive/walks/2026-12-05-deps-54-55-walk.md`). The row stands for the next upgrade. **2026-12-12:** the trigger
+  fired again with #62 (4.27.0 → 4.27.2), and BH 10 was re-walked on the Windows VM: pass (row a4 of
+  `docs/archive/walks/2026-12-12-deps-58-61-62-walk.md`). The row stands for the next upgrade.
 - **A Flatpak or snap build would need its own way to start host programs.** The 0.10.14 scrub (`host_command`)
   handles an AppImage's environment only; inside a Flatpak or snap sandbox a host program is reached through
   `flatpak-spawn --host` or not at all. None is planned. Accepted 2026-09-29. **Reopen:** a Flatpak or snap build is
@@ -632,7 +634,22 @@ phases that accepted them; each origin keeps a pointer.
   (38734571211, attempt 1, `crates/git-core/src/watch.rs:395`) and passed on the re-run. It then passed 30 of 30 inside
   the full `git-core` suite on macOS (run 38908721633). At its CI rate that still happens ~9 % of the time, and the
   cause wasn't looked into. Accepted 2026-10-17 (F4 of `docs/archive/plans/2026-10-16-flaky-cancel-test-plan.md`).
-  **Reopen:** it fails again.
+  **Reopen:** it fails again. **2026-12-14:** the trigger fired: the test failed again on macOS CI on 2026-12-11 (#62's
+  run 48865156577, attempt 1) and passed on the re-run. Over the CI runs since 2026-09-01 that is two failures in about
+  220 macOS attempts, about one in a hundred; the "~9 %" above is the chance of 30 passes in a row at the rate assumed
+  in October, not a failure rate. A print-only run on a Mac on 2026-12-12 did not fail in 160 runs; in 15 of them,
+  events of the test's own setup commit reached the watcher after it had started, the latest 147 ms after. The cause is
+  not proven. Accepted again by the owner on 2026-12-12 (D1 (b) of
+  `docs/archive/plans/2026-12-12-deps-58-61-62-plan.md`), with one change to the test: its failure message now prints
+  the report it received. The row stands for the next failure, whose message says what arrived.
+- **The watch test `a_write_made_during_the_op_stays_dropped_after_unsuppressing` failed once on a Mac under load.** In
+  1 of 160 runs of the crate's test binary, four at once, on 2026-12-12, with "our own write must not come back as a
+  change". The run's log was deleted with the rest of that run, so what arrived was not read. It is not known to have
+  failed in CI; the failures of the *Test* step from September 2026 were not read. By reading, not measured: an event
+  the watcher sees more than 50 ms after the operation ends comes back as a report (`SUPPRESS_GRACE`,
+  `crates/git-core/src/watch.rs:41`), and a late event of the test's setup commit would fail it too; in the app the same
+  lateness is one refresh more after an operation, not a wrong state. Accepted by the owner, 2026-12-12 (D5 (a) of
+  `docs/archive/plans/2026-12-12-deps-58-61-62-plan.md`). **Reopen:** it fails in CI.
 - **The History / Changes view is not kept across a restart.** Every tab reopens in History, as before the per-tab
   view; the view lives in the tab's session snapshot only, like its selection, scroll, filters and commit draft.
   Persisting it would add a key to `layout.json` (the file whose parse error loses a whole session) and Rust gates.
@@ -1427,7 +1444,11 @@ neither came with the update.
   in `.window-state.json` (maximized) decides its placement, not the window's own saved rect: a window saved at 1276 x
   779, not maximized, came back 1853 x 1168, maximized. Seen under X11 and under Wayland; the same two files replayed
   gave the same result on both builds. Read in `src-tauri/src/commands/window.rs`, where the first entry seeds `main`
-  without its rect. **Reopen:** the next window-restore work, or a user's report.
+  without its rect. **Reopen:** the next window-restore work, or a user's report. **2026-12-12:** the fault also shows
+  by script, under Xvfb with openbox on the Linux VM, and the same with `tauri-plugin-window-state` 2.5.0 and 2.5.1: a
+  window saved at 1000 x 650, not maximized, came back 1600 x 979, maximized (row R3 of
+  `docs/archive/walks/2026-12-12-deps-58-61-62-walk.md`). The quit came 4 s after `main` was closed; at 0.1 s, tried on
+  the 2.5.1 build only, `main` came back as well, which is the app's rule for a window closed just before a quit.
 - **Linux, Wayland only: a second window that is not maximized grows at every relaunch,** by 52 x 89 px: 1232 x 861,
   then 1284 x 950, then 1336 x 1039. The X11 run kept 1232 x 861 exactly. Why is not established. **Reopen:** the next
   window-restore work, or a Wayland report.
