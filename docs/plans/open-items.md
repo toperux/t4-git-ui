@@ -896,11 +896,11 @@ phases that accepted them; each origin keeps a pointer.
   `docs/archive/walks/2026-12-02-select-trackpad-coast-walk.md`, *Not covered*.*
 - **Some bursts of changes reload twice, about 60 ms apart** (accepted 2026-12-06, the owner). With
   `notify-debouncer-full` 0.8.0 a burst of file changes that lasts longer than a few milliseconds and less than about 62
-  ms is handed on in two batches, so the app runs `git status` and reads the refs twice where one reload would do. Seen
-  on the Linux VM three times, on a `git worktree add` and on two fetches; two of the three had a build with 0.7.0
-  beside them, which reloaded once. Four later fetches and three commits reloaded once on both. Possibly the same, one
-  run each: one more reload at the open of three repositories on Windows, and one more `refs read` at the open of five
-  on the Mac. Why, read and not measured: 0.8.0's worker counts its 62.5 ms steps from a burst's first event, where
+  ms can be handed on in two batches, and the app then runs `git status` and reads the refs twice where one reload would
+  do. Seen on the Linux VM three times, on a `git worktree add` and on two fetches; two of the three had a build with
+  0.7.0 beside them, which reloaded once. Four later fetches and three commits reloaded once on both. Possibly the same,
+  one run each: one more reload at the open of three repositories on Windows, and one more `refs read` at the open of
+  five on the Mac. Why, read and not measured: 0.8.0's worker counts its 62.5 ms steps from a burst's first event, where
   0.7.0's ran free. Not measured: the cost on a repository where `git status` takes seconds. Not looked into: whether
   the frontend's 100 ms delay before a status refresh (`STATUS_DEBOUNCE_MS`) should have merged the pair. A fix would
   hand the two batches on as one. **Reopen:** doubled refresh cost noticed on a large repository. *From
@@ -1149,7 +1149,11 @@ Deferred in the triage of `docs/archive/plans/2026-10-09-runner-exit-paths-plan.
   `TabStrip.tsx:99`); uncommitted changes don't set it. It wasn't checked before the delete, so it may predate it;
   cause unknown.) With `notify` 9.0.0 the tab still keeps its content and "Clean" on Windows and on macOS, each watched
   for 60 s on 2026-12-06 (`docs/archive/walks/2026-12-06-notify-9-walk.md`, row m). **Reopen:** a user confused by a
-  deleted repository's tab, or the next work on the watcher.
+  deleted repository's tab, or the next work on the watcher. **2026-12-14:** the trigger's second half fired with the
+  port to `notify` 9 (`1ee49651`, 2026-12-06), which was work on the watcher and left this row as it was, with the note
+  above; no judgment on the trigger was recorded then. Kept deferred, the owner, 2026-12-14, on the recommendation of
+  that day's review sweep: the port changed the library under the watcher, not what the watcher does when its root goes.
+  The row stands for the next work on the watcher's own code.
 
 ## AK. Added 2026-10-13 — the commit-message rules and the parked rewrite
 

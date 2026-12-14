@@ -2821,10 +2821,10 @@ on 2026-12-03; the rows after them were read from the code, not walked. A squash
   wheel on Windows); macOS and the trackpad are the fifth and sixth rows here. *Item 7 of the 2026-11-30 triage; the
   same plan and walk record.*
 - **No automated test covers the order inside `set_git_path`** (refuse, then store) — accepted and closed 2026-12-01,
-  the owner. The repository has no harness for commands. Three independent reviewers read the fix and none found the
-  order wrong, and smoke group CC's rows 1 and 2 show the order in the app: nothing is saved after a refusal. Not taken:
-  splitting the command so a test can reach the order. *From the first independent review of the floor's fix (the plan's
-  review record).*
+  the owner. The repository has no harness for commands. Three independent reviewers of the fix found no defect in its
+  code; none is recorded as checking the order alone. Smoke group CC's rows 1 and 2 show the order in the app: nothing
+  is saved after a refusal. Not taken: splitting the command so a test can reach the order. *From the first independent
+  review of the floor's fix (the plan's review record).*
 - **The kept refusal also stands in for other `PATH` errors** — accepted as built 2026-12-01, the owner. At launch, a
   saved git refused for its age is remembered, and the git-missing screen shows that reason whenever `PATH`'s git cannot
   be used: none found, one too old (both tested), or one that fails in another way (read from the code, not tested). The
@@ -2938,9 +2938,17 @@ their jobs. What is only reasoned says so.
   (`>=2, <4`). It closed Dependabot alert 11 (GHSA-8wcq-xq25-7fhm, medium), which left no alert open. **No walk** (D3 of
   the plan, the owner, 2026-12-04). Reasoned, not run: the advisory needs private cookies, which the app does not use.
 - **#52 (`softprops/action-gh-release` 3.0.4 → 3.0.5) merged,** 2026-12-04, squash, as `c212395f`. The pin
-  `88b783939ccdbabad21b9a37510aed7fad5f2e60` is on upstream's default branch, at tag `v3.0.5`. One behaviour change,
-  read in its notes: with `generate_release_notes: true` a re-run replaces the notes. Our workflow gives `body` on every
-  run.
+  `88b783939ccdbabad21b9a37510aed7fad5f2e60` is on upstream's default branch, at tag `v3.0.5`. Read in its notes at the
+  time: with `generate_release_notes: true` a re-run replaces the notes. Our workflow gives `body` on every run. **Read
+  on 2026-12-14,** in upstream's changelog and source between the two pins (the built `dist/`, which is what runs, was
+  not read): four more changes. An existing release is now found through GitHub's GraphQL API, with the REST listing as
+  a fallback. An update that would change nothing is skipped, but only when notes are not generated, and our step always
+  generates them. An update leaves the target commit out unless it changes, and one that GitHub refuses fails the step
+  before any upload. A file matched by two patterns is uploaded once, and our step gives one pattern. A first run for a
+  tag creates the release as before and updates nothing, and a dry run takes a new tag each time, so the dry run below
+  exercised the new lookup and the create path only. A re-run on a tag that already has a release has not run here with
+  3.0.5; by the source its body for our inputs is the same, and how it treats the empty target our step passes on a tag
+  was not read. Reasoned, not run.
 - **The checks after the two merges.** `main`'s CI on `c212395f`: run 47270005352, success on three OS (the run on
   `31fae1dd` was cancelled by the second merge, as the workflow's concurrency rule does). **The Release dry run** that
   #52 called for, as a change to the publish step: run 47272588955 on `c212395f`, success in every job but `checks`,
@@ -3013,6 +3021,14 @@ unless the row says otherwise. No reopen trigger on any.
   and `smoke-test.md` were scanned for dates, version numbers and tense words, with each hit read in context; they were
   not read line by line. `open-items.md` §Q was matched for closed stubs by one phrase only. A journal line with none of
   those marks may remain.
+- **Passages the sweep deleted and did not move.** Found by the review of 2026-12-14; the sweep's commit says the
+  history files hold the moved text as written. The second paragraph of `open-items.md`'s preamble, with its list of the
+  letters that had nothing open left and its sentence on §V's two remaining rows: in `open-items-history.md` since
+  2026-12-14, as written. In this file, the sentence "The open-items §J heading is gone (nothing open is left there);
+  this section now holds the whole history." in §J, and the same sentence in §L. In `docs/design/style-guide.md`, ",
+  where the Commit button was" in the `ViewSwitch` row. In `src/README.md`, "where the Commit button was" after the
+  ViewSwitch and "(its `label` alone no longer hints)" after the IconButton's `title`. Each was journal data, and the
+  text that remains is true (read on 2026-12-14). Accepted as deletions, the owner, 2026-12-14, on the recommendation.
 
 ## BD. Added 2026-12-05 — the README's Features rewrite: accepted, closed
 
@@ -3404,3 +3420,67 @@ and its `react-resizable-panels` row, and §BI's first row). What is only reason
 - **Taken without a question and listed to the owner:** the order of the merges and the squash under Dependabot's
   titles, #61 and #62 with a short body naming what moved; the last five items of the walks' triage, on the owner's word
   for the rest.
+
+## BK. Added 2026-12-14 — the review sweep before the release, closed
+
+Before the next release the owner asked whether every change since `v0.10.27` had been through a review loop. A search
+of the plans, the walk records, `open-items.md` and this file for a written review record, on each of the 70 commits,
+found 32 without a closed one: two Dependabot merges, five edits to instruction text, 15 bookkeeping and record commits,
+eight whose record showed no closing pass or no review of their own, and two that had been reviewed with nothing written
+down. Seven read-only reviewers then read the other 30, each commit's diff against its sources. Nothing of it stays
+open. What is only reasoned says so.
+
+- **The first pass:** no must-fix, 16 should-fix and 36 notes; 12 of the 30 commits had no finding. No finding was in
+  code that ships: every should-fix was in a record, in `open-items.md` or this file, in a doc or in instruction text.
+- **#51 and #52 (§BA), merged on 2026-12-04 with no review, are read.** #51: between `cookie` 0.18.2 and 0.18.3 one
+  source file changes, the random source for a private cookie's nonce; the app's Rust has no private or signed cookie
+  jar (searched `src-tauri` and `crates`). #52: five behaviour changes where §BA named one; its bullet there now has
+  them, with what has run and what has not.
+- **Fixed, each checked against its source first:**
+  - the v0.10.27 update walk: "about 3.3 s" from the old app's exit to the restored title is about 2.0 s by its own
+    timeline, and its clock times are UTC now, where they were in the VM's zone;
+  - the Tauri 2.13 walk record: its opening no longer says everything ran on one build, and its triage says where the
+    rows were written; the plan's line on the dry run names the two readings that stayed unexplained;
+  - in this file: §BA's #52 bullet; §AY's row on the order inside `set_git_path`, which claimed a check no review
+    recorded; §BC, which now names the passages the sweep deleted and did not move, one of them added to
+    `open-items-history.md` as written;
+  - in `open-items.md`: §Q's row on double reloads says "can be" where it stated a reading as the behaviour; §AJ's row
+    has the judgment on its trigger, which had fired on 2026-12-06 with none recorded.
+- **Accepted and closed, no reopen trigger** (the owner, 2026-12-14, on the recommendation in each):
+  - **§BI keeps its short list of the closed rulings** of the Tauri 2.13 triage, with the walk record as their home, as
+    approved on 2026-12-12.
+  - **Three sentences of instruction text stay as written,** each found open to two readings: `CLAUDE.md`'s "Records …
+    skip steps 2 and 3. Every other step applies", which does not say whether a request for a record is itself the go;
+    its step 7's "Don't offer a push or ask for one" beside the release exception, which asks once; and the smoke-walk
+    skill's "Commit the ticks and the walk record locally, as `CLAUDE.md` step 4 says", where step 4 also says to ask
+    first.
+  - **The 36 notes, left as recorded.** Those that state a limit: the release action's built `dist/` was not read, and a
+    re-run on a tag that has a release has not run with 3.0.5; the release skill's one go does not name its step 1's
+    merge of a Dependabot pull request, or what happens when commits land after the ask; the smoke note on v0.10.27's
+    update says "pass" where its walk record says "pass, with a gap"; §BH gives Node 24.22.3 for `main`'s CI where its
+    plan has it for #57's own run, and speaks of seven untaken notes where the plan's review record lists six; §BG gives
+    one of the three criteria of its plan's D1, all three met; §Q's row on double reloads leaves out that the Windows
+    reading was with `core.fsmonitor` on; in the 2.13 walk record the Linux line of row 4 does not name the key it
+    tested, and two notes say the `.deb` files are still in the VM's scratch folder where a later section says they are
+    gone; the intros of smoke groups CD and CE name the branch `tauri-2.13`, since deleted; a reading that an empty
+    `NSIS_PATH` sends the bundler to the working folder was in no record. The rest are pointers in archived records that
+    later moves made stale, wordings true of their day, and a few details not measured: a build time that may include
+    `npm ci`, a pause left out of the dry-run section, and two dates that may be local ones.
+- **Two reviews that ran and were not on record** (from the session's notes, not from a file in this repository): the
+  theme fix, `63d1ca6b`, had three change-review passes on its code before its commits were squashed (0 must-fix, 2
+  should-fix and 6 notes; then 0, 1 and 5; then 0, 0 and 4), closed on 2026-12-11, and one pass on its two
+  `src/README.md` entries (0, 0 and 2); the records of #58, #61 and #62, `d0b393f9`, had two passes, the last with no
+  findings.
+- Checks:
+  - a second pass read every fix: one should-fix, in a sentence that a first-pass finding had asked for and the code did
+    not bear out (the sentence was taken back and the finding withdrawn, which leaves 15), and two notes on wording,
+    taken;
+  - a third pass read those three and this section: one should-fix, a change the #52 bullet had left out, and six notes
+    on this section's wording, all taken;
+  - a fourth pass, on the #52 bullet and this section, found nothing.
+- **What the sweep could not check:** the reviewers had no git and no network, so hashes, CI run numbers and the
+  advisory's text were checked for consistency only; no raw report is left for the v0.10.27 update walk.
+- **Taken without a question and listed to the owner:** the first pass's four fixes in work records (the 2.0 s, the 2.13
+  walk record's opening and its triage intro, the plan's line on the dry run); what the second and third passes found;
+  and, on the owner's word of 2026-12-14 to take the recommendation on what was left, every fix and ruling above but the
+  UTC times and §BA's #52 bullet, which the owner ruled on one at a time.

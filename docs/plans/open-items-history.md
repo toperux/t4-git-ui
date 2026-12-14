@@ -174,3 +174,14 @@ reopen trigger — are in `open-items.md` §Q (since 2026-09-28); a row moved th
 - Sources this list replaces: `docs/archive/plans/2026-08-31-git-ui-v1-plan.md` › Known gaps (kept there as the v1
   record, not updated further), `docs/archive/reviews/2026-09-01-codebase-review.md` › Triage rows marked
   defer/later, README › Status / roadmap.
+
+## From `open-items.md`, the preamble's second paragraph, removed 2026-12-05, added here 2026-12-14
+
+The sweep of 2026-12-05 rewrote this paragraph in place and kept a shortened form of one sentence of it in the first
+section above. The paragraph as it stood:
+
+_Done, fixed, walked and closed rows live in `open-items-done.md` (split 2026-09-24), under the same section letters — a
+letter with nothing open left (§A, §D, §F, §G, §H, §I, §J, §K, §L, §M, §N, §O, §P, §T, §U, §W, §AB, §AC, §AD, §AG, §AI,
+§AR, §AS, §AU, §AZ) is only there. When a row here is done, move it there. Accepted limits with a reopen trigger are
+open, in §Q (since 2026-09-28); those with none are closed, in the done file; of §V's deferred rows, only the CRLF test
+flake and the GIO-modules row remain after the 2026-10-06 fix batch._
