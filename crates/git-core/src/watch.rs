@@ -391,10 +391,8 @@ mod tests {
         t.write("ignored/deep/y.txt", "y");
         std::fs::write(t.repo.path().join("index.lock"), b"").unwrap();
         std::fs::write(t.repo.path().join("objects/zz"), b"").unwrap();
-        assert!(
-            rx.recv_timeout(Duration::from_millis(600)).is_err(),
-            "unexpected change"
-        );
+        let got = rx.recv_timeout(Duration::from_millis(600));
+        assert!(got.is_err(), "unexpected change: {got:?}");
     }
 
     #[test]
