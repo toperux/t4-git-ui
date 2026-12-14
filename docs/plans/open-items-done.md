@@ -3420,6 +3420,12 @@ and its `react-resizable-panels` row, and §BI's first row). What is only reason
 - **Taken without a question and listed to the owner:** the order of the merges and the squash under Dependabot's
   titles, #61 and #62 with a short body naming what moved; the last five items of the walks' triage, on the owner's word
   for the rest.
+- **Three more watcher tests fail without saying what they received** — accepted and closed 2026-12-14, the owner.
+  `suppressed_drops_events_and_stop_is_clean` has no message on its first check (`crates/git-core/src/watch.rs:460`),
+  and the two tests on a write made during an operation (`:511` and `:528`) say only "our own write must not come back
+  as a change". None is failing. One of the two is the accepted limit in `open-items.md` §Q, which reopens if it fails
+  in CI. Not taken: making all three print the report they received, as `ignored_dir_and_lock_files_are_silent` now
+  does. *From the change review of that test's new message, and a reading of the file on 2026-12-14.*
 
 ## BK. Added 2026-12-14 — the review sweep before the release, closed
 
