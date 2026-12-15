@@ -1396,7 +1396,12 @@ deferred by the owner: the first on 2026-12-04 (D2 of the plan), the others at t
   (the owner's ruling): a soak on the Linux VM with core dumps kept. How, proposed here and not ruled: the same wheel
   runs for longer, on a build of the commit to be released, and a loss with a core goes to the owner. **Reopen**
   (proposed here; the ruling said "before the next release"): the next release's gate, or a report of a frozen window on
-  Linux.
+  Linux. **2026-12-14:** the soak ran before v0.10.28, on a release build of `5007e357` on the Linux VM: 850 runs of the
+  same wheel pattern in two hours, no loss, the same web process throughout, with cores kept by apport and proven first
+  (`docs/archive/walks/2026-12-14-linux-web-process-soak.md`). Not proof that the fault is gone: the loss of 2026-12-05
+  was on a debug build, and each wheel step here was sent and released, which that day's script may not have done. The
+  owner's "before the next release" is met, and v0.10.28 goes ahead. The row stays deferred, the owner, 2026-12-14.
+  **Reopen:** a report of a frozen window on Linux, or a web process lost in a walk.
 - **macOS: History rows are blank for a moment during very fast trackpad coasts.** By the owner's eye on the Mac (an M1
   Pro, macOS 26.7.1, debug builds, 100,000 commits): "the drawing of the commits were delayed while scrolling really
   really fast but they appear when slowed down or coming to a stop". The same on a build of `main` at `0be786e6`, before
