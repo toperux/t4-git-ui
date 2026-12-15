@@ -3348,6 +3348,8 @@ Tauri moved from 2.12.7 to 2.13.0 in one change, and the hold of 2026-12-04 is g
   runs had on macOS, where the CLI now installs in under 3 minutes against 6 to 7 before (this run's log shows no cache
   and a full build from source); the self-update from a copy built with 2.12, which the first release after this proves
   at its gate.
+  **2026-12-15:** that self-update has run: 0.10.27, built with Tauri 2.12.5, updated itself to 0.10.28 on Windows and
+  as the AppImage on Linux (`docs/archive/walks/2026-12-15-v0.10.28-update-walk.md`). The Mac was not walked.
 - **Taken without a question and listed to the owner:** the versions (the newest of each); the landing by a branch with
   no pull request; the dialog's floor; the row on building ssign and the CLI from source kept deferred, with its times
   (§AA).
@@ -3490,3 +3492,18 @@ open. What is only reasoned says so.
   walk record's opening and its triage intro, the plan's line on the dry run); what the second and third passes found;
   and, on the owner's word of 2026-12-14 to take the recommendation on what was left, every fix and ruling above but the
   UTC times and §BA's #52 bullet, which the owner ruled on one at a time.
+
+## BL. Added 2026-12-15 — the main window's place on a Windows update, closed
+
+- **After an in-app update on Windows the main window came back at the place and size of the last normal quit.** Found
+  by the walk of 0.10.27 to 0.10.28 (`docs/archive/walks/2026-12-15-v0.10.28-update-walk.md`): window-state writes its
+  file on `RunEvent::Exit`, and on Windows the updater ends the process without it. Fixed: on Windows the update now
+  writes that file just before the install, on the main thread and waiting two seconds at most (`save_main_frame`,
+  `src-tauri/src/commands/window.rs`). The plan: `docs/archive/plans/2026-12-15-update-window-state-plan.md`.
+- **Walked on Windows with a build of the fix** (`docs/archive/walks/2026-12-15-update-window-state-walk.md`): moved,
+  maximized, dragged during the update, and with two windows, all pass.
+- **Who gets it:** the copy that is replaced does the saving, so it first helps on the update from the release that
+  carries the fix to the one after it. An update from 0.10.28 or older still loses the place.
+- **Not walked:** a drag of the window's edge, a save that fails or runs into the two seconds, a second monitor, another
+  scaling, a minimized window. The freeze that the main thread avoids is reasoned from window-state's source and was
+  never produced.

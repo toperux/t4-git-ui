@@ -749,6 +749,11 @@ they stay clear._
       press it → `Downloading… N%` climbs and the bar **fills to match it** (it sweeps only while the
       total size is unknown), Esc does not close the dialog and Close is disabled → the app installs
       and restarts on the new version → the badge is gone
+- [x] **The window comes back in place**: move and resize the main window, then press **Update to <v>…** → after the
+      restart the window stands where it was, at the same size; maximized, it comes back maximized
+      Walked 2026-12-15 on Windows with a build of the fix that called itself 0.10.27, updating to the published
+      0.10.28: pass, dragged during the update and with two windows too
+      (`docs/archive/walks/2026-12-15-update-window-state-walk.md`).
 - [x] **Up to date**: on the current build, open Settings → the status line names this build **without**
       claiming anything (`T4 Git UI <v>`, no verdict) → **Check now** → `Checking…` → `T4 Git UI <v> is up
       to date`, and **Update to…** stays disabled reading `Up to date`
@@ -764,6 +769,9 @@ they stay clear._
       launch, The install and Up to date pass. The record also holds a process watch around the restart and a second
       start by hand, which handed over on Windows and, on Linux, only on a bus that outlives the app
       (`docs/archive/walks/2026-11-17-v0.10.27-update-walk.md`).
+      Re-walked 2026-12-15, 0.10.27 to 0.10.28, on Windows and as the published AppImage on Linux: Offered on launch,
+      The install and Up to date pass. On Windows the main window came back at an older place and size, the step *The
+      window comes back in place* (`docs/archive/walks/2026-12-15-v0.10.28-update-walk.md`).
 - [x] **The toggle governs the launch check only**: switch *Check for updates on launch* off, close
       and reopen the app → no badge, nothing asked → open Settings → **Check now** still answers;
       the setting survives a restart

@@ -1092,6 +1092,8 @@ record), each with a reopen trigger.
   (`docs/archive/walks/2026-11-14-v0.10.26-update-walk.md`), about 0.49 s and 0.55 s in two runs on 2026-11-17 on
   the update from 0.10.26 (`docs/archive/walks/2026-11-17-v0.10.27-update-walk.md`; the updater there is 2.14.1,
   whose source was not read for this row, and both runs showed the new inode and the staging directory as before).
+  About 1.16 s on 2026-12-15 on the update from 0.10.27 (`docs/archive/walks/2026-12-15-v0.10.28-update-walk.md`), with
+  the same updater, 2.14.1.
   A crash or power loss inside that window would leave a broken AppImage (reasoned, not tried).
   - **The mechanism, read in `tauri-plugin-updater`'s source, not run** (2.13.1, the updater at the gates, and
     2.14.0, the one in 0.10.25, do the same): the installed image is renamed into a `tauri_current_app` directory on
@@ -1262,6 +1264,11 @@ fixed (`open-items-done.md` §AX).
   remove them was not looked into, and the folders of older updates were not looked for. Deferred 2026-11-17 under
   the owner's 2026-10-21 rule. **Reopen:** the next work on the update path, or a report about disk space. *From
   `docs/archive/walks/2026-11-17-v0.10.27-update-walk.md`.*
+  **2026-12-15:** the update to 0.10.28 left one such folder again (6755176 bytes); the two folders named above were
+  gone by then, how is not known. Read in `tauri-plugin-updater` 2.14.1, `src/updater.rs`: the folder is kept on purpose
+  (`:1130-1138`), and the installer's file, which would be removed when its handle is dropped (`:1192`), stays because
+  the process ends directly (`:1050`). The first trigger fired with the fix for the main window's place; kept deferred,
+  the owner, 2026-12-15. **Reopen:** a report about disk space.
 - **On Linux a start-screen window opened at 800×600 is squeezed.** A second start of the app opens a start-screen
   window in the running copy; with the other window minimized it came up at 800×600, where the Start column's card
   titles wrap (*Open repository…* over two lines) and a horizontal scrollbar shows at the bottom. The size is from
