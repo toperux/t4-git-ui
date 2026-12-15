@@ -12,6 +12,7 @@ use tauri::{
     AppHandle, Emitter, LogicalPosition, LogicalSize, Manager, PhysicalPosition, State, WebviewUrl,
     WebviewWindowBuilder, Window,
 };
+use tauri_plugin_window_state::{AppHandleExt, StateFlags};
 
 use crate::AppState;
 
@@ -745,6 +746,33 @@ pub(crate) fn save_on_exit(app: &AppHandle) {
     let path = layout_file(app);
     persist(&mut layouts, &path, Instant::now());
     clear_mark(&mut layouts, &path);
+}
+
+/// What window-state keeps of `main`. Not `VISIBLE`: the window starts hidden,
+/// and restoring the flag would show it before its background is set.
+pub(crate) const WINDOW_STATE: StateFlags = StateFlags::all().difference(StateFlags::VISIBLE);
+
+/// How long the update waits for [`save_main_frame`].
+const SAVE_WAIT: Duration = Duration::from_secs(2);
+
+/// Writes window-state's file now, for the Windows update install: it ends the
+/// process without `RunEvent::Exit`, where the plugin saves. On the main thread,
+/// as the plugin's own save is: it holds the plugin's lock while it asks the
+/// window for its frame, and from another thread that deadlocks with a move or
+/// a resize being handled on the main one. A failure only costs the frame, so
+/// the wait is bounded: a stuck main thread must not hold the update back.
+pub(crate) async fn save_main_frame(app: &AppHandle) {
+    let (tx, rx) = std::sync::mpsc::channel();
+    let handle = app.clone();
+    let sent = app.run_on_main_thread(move || {
+        if let Err(e) = handle.save_window_state(WINDOW_STATE) {
+            tracing::warn!(error = %e, "could not save the window state");
+        }
+        let _ = tx.send(());
+    });
+    if sent.is_ok() {
+        let _ = tauri::async_runtime::spawn_blocking(move || rx.recv_timeout(SAVE_WAIT)).await;
+    }
 }
 
 /// What a close does to the state; `false` for a window with no entry in `open`.

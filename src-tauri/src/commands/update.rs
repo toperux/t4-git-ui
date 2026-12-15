@@ -207,7 +207,11 @@ pub async fn install_update(app: AppHandle, state: State<'_, AppState>) -> Resul
     // On Windows `install` ends the process itself, so `RunEvent::Exit` never
     // runs: the layout is written here (a window may have moved since the
     // last write), and the restore mark cleared — a restart into the new
-    // version must not look like a crash.
+    // version must not look like a crash. Window-state's file is written
+    // first, for the same reason.
+    if cfg!(windows) {
+        crate::commands::window::save_main_frame(&app).await;
+    }
     crate::commands::window::save_on_exit(&app);
     update
         .install(bytes)

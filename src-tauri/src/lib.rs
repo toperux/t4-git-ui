@@ -10,7 +10,6 @@ use std::sync::Mutex;
 
 use tauri::{AppHandle, Manager, RunEvent, WindowEvent};
 use tauri_plugin_store::StoreExt;
-use tauri_plugin_window_state::StateFlags;
 use tracing_subscriber::EnvFilter;
 
 /// Keeps the non-blocking file writer alive for the lifetime of the app.
@@ -185,7 +184,7 @@ pub fn run() {
         // leaving it where `spawn_window` put it.
         .plugin(
             tauri_plugin_window_state::Builder::new()
-                .with_state_flags(StateFlags::all() & !StateFlags::VISIBLE)
+                .with_state_flags(commands::window::WINDOW_STATE)
                 .with_filter(|label| label == "main")
                 .build(),
         )
