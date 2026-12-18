@@ -588,8 +588,10 @@ impl ProcessTree {
     pub(crate) fn kill(&self, child: &mut Child) {
         #[cfg(windows)]
         if let Some(job) = &self.job {
-            job.terminate();
-            return;
+            match job.terminate() {
+                Ok(()) => return,
+                Err(e) => tracing::warn!(error = %e, "failed to end the job; killing git itself"),
+            }
         }
         #[cfg(unix)]
         if let Some(pgid) = self.pgid {
@@ -624,7 +626,7 @@ mod job {
     /// breakaway — the MSYS runtime behind Git for Windows' `sh` (hooks,
     /// credential helpers) breaks away whenever the job allows it, which
     /// would leave those children alive after a cancel.
-    pub struct Job(HANDLE);
+    pub struct Job(pub(super) HANDLE);
 
     // SAFETY: a job handle is a kernel object usable from any thread.
     unsafe impl Send for Job {}
@@ -648,9 +650,12 @@ mod job {
             Ok(())
         }
 
-        pub fn terminate(&self) {
+        pub fn terminate(&self) -> io::Result<()> {
             // SAFETY: valid job handle; exit code 1 for every member.
-            unsafe { TerminateJobObject(self.0, 1) };
+            if unsafe { TerminateJobObject(self.0, 1) } == 0 {
+                return Err(io::Error::last_os_error());
+            }
+            Ok(())
         }
     }
 
@@ -1018,6 +1023,28 @@ mod tests {
             elapsed < Duration::from_millis(500),
             "cancel took {elapsed:?}"
         );
+    }
+
+    /// When Windows refuses to end the job, cancel still kills git itself. A
+    /// null handle is one `TerminateJobObject` refuses; `ping` stands in for git.
+    #[cfg(windows)]
+    #[tokio::test]
+    async fn a_job_that_cannot_be_ended_falls_back_to_killing_git() {
+        let tree = ProcessTree {
+            job: Some(job::Job(std::ptr::null_mut())),
+        };
+        let mut child = Command::from(host_command("ping"))
+            .args(["-n", "30", "127.0.0.1"])
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .kill_on_drop(true)
+            .spawn()
+            .expect("spawn ping");
+        tree.kill(&mut child);
+        tokio::time::timeout(Duration::from_secs(5), child.wait())
+            .await
+            .expect("ping still running 5 s after the kill")
+            .expect("wait");
     }
 
     /// git runs in its own session, so ssh can't open the terminal the app was
