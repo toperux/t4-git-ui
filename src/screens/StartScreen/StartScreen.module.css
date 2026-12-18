@@ -41,7 +41,8 @@
   width: 960px;
   max-width: 100%;
   display: grid;
-  grid-template-columns: 560px 1fr;
+  /* The recents give way first: below about 970px of window the cards keep the 320px their texts need. */
+  grid-template-columns: minmax(0, 560px) minmax(320px, 1fr);
   gap: 40px;
   align-items: start;
 }
@@ -111,6 +112,8 @@
 }
 .rowName {
   font-weight: var(--weight-medium);
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .rowPath {
   font-size: var(--text-xs);
