@@ -598,12 +598,6 @@ phases that accepted them; each origin keeps a pointer.
   by the change review, not seen; in each pair one op is local and fast (the tag create, the local tag delete, the
   remote add), so the bar mostly shows once rather than twice. The status bar's spinner does the same. Accepted
   2026-10-09 (the activity indicator triage). **Reopen:** someone notices the bar blinking.
-- **Windows: a failed job-object kill leaves Cancel doing nothing.** `ProcessTree::kill` calls `job.terminate()` and
-  returns without the `start_kill` fallback (`crates/git-core/src/cli/runner.rs:589-592`), and `terminate` ignores
-  `TerminateJobObject`'s result (`:651-653`): if it failed, Cancel wouldn't stop git, and the op would run on or hang.
-  The job is the app's own, created with full access (`:636`); never seen, reasoned from the code. Accepted 2026-10-09
-  (the runner exit paths triage, `docs/archive/plans/2026-10-09-runner-exit-paths-plan.md`). **Reopen:** a Cancel on
-  Windows that doesn't stop git.
 - **Linux / macOS: a group kill could reach a reused process-group id.** `ProcessTree::kill` sends `kill(-pgid,
   SIGKILL)` to git's group (`crates/git-core/src/cli/runner.rs:600`). Safe while git is unreaped or anything is left
   in its group; but a Cancel after git was reaped (the ≤5 s pipe drain) or the kill after a failed wait (on
@@ -1230,13 +1224,6 @@ Seen on the way in `docs/archive/walks/2026-10-30-deps-35-34-walk.md` and deferr
   2026-11-13 is not traced. The near case passed on the walk tree (row d of
   `docs/archive/walks/2026-12-05-deps-54-55-walk.md`; the comparison with `main` ran the far case only). No change to
   the row's trigger.
-- **The start screen's cards wrap at 800×600.** The window a second launch opens (Linux, the single-instance hand-off)
-  is 800×600, and there the START cards' text wraps over 2–3 lines ("Open repository…") and the Clone card's
-  Ctrl+Shift+O chip pokes out on the right. Cosmetic; seen once, on Linux. **Reopen:** the next start-screen or window
-  sizing work.
-  **2026-12-11:** on the Mac at 700 px wide, the window's least width, the cards' texts wrap over their boxes and a
-  horizontal scrollbar shows; the same on a build with Tauri 2.12.7
-  (`docs/archive/walks/2026-12-07-tauri-2.13-walk.md`). Added by the owner's ruling of 2026-12-10, same trigger.
 
 Added 2026-10-30 — from `docs/archive/plans/2026-10-30-tabs-dock-deferred-plan.md` (Plan C's P1-2, deferred in its
 triage):
@@ -1269,14 +1256,6 @@ fixed (`open-items-done.md` §AX).
   (`:1130-1138`), and the installer's file, which would be removed when its handle is dropped (`:1192`), stays because
   the process ends directly (`:1050`). The first trigger fired with the fix for the main window's place; kept deferred,
   the owner, 2026-12-15. **Reopen:** a report about disk space.
-- **On Linux a start-screen window opened at 800×600 is squeezed.** A second start of the app opens a start-screen
-  window in the running copy; with the other window minimized it came up at 800×600, where the Start column's card
-  titles wrap (*Open repository…* over two lines) and a horizontal scrollbar shows at the bottom. The size is from
-  the Linux VM's report; the wrap and the scrollbar were seen once, in a half-size screenshot, and not measured.
-  Read in the code, not walked: the new window takes its size from the window it cascades from, minimized windows
-  are skipped (`src-tauri/src/commands/window.rs`, `cascade_from` and the size lookup in `spawn`), and with none
-  left the builder's default size applies, so the same may happen on Windows. Deferred 2026-11-17 under the owner's
-  2026-10-21 rule. **Reopen:** the next start-screen layout work, or a report. *From the same record.*
 - **The Windows picker driver lives only in the VM's scratchpad** (`WM_SETTEXT` + `BM_CLICK`; `smoke-cdp.md:5-6`
   still lists pickers as hand-walked). Deferred 2026-11-11 under the owner's 2026-10-21 rule, and again on 2026-11-13
   (D3 of `docs/archive/plans/2026-11-12-deps-npm-group-plan.md`), when the frame recorder and the `cdp.mjs` options
@@ -1421,13 +1400,6 @@ deferred by the owner: the first on 2026-12-04 (D2 of the plan), the others at t
   the next walk on the Mac, the next History grid or virtualizer work, or a report. **2026-12-06:** `virtual-core` is at
   3.19.17 since #56, which does not touch the scroll hold (read, not run); the probe still compares a build with the
   hold and one with 3.19.11.
-- **A tab dragged straight across to a window beside it is not adopted.** On Windows, with two windows side by side at
-  the same height, a tab dragged level from one strip onto the other window does not move there: the release counts as a
-  reorder within its own strip, and nothing happens. With the target window moved down 300 px the same drop was adopted.
-  Read, not run under a debugger: the strip test at `useTabDrag.tsx:183`, which decides while the pointer moves whether
-  the drag is a reorder or a tear-off, checks the vertical band only, with no horizontal bound. Measured on the Windows
-  VM on the walk tree and on a build of `main` at `0be786e6`: the same, so it is not from #54 or #55. Deferred
-  2026-12-05 by the owner. **Reopen:** the next tab-drag work, or a report.
 - **The details pane's side column does not come back to its width after the window was narrow.** In History with a
   commit selected the pane has a layout for each width (`DetailsPane.tsx`): two columns, with a side column of 300 px by
   default, and a narrow one, with a file column of 220 px. Make the window narrow and wide again, and the side column is
@@ -1470,7 +1442,8 @@ neither came with the update.
   window-restore work, or a Wayland report.
 - **Accepted with a reopen trigger, in §Q:** *The GStreamer plugin in the `.deb` and the `.rpm` is never loaded*, and
   *An install of the `.rpm` has never been tested*.
-- **Added to a row of §AT:** *The start screen's cards wrap at 800×600*.
+- **Added to a row of §AT:** *The start screen's cards wrap at 800×600*. That row closed on 2026-12-18
+  (`open-items-done.md` §AT).
 
 ## Order
 

@@ -1029,6 +1029,13 @@ stays.
     `24e537c4`). Walked on the Linux VM on 2.5.5 (`docs/archive/walks/2026-11-11-deps-41-42-walk.md`, Linux row 4):
     with `DBUS_SESSION_BUS_ADDRESS=garbage` the app starts, a second start is a second process with its own window,
     and stderr has no panic. The set-but-empty variable was not walked again.
+- **Windows: a failed job-object kill leaves Cancel doing nothing.** `ProcessTree::kill` calls `job.terminate()` and
+  returns without the `start_kill` fallback (`crates/git-core/src/cli/runner.rs:589-592`), and `terminate` ignores
+  `TerminateJobObject`'s result (`:651-653`): if it failed, Cancel wouldn't stop git, and the op would run on or hang.
+  The job is the app's own, created with full access (`:636`); never seen, reasoned from the code. Accepted 2026-10-09
+  (the runner exit paths triage, `docs/archive/plans/2026-10-09-runner-exit-paths-plan.md`). **Reopen:** a Cancel on
+  Windows that doesn't stop git.
+  - **Closed 2026-12-18:** fixed: a refusal is logged and git is killed directly, with a test (§BM).
 
 ## R. Added 2026-09-29 — close-out Phase 2a's change review: the rows since closed
 
@@ -2264,6 +2271,14 @@ Moved from `open-items.md` §AO (AO1, AO5, AO6, AO7) and §AP (AP2). Plan:
       every check matched, and the installed exe's hash equals the released setup's.
   - Neither known flaky test failed on any run.
   - Plan: `docs/archive/plans/2026-10-23-deps-35-34-plan.md`.
+- **The start screen's cards wrap at 800×600.** The window a second launch opens (Linux, the single-instance hand-off)
+  is 800×600, and there the START cards' text wraps over 2–3 lines ("Open repository…") and the Clone card's
+  Ctrl+Shift+O chip pokes out on the right. Cosmetic; seen once, on Linux. **Reopen:** the next start-screen or window
+  sizing work.
+  **2026-12-11:** on the Mac at 700 px wide, the window's least width, the cards' texts wrap over their boxes and a
+  horizontal scrollbar shows; the same on a build with Tauri 2.12.7
+  (`docs/archive/walks/2026-12-07-tauri-2.13-walk.md`). Added by the owner's ruling of 2026-12-10, same trigger.
+  - **Closed 2026-12-18:** fixed with §AW's row on the same window: the Start cards keep 320 px (§BM).
 
 ## AU. Added 2026-10-30 — the remaining tab rows (Plan C): fixed, closed and accepted
 
@@ -2698,6 +2713,16 @@ branch: run 41032359500, green on three OS.
   - **What it leaves:** two deferred rows in `open-items.md` §AW (the installer left in `%TEMP%` on Windows, the
     squeezed 800×600 start-screen window on Linux), and new readings in §AF's row L1 (the new AppImage sat
     incomplete under its real name for about 0.5 s, against 0.1 s on 2026-11-14).
+- **On Linux a start-screen window opened at 800×600 is squeezed.** A second start of the app opens a start-screen
+  window in the running copy; with the other window minimized it came up at 800×600, where the Start column's card
+  titles wrap (*Open repository…* over two lines) and a horizontal scrollbar shows at the bottom. The size is from
+  the Linux VM's report; the wrap and the scrollbar were seen once, in a half-size screenshot, and not measured.
+  Read in the code, not walked: the new window takes its size from the window it cascades from, minimized windows
+  are skipped (`src-tauri/src/commands/window.rs`, `cascade_from` and the size lookup in `spawn`), and with none
+  left the builder's default size applies, so the same may happen on Windows. Deferred 2026-11-17 under the owner's
+  2026-10-21 rule. **Reopen:** the next start-screen layout work, or a report. *From the same record.*
+  - **Closed 2026-12-18:** fixed: at 800×600 the Start cards keep 320 px and nothing scrolls sideways (§BM). "The same
+    record" is `docs/archive/walks/2026-11-17-v0.10.27-update-walk.md`.
 
 ## AX. Added 2026-11-13 — the output dock's resize bar and the keyboard focus, closed
 
@@ -3142,6 +3167,15 @@ record: `docs/archive/walks/2026-12-05-deps-54-55-walk.md`. What stays open is i
 - **The branches:** GitHub removed #55's branch on its own. `deps-54-55` and #54's branch were deleted on 2026-12-06 on
   the owner's word, each after a lookup showed no open pull request behind it. The local walk worktree and its three
   branches are removed.
+- **A tab dragged straight across to a window beside it is not adopted.** On Windows, with two windows side by side at
+  the same height, a tab dragged level from one strip onto the other window does not move there: the release counts as a
+  reorder within its own strip, and nothing happens. With the target window moved down 300 px the same drop was adopted.
+  Read, not run under a debugger: the strip test at `useTabDrag.tsx:183`, which decides while the pointer moves whether
+  the drag is a reorder or a tear-off, checks the vertical band only, with no horizontal bound. Measured on the Windows
+  VM on the walk tree and on a build of `main` at `0be786e6`: the same, so it is not from #54 or #55. Deferred
+  2026-12-05 by the owner. **Reopen:** the next tab-drag work, or a report.
+  - **Closed 2026-12-18:** fixed: the tab comes out 24 px past the window's side, and the window beside it takes it
+    (§BM).
 
 ## BG. Added 2026-12-06 — the `notify` hold lifted, closed
 
@@ -3507,3 +3541,31 @@ open. What is only reasoned says so.
 - **Not walked:** a drag of the window's edge, a save that fails or runs into the two seconds, a second monitor, another
   scaling, a minimized window. The freeze that the main thread avoids is reasoned from window-state's source and was
   never produced.
+
+## BM. Added 2026-12-18 — three small fixes from the open rows, closed
+
+- **The start screen fits a small window.** Its recents column was fixed at 560 px, so at 800 px of window the Start
+  column had 152 px and at 700 px 42 px: the cards' texts wrapped, the shortcuts stood outside the cards and the page
+  scrolled sideways. Now the recents give way and the cards keep 320 px, and a long name in Recent is cut with an
+  ellipsis (`src/screens/StartScreen/StartScreen.module.css`). From 968 px of window on nothing changes.
+- **A tab dragged sideways out of its window comes out.** Level with the strip the drag stayed a reorder however far to
+  the side it went, so a window beside this one, at the same height, could not take the tab. Now the tab comes out 24 px
+  past the window's side (`src/screens/RepoWindow/useTabDrag.tsx`). The owner ruled on 2026-12-16 (D1 (a) of the plan)
+  that a release there over empty desktop opens a window of its own, on every system, as a release below the strip does.
+- **Cancel on Windows ends git itself when its job cannot be ended.** `ProcessTree::kill` returned after
+  `TerminateJobObject` whatever its result; now a refusal is logged and git is killed directly
+  (`crates/git-core/src/cli/runner.rs`). Never seen in use; a test with a job that cannot be ended covers it.
+- **Plan and walk:** `docs/archive/plans/2026-12-16-three-small-fixes-plan.md`;
+  `docs/archive/walks/2026-12-18-three-small-fixes-walk.md`, on the Windows VM and the Linux VM, every row a pass; smoke
+  group CF.
+- **Accepted and closed, the owner, 2026-12-18,** from the walks: the Windows VM ran on its real store folder, backed up
+  and restored identical; at 700 x 500 the start screen scrolls 13 to 22 px vertically, with its top in reach, and on
+  Linux the hint under the list wraps; the start screen drew dark on a new web view profile though the store held the
+  light theme, as the theme lives in the web view's own storage (reasoned); the Windows VM read its tauri-cli as 2.12.6
+  against the lock file's 2.13.0, not looked into; the Linux VM deleted by mistake the logs and screenshots it had kept
+  of the update walk of 2026-12-15, whose record stands. Not walked: macOS, a drag past the left side by a real pointer
+  (the unit test covers it), a window with exactly two tabs on Windows.
+- **From the change review, on the owner's word of 2026-12-18:** the comments that describe where a tab's drag stops
+  being a reorder now name the window's sides (`useTabDrag.tsx`, `TabStrip.tsx`, `src/README.md`).
+- **The four rows this closes** moved from `open-items.md` to this file's §Q, §AT, §AW and §BF, as they stood, each with
+  its closing note.

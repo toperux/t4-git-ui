@@ -4256,6 +4256,31 @@ the Windows VM over CDP, the Linux VM over WebDriver, the Mac by hand.
       Windows, and from the keys of *Move to new window* on the Mac, where the row was driven by script. It had the
       picked theme, and after a quit and a relaunch all three windows came back with it.)*
 
+## CF. The start screen in a small window; a tab dragged out sideways
+
+From `docs/archive/plans/2026-12-16-three-small-fixes-plan.md`; walk record
+`docs/archive/walks/2026-12-18-three-small-fixes-walk.md`. Step 2 needs Windows: only there can the app tell which
+window is under the pointer.
+
+- [x] 1. **The start screen fits**: the start screen at 800 × 600 and at the least window size → no horizontal
+      scrollbar, each Start card on its two lines with its shortcut inside, long names in Recent cut with an ellipsis
+
+      *(Walked 2026-12-18 on release builds of `d5058f57` with the three fixes, on the Windows VM over CDP and on the
+      Linux VM over WebDriver: pass on both. At 800 × 600 and at 700 × 500 the Start column is 320 px, each card's title
+      and hint are one line with the shortcut inside, and nothing overflows sideways; a name of about 60 characters is
+      cut with an ellipsis. Before the fix the Start column was 152 px and 42 px there.)*
+- [x] 2. **Across to a window beside it** ⌂: two windows side by side at the same height, a tab dragged level onto the
+      other → the caret shows there; release → the tab moves there (Windows)
+
+      *(Walked 2026-12-18 on the same build on the Windows VM, with the real pointer: pass. Released 151 px inside the
+      window beside it, the tab moved there, with the caret in its strip on the way.)*
+- [x] 3. **Out sideways**: a tab dragged level past the window's edge and released on the desktop → a window of its own;
+      with Escape instead → back in its slot; past the edge by a few pixels only → still a reorder
+
+      *(Walked 2026-12-18 on the same builds, with the real pointer on both VMs: pass on both. No ghost up to 24 px past
+      the edge on Windows and 20 px on Linux, a ghost from 28 px and 30 px; released 150 px out, a window of its own;
+      Escape put the tab back; 10 px past the edge stayed a reorder.)*
+
 ## Reporting
 
 As in the main doc: for anything that fails, note the group and bullet (`G2`), what you saw, and the
