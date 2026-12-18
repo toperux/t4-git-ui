@@ -9,8 +9,8 @@ import s from "./TabStrip.module.css";
 /** Pointer travel before a press on a tab becomes a drag. */
 const DRAG_THRESHOLD = 5;
 /**
- * Grace around the surface: inside it the strip still reorders and the handle has not been dragged
- * at all, past it the tab is coming out.
+ * Grace around the surface, and for the strip around the window's two sides too: inside it the strip
+ * still reorders and the handle has not been dragged at all, past it the tab is coming out.
  */
 const STRIP_SLACK = 24;
 /** Throttle for the cross-window hit test — one round trip to Rust per probe. */
@@ -53,7 +53,7 @@ type Pointer = Pick<PointerEvent, "clientX" | "clientY" | "screenX" | "screenY">
 export interface TabDragOptions {
   /** The element pointer capture goes on, and the moves come back to. */
   surface: RefObject<HTMLElement | null>;
-  /** The strip only: inside it (plus slack) a drag reorders instead of detaching. */
+  /** The strip only: level with it and between the window's sides (plus slack) a drag reorders instead of detaching. */
   reorder?: boolean;
   /** A press that never passed the threshold. */
   onClick?: (id: RepoId) => void;
@@ -84,7 +84,7 @@ export function insertionIndex(clientX: number): number {
  * Dragging a tab out of this window: pointer capture on `surface`, not HTML5 drag and drop, which
  * cannot cross a webview. Past the threshold a ghost follows the cursor and Rust says which window
  * is under it (`drag_over` / `drop_tab`); with `reorder` the drag stays a reorder while it is still
- * over the strip.
+ * level with the strip and inside the window.
  *
  * Shared by the strip and the toolbar's repository button, which is the handle for the active tab
  * in a window whose single tab hides the strip.
@@ -179,8 +179,12 @@ export function useTabDrag({ surface, reorder = false, onClick }: TabDragOptions
       document.documentElement.classList.add(DRAGGING);
     }
 
-    // The handle has no slots to shuffle: past its band the tab is already coming out.
-    const inStrip = reorder && !!r && e.clientY >= r.top - STRIP_SLACK && e.clientY <= r.bottom + STRIP_SLACK;
+    // The strip reorders while the pointer is level with it and between the window's sides — the window's, not
+    // the strip's: a window beside this one has its strip at the same height. The handle has no slots to
+    // shuffle, so past its band the tab is already coming out.
+    const inStrip =
+      reorder && !!r && e.clientY >= r.top - STRIP_SLACK && e.clientY <= r.bottom + STRIP_SLACK &&
+      e.clientX >= -STRIP_SLACK && e.clientX <= window.innerWidth + STRIP_SLACK;
     if (inStrip) {
       if (d.detached) {
         d.detached = false;

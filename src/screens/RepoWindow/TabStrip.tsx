@@ -43,8 +43,8 @@ export function listenTabDrags(): () => void {
  * already names it — and its repository button is the drag handle in that window (`useTabDrag`).
  *
  * Dragging a tab is pointer capture on the strip, not HTML5 drag and drop, which cannot cross a
- * webview: inside the strip it reorders, outside it a ghost follows the cursor and Rust says which
- * window is under it (`drag_over` / `drop_tab`).
+ * webview: level with the strip and inside the window it reorders, past that a ghost follows the cursor
+ * and Rust says which window is under it (`drag_over` / `drop_tab`).
  */
 export function TabStrip() {
   const tabs = useTabsStore((st) => st.tabs);

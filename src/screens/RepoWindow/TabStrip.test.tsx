@@ -104,6 +104,35 @@ describe("TabStrip", () => {
     expect(mocked.dragOver).toHaveBeenCalledWith(150, 250);
   });
 
+  it("level with the strip, past the window's side, the tab comes out too", async () => {
+    const { getAllByRole, getByRole, queryByText } = render(<TabStrip />);
+    const strip = getByRole("tablist");
+    await grab(getAllByRole("tab"), 0);
+
+    // jsdom's window is 1024 wide: 1040 is still within the 24px of slack, a reorder.
+    await move(strip, { clientX: 1040, clientY: 10 });
+    expect(queryByText("a", { selector: "div" })).toBeNull();
+    expect(mocked.dragOver).not.toHaveBeenCalled();
+
+    await move(strip, { clientX: 1100, clientY: 10 });
+    expect(queryByText("a", { selector: "div" })).toBeTruthy();
+    expect(mocked.dragOver).toHaveBeenCalledWith(1200, 60);
+
+    // Back over the strip it is a reorder again.
+    await move(strip, { clientX: 100, clientY: 10 });
+    expect(queryByText("a", { selector: "div" })).toBeNull();
+    expect(mocked.dragCancel).toHaveBeenCalled();
+    await act(async () => {
+      fireEvent.keyDown(window, { key: "Escape" });
+    });
+
+    // The left side, in a drag of its own: a second probe within PROBE_MS would be skipped.
+    await grab(getAllByRole("tab"), 0);
+    await move(strip, { clientX: -40, clientY: 10 });
+    expect(queryByText("a", { selector: "div" })).toBeTruthy();
+    expect(mocked.dragOver).toHaveBeenCalledWith(60, 60);
+  });
+
   it("a tab dropped on another window is closed here, one dropped nowhere stays", async () => {
     mocked.dropTab.mockResolvedValue("adopted");
     useCommitStore.setState({ summary: "wip" });

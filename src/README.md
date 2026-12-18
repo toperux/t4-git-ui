@@ -377,13 +377,13 @@ src/
                            that section as a 260px flyout holding `<Sidebar only={section} />` — which scrolls when the
                            section outgrows it — closed by Esc or a click outside; the toolbar's leftmost button is the only
                            collapse/expand control),
-                           TabStrip.tsx (shown above the toolbar with two tabs or more: repo name, path as the title, stale
-                           dot, ×, middle-click closes, + opens a repository, row menu Move to new window · Copy path · Close;
-                           pointer capture drags a tab (`useTabDrag`) — inside the strip it reorders, outside it a ghost follows
-                           the cursor and Rust says which window is under it: `drag_over` draws that window's caret, `drop_tab`
-                           hands the tab over or tears it off into a new one, with its carry (`tabCarry`); the same hook makes
-                           the toolbar's repository button a handle for the active tab, with no reorder phase, so the single
-                           tab of a window whose strip is hidden can still be dragged out),
+                           TabStrip.tsx (shown above the toolbar with two tabs or more: repo name, path as the title, stale dot,
+                           ×, middle-click closes, + opens a repository, row menu Move to new window · Copy path · Close;
+                           pointer capture drags a tab (`useTabDrag`) — level with the strip and inside the window it reorders,
+                           past that a ghost follows the cursor and Rust says which window is under it: `drag_over` draws that
+                           window's caret, `drop_tab` hands the tab over or tears it off into a new one, with its carry
+                           (`tabCarry`); the same hook makes the toolbar's repository button a handle for the active tab, with
+                           no reorder phase, so the single tab of a window whose strip is hidden can still be dragged out),
                            actions.ts (fetchDefault / checkout* / stash* / copyText / blameAt / refreshAll / switchRepo / pickAndOpenRepo /
                            closeTab / detachTab / quitApp / runGit, plus the banner aborts merge/rebase/cherryPick/revertAbort and
                            bisectMark(term, oid?) / bisectReset (a mark with no bisect running starts one first — decided in
