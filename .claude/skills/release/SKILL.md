@@ -12,10 +12,15 @@ code-signed; Linux is not.
 
 The user must ask for the release. Pushing `main` and pushing a tag are both outward
 actions, and a published release cannot be quietly withdrawn. A request naming a version
-("release v0.1.4") starts the release for that version only. Ask once, before the push of
-`main`, and list the commits that push carries. That go covers the tag too: push it when
-the CI run of that push is green on all three OS, without asking again. If CI is red, stop
-and report. Nothing else is authorised.
+("release v0.1.4") starts the release for that version only. Run step 1, then ask once,
+before the bump commit, and list the commits the push of `main` will carry. That one go
+covers the rest of the release: the bump commit, the push of `main`, the tag once the CI
+run of that push is green on all three OS, the approval of the run's `signing` deployment
+by API, and the checks of the assets and the notes. Do not ask again between those steps.
+Stop and report only when something is not as this skill says: a red gate or CI leg, a
+failed or stuck job, a missing asset. What step 1 finds (a hold whose trigger has fired, an
+open alert or pull request) goes to the owner before the one question. Nothing else is
+authorised.
 
 ## Where the version lives
 
@@ -142,7 +147,9 @@ carries no version.
 
 5. **Approve the run, then watch it.** **Every Release run waits for approval**, a tag's and a
    dispatch's alike: the `build` legs use the `signing` environment and do not start until the
-   owner approves under *Actions › the run › Review deployments*, or by API on the owner's word:
+   deployment is approved. For a tag's run, approve it by API as soon as it waits: the release's
+   go covers it. A dispatch's run is approved on the owner's word, or by the owner under
+   *Actions › the run › Review deployments*:
 
    ```sh
    R=toperux/t4-git-ui

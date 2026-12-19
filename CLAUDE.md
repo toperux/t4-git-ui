@@ -34,8 +34,8 @@ approved skip steps 2 and 3. Every other step applies.
      the branch.
    - **Never push, open a PR, tag or release on your own.** Each needs the owner's word at that moment; a go on the
      task is not that word. Don't offer a push or ask for one: say how many commits are unpushed, and wait. The one
-     exception is a release (the release skill): it asks once before its push of `main`, and that go also covers its
-     tag, pushed once CI is green.
+     exception is a release (the release skill): it asks once, and that go covers its bump commit, its push of `main`,
+     its tag once CI is green, and the approval of its signing gate.
 
 ## Decisions
 
