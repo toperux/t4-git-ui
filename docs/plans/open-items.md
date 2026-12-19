@@ -1445,6 +1445,16 @@ neither came with the update.
 - **Added to a row of §AT:** *The start screen's cards wrap at 800×600*. That row closed on 2026-12-18
   (`open-items-done.md` §AT).
 
+## BN. Added 2026-12-19 — Dependabot #63, #64 and #65
+
+- **#63 (`softprops/action-gh-release` 3.0.6), #64 (the cargo group, 4 updates) and #65 (the npm group, 10 updates) wait
+  for their plan.** Opened 2026-12-17 and read on 2026-12-18 (`docs/plans/2026-12-18-deps-63-64-65-plan.md`). #64 brings
+  Tauri 2.13.1, with which an in-app update on Windows waits for the main thread once more, without a limit. #65 brings
+  the Tauri CLI 2.13.1, whose bundler has a changed installer script, and needs the release workflow's CLI pin moved.
+  #63 changes the step that publishes a release. #64's CI is red on macOS (a watcher test) and #65's on Linux (the pin
+  check). Deferred 2026-12-19 by the owner, past v0.10.29, which ships without them (D1 (a) of the plan). **Reopen:**
+  the plan's go.
+
 ## Order
 
 For the rows that were open on 2026-09-26, the order is set by `docs/plans/2026-09-26-close-out-plan.md` (phases 0–6).
