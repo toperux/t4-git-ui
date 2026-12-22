@@ -297,8 +297,30 @@ mod tests {
             let _ = tx.send(c);
         })
         .expect("watcher");
-        // Let the OS watch settle (Windows reports late directory-mtime
-        // events for the setup commit) before producing events.
+        // The setup's events can come late, on macOS later than a quiet window
+        // covers (CI: the commit's ref write, after this function's 500 ms had
+        // passed). The OS is taken to report events in the order they were
+        // made, and `TempRepo::commit` writes its files, then the index, then
+        // its refs. So: the index written again, awaited as `Index`, after
+        // which no workdir event of the commit is still to come (nothing before
+        // the commit touches the index); then a marker in the workdir, whose
+        // `Workdir` report is then its own (a late Windows event on a committed
+        // file or on a directory aside) and comes after everything the setup
+        // made.
+        let await_kind = |kind: ChangeKind| loop {
+            let c = rx
+                .recv_timeout(Duration::from_secs(10))
+                .unwrap_or_else(|_| panic!("no {kind:?} report for the marker"));
+            if c.kinds.contains(&kind) {
+                break;
+            }
+        };
+        let index = t.repo.path().join("index");
+        std::fs::write(&index, std::fs::read(&index).unwrap()).unwrap();
+        await_kind(ChangeKind::Index);
+        t.write("watch-sync", "");
+        await_kind(ChangeKind::Workdir);
+        // The markers' own stragglers.
         while rx.recv_timeout(Duration::from_millis(500)).is_ok() {}
         (w, rx)
     }
@@ -322,10 +344,10 @@ mod tests {
         kinds
     }
 
-    /// Without `Refs`: on a loaded macOS runner FSEvents can deliver the setup
-    /// commit's ref write after `start`'s quiet window (CI, 2026-09-12 and
-    /// -14), where it lands in a workdir test's window. Ref classification is
-    /// `commit_reports_refs_and_index`'s to check.
+    /// Without `Refs`: a second guard behind `start`'s markers. On a loaded
+    /// macOS runner FSEvents has delivered the setup commit's ref write late
+    /// (CI, 2026-09-12 and -14), into a workdir test's window. Ref
+    /// classification is `commit_reports_refs_and_index`'s to check.
     fn without_setup_refs(mut kinds: Vec<ChangeKind>) -> Vec<ChangeKind> {
         kinds.retain(|k| *k != ChangeKind::Refs);
         kinds
@@ -457,7 +479,8 @@ mod tests {
         let (w, rx) = start(&t);
         w.set_suppressed(true, &[]);
         t.write("a.txt", "b");
-        assert!(rx.recv_timeout(Duration::from_millis(600)).is_err());
+        let got = rx.recv_timeout(Duration::from_millis(600));
+        assert!(got.is_err(), "unexpected change: {got:?}");
         w.set_suppressed(false, &[ChangeKind::Workdir]);
         std::thread::sleep(SUPPRESS_GRACE);
         t.write("a.txt", "c");
