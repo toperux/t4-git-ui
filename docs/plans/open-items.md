@@ -1453,7 +1453,10 @@ neither came with the update.
   the Tauri CLI 2.13.1, whose bundler has a changed installer script, and needs the release workflow's CLI pin moved.
   #63 changes the step that publishes a release. #64's CI is red on macOS (a watcher test) and #65's on Linux (the pin
   check). Deferred 2026-12-19 by the owner, past v0.10.29, which ships without them (D1 (a) of the plan). **Reopen:**
-  the plan's go.
+  the plan's go. **2026-12-22:** Dependabot closed #64 and #65 on 2026-12-19, minutes after v0.10.29's push, and opened
+  #66 (the cargo group, now 6 updates) and #67 (the npm group, now 11 updates) in their place; #63 is unchanged. #66's
+  CI is green on three systems; #67's is red on Linux at the pin check, as #65's was. The plan covers #63, #66 and #67,
+  and its decisions are ruled. Same reopen trigger.
 
 ## Order
 
