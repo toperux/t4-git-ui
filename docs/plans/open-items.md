@@ -46,9 +46,10 @@ Custom titlebar (revisited in M6, native kept) · i18n · plugins.
   2026-09-28 (close-out Phase 2a decision).
 
 ## E. Added 2026-09-10 — dated decisions
-- **`ubuntu-22.04` retirement — dated, and cross-repo.** **Parked until 2026-12-23** (user,
-  2026-09-24): do not offer it before three months ahead of the first brownout. Deprecated from **2026-09-17**,
-  brownouts 2027-03-23 / -03-30 / -04-06 / -04-13, unsupported 2027-04-17 (`actions/runner-images#14254`).
+- **`ubuntu-22.04` retirement — dated, and cross-repo.** **Parked until 2027-02-01** (the owner,
+  2026-12-23): a plan for the replacement is queued and starts then; do not offer it before. Deprecated from
+  **2026-09-17**, brownouts 2027-03-23 / -03-30 / -04-06 / -04-13, unsupported 2027-04-17
+  (`actions/runner-images#14254`; dates checked 2026-12-23).
   `release.yml` builds Linux on it deliberately, for the glibc floor the `.deb` links against.
   `checks.yml` pins it only to match that matrix — it bundles nothing, it builds and tests, so the
   glibc reason never applied there; its comment claimed it anyway until corrected on 2026-09-11.
