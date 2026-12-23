@@ -154,10 +154,6 @@ phases that accepted them; each origin keeps a pointer.
   repositories already walk once. Closed 2026-09-11, will not fix. **Do not re-offer** unless the trigger fires.
   **Reopen:** the walker learns to add the working-tree column without restarting. *From the done file §I (the
   reasoning is in its §E).*
-- **Dependabot's `glib` 0.18 alert, dismissed.** Unsound `VariantStrIter`, fixed in 0.20; reached through Tauri's gtk
-  0.18 pin (`tauri → muda → gtk → atk → glib`), Linux builds only, an API this app never calls. Dismissed
-  2026-09-10. **Reopen:** Tauri's pin starts carrying something this app does call (worth a look at each Tauri
-  bump). *From the done file §B.*
 - **A ref or remote dialog closes, and its input is lost, when its op is refused.** These dialogs call `onClose()`
   before `runOp` (e.g. `src/screens/RepoWindow/dialogs/RefDialogs.tsx:243-244`, `RemoteDialogs.tsx:29-30`); if another
   operation is running, `runOp` refuses with *Operation in progress* (`src/store/opsStore.ts:227-229`) after the dialog
@@ -217,6 +213,8 @@ phases that accepted them; each origin keeps a pointer.
   `docs/archive/walks/2026-12-05-deps-54-55-walk.md`). The row stands for the next upgrade. **2026-12-12:** the trigger
   fired again with #62 (4.27.0 → 4.27.2), and BH 10 was re-walked on the Windows VM: pass (row a4 of
   `docs/archive/walks/2026-12-12-deps-58-61-62-walk.md`). The row stands for the next upgrade.
+  **2026-12-22:** the trigger fired again with #67 (4.27.2 → 4.27.4), and BH 10 was re-walked on the Windows VM: pass
+  (row a4 of `docs/archive/walks/2026-12-22-deps-63-66-67-walk.md`). The row stands for the next upgrade.
 - **A Flatpak or snap build would need its own way to start host programs.** The 0.10.14 scrub (`host_command`)
   handles an AppImage's environment only; inside a Flatpak or snap sandbox a host program is reached through
   `flatpak-spawn --host` or not at all. None is planned. Accepted 2026-09-29. **Reopen:** a Flatpak or snap build is
@@ -281,6 +279,14 @@ phases that accepted them; each origin keeps a pointer.
   `docs/archive/plans/2026-12-07-tauri-2.13-plan.md`), with a check added to *Bundle and sign*: on Windows it fails if
   `makensis` is on `PATH` or `NSIS_PATH` is not empty. Dry run 48867496491's Windows leg passed the check and made
   exactly two downloads, `nsis-3.13.zip` and `nsis_tauri_utils.zip` v0.6.1. Same reopen trigger.
+  **2026-12-22:** bundler 2.11.1 (tauri-cli 2.13.1, #67) changes `nsis/mod.rs` in its tests only, so the two downloads
+  keep their addresses and hashes and the trigger does not fire (read by a reader agent;
+  `docs/archive/plans/2026-12-18-deps-63-64-65-plan.md`). Dry run 51130926333's Windows leg made the same two downloads,
+  `nsis-3.13.zip` and `nsis_tauri_utils.zip` v0.6.1. Since 2.11.1 the Linux GStreamer plugin is also carried inside the
+  bundler, and the workflow's pin and fetch of it were removed (D5 (a) of that plan; four pinned tools remain). The dry
+  run's `.deb` and `.rpm` each hold the plugin with the sha256 the removed pin had
+  (`docs/archive/walks/2026-12-22-deps-63-66-67-walk.md`, *The merges and the dry run*). No re-acceptance. Same reopen
+  trigger.
   **Reopen:** a bundler change moves either fetch or adds a Windows download, or a toolchain release breaks the build.
   *From Phase 1b's change review (`docs/archive/plans/2026-09-30-phase-1b-plan.md`, "Not in this phase").*
 - **On Linux and macOS a tool open holds the repository's git2 lock ~300 ms.** Detecting an early-failing custom
@@ -636,6 +642,20 @@ phases that accepted them; each origin keeps a pointer.
   not proven. Accepted again by the owner on 2026-12-12 (D1 (b) of
   `docs/archive/plans/2026-12-12-deps-58-61-62-plan.md`), with one change to the test: its failure message now prints
   the report it received. The row stands for the next failure, whose message says what arrived.
+  **2026-12-22:** the trigger fired: the test failed a third time on macOS CI, on the walk branch of #63, #66 and #67
+  (run 50971333649, attempt 1), and passed on the re-run. Its message: `unexpected change: Ok(RepoChange { kinds:
+  [Refs], rescan: false })`. By `classify` none of the four files the test writes can give `Refs`, while the setup's
+  writes under the git directory can, so a report of the setup arrived after the helper's quiet wait had ended. The same
+  cause was recorded in September for two other watcher tests (`open-items-done.md` §H). The owner ruled to fix the
+  helper and keep the print: the helper the watcher tests start through now waits for two markers (the index written
+  again, then a file in the workdir) before its quiet wait (`46caf6a0`). The fix cannot be proven: a loop on the Mac
+  passed 200 of 200 runs (on the patch before two comment amends), and unpatched 50 of 50 passed too, so it shows that
+  nothing else broke, not that the fault is gone (`docs/archive/plans/2026-12-18-deps-63-64-65-plan.md`, *The watcher
+  helper* and *Review record*). The row stands. **Reopen:** it fails again.
+- **The watch test `suppressed_drops_events_and_stop_is_clean` failed once on macOS CI.** It failed on 2026-12-17 on
+  #64's run (50052054415) with no message, so what arrived is not known. Accepted by the owner, 2026-12-22 (D2 (b) of
+  `docs/archive/plans/2026-12-18-deps-63-64-65-plan.md`). Since `46caf6a0` it prints the report it received, and it
+  starts through the helper that waits for markers. **Reopen:** it fails again in CI.
 - **The watch test `a_write_made_during_the_op_stays_dropped_after_unsuppressing` failed once on a Mac under load.** In
   1 of 160 runs of the crate's test binary, four at once, on 2026-12-12, with "our own write must not come back as a
   change". The run's log was deleted with the rest of that run, so what arrived was not read. It is not known to have
@@ -668,6 +688,10 @@ phases that accepted them; each origin keeps a pointer.
   walk was Windows only. Accepted by the owner, 2026-10-18 (T1, D5 (a) of
   `docs/archive/plans/2026-10-17-diff-scroll-anchor-plan.md`). **Reopen:** a Linux report of the diff jumping or
   blanking on a reload, or the next Linux walk of the diff viewer.
+  **2026-12-23:** the Linux walk of 2026-12-22 scrolled a diff to its end by wheel and by keys (row i of
+  `docs/archive/walks/2026-12-22-deps-63-66-67-walk.md`) but did not reload one, so the anchor is still unmeasured on
+  WebKitGTK. **To do** (the owner, 2026-12-23): walk it on the Linux VM, on the builds and fixtures it kept from that
+  walk, as its own task after this round.
 - **A same-row-count reload near the end of a file can land short.** The anchor's clamp reads the body's old height,
   before `measure()` (`DiffBody`'s layout effect), so a reload that keeps the row count but changes the heights can stop
   short of the anchored offset near the end. Reasoned, not seen. Accepted by the owner, 2026-10-18 (T2, the scroll
@@ -688,6 +712,10 @@ phases that accepted them; each origin keeps a pointer.
   (D4 (a) and the triage of `docs/archive/plans/2026-10-18-diff-viewer-deferred-plan.md`).
   **Reopen:** a Linux or macOS report about the view switch, the bar, Escape or the whitespace default, or the next
   Linux or macOS walk of the diff viewer.
+  **2026-12-23:** the walks of 2026-12-22 scrolled a diff on the Linux VM (row i) and coasted one on the Mac
+  (`docs/archive/walks/2026-12-22-deps-63-66-67-walk.md`), and walked none of the four things this row names. **To do**
+  (the owner, 2026-12-23): walk them on the Linux VM, on the builds and fixtures it kept from that walk, as its own task
+  after this round. macOS stays unwalked: the Mac has no scripted page.
 - **A tab moved to another window can still be lost, or lose what it carries, in a few narrow cases.** The hand-over
   carries the tab's draft, filter, selection, view and grid top row
   (`docs/archive/plans/2026-10-21-tabs-grid-deferred-plan.md`, Design 2), but:
@@ -760,6 +788,9 @@ phases that accepted them; each origin keeps a pointer.
   (a) of `docs/archive/plans/2026-11-10-deps-41-42-plan.md`). Not taken: releasing the lock early on every exit, which
   is 2.5.4's order with its `layout.json` race. **Reopen:** a start that opens nothing, reported by a user or seen in a
   walk outside a timing row; or a report of a hidden leftover process, or of an installer that failed to start.
+  **2026-12-22:** two triggers fired in the walk of #63, #66 and #67, *a start that opens nothing* and *a report of a
+  hidden leftover process*: on Windows, after a script told both windows to close at once, the process stayed alive with
+  no window and a later start opened nothing. It has its own row in §BO. The row stands.
   - **Timed on the Linux VM** (a debug build; `docs/archive/walks/2026-11-11-deps-41-42-walk.md`, Linux row 3): a
     start 0, 5, 20, 50 and 200 ms after Ctrl+Q, 5 rounds each. In 25 of 25 the new copy came up with a window, and
     the old one was gone 26–51 ms after the new start, so the window was not hit once. Why the old copy wins is
@@ -899,6 +930,16 @@ phases that accepted them; each origin keeps a pointer.
   the frontend's 100 ms delay before a status refresh (`STATUS_DEBOUNCE_MS`) should have merged the pair. A fix would
   hand the two batches on as one. **Reopen:** doubled refresh cost noticed on a large repository. *From
   `docs/archive/plans/2026-12-06-notify-9-plan.md` and `docs/archive/walks/2026-12-06-notify-9-walk.md`.*
+- **An in-app update on Windows waits for the main thread without a limit.** Since Tauri 2.13.1 (#66) the cleanup before
+  exit queues a task on the main thread and waits for it, and the updater runs that cleanup before it starts the
+  installer. A user would see this if the main thread were stuck: the download reaches 100 % and the window stays on
+  screen and does not answer until the main thread is free; if it never is, the old copy has to be ended by hand and the
+  update is not installed. Reasoned from `tauri` 2.13.1 (`src/app.rs:1260-1268`) and `tauri-plugin-updater` 2.14.1; the
+  stuck case was not seen and cannot be produced in a walk. In the walk's four update runs on the Windows VM the old app
+  was gone 0.66, 0.76, 0.70 and 1.45 s after 100 % (`docs/archive/walks/2026-12-22-deps-63-66-67-walk.md`, *The update's
+  exit (Tauri 2.13.1)*). Accepted by the owner, 2026-12-22 (D6 (a) of
+  `docs/archive/plans/2026-12-18-deps-63-64-65-plan.md`). **Reopen:** an update that leaves the app hung at 100 %, in a
+  walk or a report, or an upstream release that bounds the wait.
 
 ## S. Added 2026-09-29 — v0.10.13's AppImage release walk
 
@@ -974,6 +1015,14 @@ review's triage and the walk of smoke group BL (`docs/archive/walks/2026-10-03-g
   debug symbols weren't installed. Next time: `sysctl kernel.yama.ptrace_scope=0` and gdb on the web process before
   the quit, or systemd-coredump (or a larger apport limit), plus `libwebkit2gtk-4.1-0-dbgsym` (or debuginfod).
   **Reopen:** a second sighting or a crash report.
+  **2026-12-22:** the trigger fired: a second sighting, on the Linux VM, on the control build (`origin/main`
+  `9474d915`): `WebKitWebProcess` died with SIGSEGV (WebKitGTK 2.52.6) after the app was closed by ×. The times,
+  corrected: apport was called about 2.4 s after the × and about 1.5 s after the app had exited (the first reading,
+  about 1 s after the close, was wrong). That points to teardown, but with no stack it is not shown. The crash file was
+  read: no core again, because apport dropped it ("core dump exceeded 3601 MiB"), so the crash site cannot be told. Not
+  repeated in any later exit (`docs/archive/walks/2026-12-22-deps-63-66-67-walk.md`, *The crash file on Linux*). The
+  owner ruled that the row stays open; a third sighting needs a larger core limit or `systemd-coredump` set up before
+  the quit to give a stack. **Reopen:** another sighting, or a crash report.
 
 ## Y. Added 2026-10-04 — close-out Phase 4 Stage B
 
@@ -1051,6 +1100,9 @@ fixes"), with its reopen trigger.
   `docs/archive/plans/2026-12-07-tauri-2.13-plan.md`, taken as obvious and listed to the owner). Re-measured on dry
   run 48867496491 (tauri-cli 2.13.0): 8 m 17 s on Windows, 2 m 58 s on macOS, 6 m 39 s on Linux, ssign 2 m 27 s. Why
   macOS took under half its earlier times was not looked into.
+  **2026-12-22:** the pin to 2.13.1 (#67) fired the trigger again, and it stays deferred (taken as obvious in
+  `docs/archive/plans/2026-12-18-deps-63-64-65-plan.md`, and listed to the owner). Re-measured on dry run 51130926333
+  (tauri-cli 2.13.1): 10 m 57 s on Windows, 8 m 15 s on macOS, 4 m 10 s on Linux, ssign 2 m 52 s.
 
 ## AE. Added 2026-10-06 — the fix batch
 
@@ -1208,6 +1260,8 @@ From `docs/archive/plans/2026-10-23-deps-35-34-plan.md`; the closed rows are in 
   `resizeItem`, which the app does not reach (read, not run). The trigger does not fire (E of
   `docs/archive/plans/2026-12-06-deps-56-57-plan.md`, taken as obvious and listed to the owner). This move was not
   walked (D1 (a) of that plan, the owner). No change to the row.
+  **2026-12-22:** #67 moved virtual-core to 3.21.1. The rect observer's built code is the same as in 3.19.17 (read by a
+  reader agent; `docs/archive/plans/2026-12-18-deps-63-64-65-plan.md`). No change to the row.
 
 Seen on the way in `docs/archive/walks/2026-10-30-deps-35-34-walk.md` and deferred in the triage (2026-10-30):
 
@@ -1224,6 +1278,9 @@ Seen on the way in `docs/archive/walks/2026-10-30-deps-35-34-walk.md` and deferr
   2026-11-13 is not traced. The near case passed on the walk tree (row d of
   `docs/archive/walks/2026-12-05-deps-54-55-walk.md`; the comparison with `main` ran the far case only). No change to
   the row's trigger.
+  **2026-12-22:** seen again on the Windows VM on the walk tree of #63, #66 and #67: after a wheel scroll to 6499 the
+  focus was on `body` and ↓ scrolled 0 px; the near case passed (row d of
+  `docs/archive/walks/2026-12-22-deps-63-66-67-walk.md`). No change to the row.
 
 Added 2026-10-30 — from `docs/archive/plans/2026-10-30-tabs-dock-deferred-plan.md` (Plan C's P1-2, deferred in its
 triage):
@@ -1256,11 +1313,19 @@ fixed (`open-items-done.md` §AX).
   (`:1130-1138`), and the installer's file, which would be removed when its handle is dropped (`:1192`), stays because
   the process ends directly (`:1050`). The first trigger fired with the fix for the main window's place; kept deferred,
   the owner, 2026-12-15. **Reopen:** a report about disk space.
+  **2026-12-22:** the walk's four updates left four more such folders, and the Windows VM removed all nine in its
+  cleanup, the five from 2026-12-15 and the four from this day (`docs/archive/walks/2026-12-22-deps-63-66-67-walk.md`,
+  *Cleanup*). The trigger did not fire. Same reopen trigger.
 - **The Windows picker driver lives only in the VM's scratchpad** (`WM_SETTEXT` + `BM_CLICK`; `smoke-cdp.md:5-6`
   still lists pickers as hand-walked). Deferred 2026-11-11 under the owner's 2026-10-21 rule, and again on 2026-11-13
   (D3 of `docs/archive/plans/2026-11-12-deps-npm-group-plan.md`), when the frame recorder and the `cdp.mjs` options
   that were deferred with it came into `docs/smoke/` (`open-items-done.md` §AW). **Reopen:** the next walk that needs
   a Windows picker: bring it into `docs/smoke/` then.
+  **2026-12-23:** the trigger fired, and had fired once before unnoticed: the Windows VM used the folder picker in the
+  walks of 2026-12-07 (`docs/archive/walks/2026-12-07-tauri-2.13-walk.md`, *The Windows VM*) and of 2026-12-22
+  (`docs/archive/walks/2026-12-22-deps-63-66-67-walk.md`, CD 3, where the first try sent the path to the wrong control).
+  The driver is still not in `docs/smoke/`. **To do** (the owner, 2026-12-23): bring it in, as its own task after this
+  round.
 - **A timer left behind under fake timers stops `jsdom`'s focus check and `requestAnimationFrame` for the rest of a test
   file.** Since 31.0.0 both run from one interval that `jsdom` starts with the global `setInterval`. If it is created
   while `vitest`'s fake timers are on and never advanced, `jsdom` still counts it as running after `vi.useRealTimers()`,
@@ -1269,6 +1334,12 @@ fixed (`open-items-done.md` §AX).
   test file today has later tests that need either (read). Deferred 2026-11-12 under the owner's 2026-10-21 rule.
   **Reopen:** a test that waits for `requestAnimationFrame`, or for `jsdom` to move the focus, after fake timers in the
   same file, and hangs or fails.
+  **2026-12-22:** #67 moved `jsdom` to 31.3.0, and the mechanism changed. Read in its
+  `lib/jsdom/browser/RenderingScheduler.js`, a new file: one shared timeout of 1000/60 ms is held in a field, no new one
+  is started while the field is set, and it is cleared when it fires, or when nothing is pending. So by reading, a timer
+  made under fake timers and never advanced still blocks a new one while anything is pending on it; the row's wording
+  (one interval, the global `setInterval`, `Window.js`) describes 31.0.x. Not run; whether `vitest`'s fake timers
+  replace the timer `jsdom` uses was not checked. Same reopen trigger.
 
 ## AX. Added 2026-11-13 — the output dock's resize bar and the keyboard focus
 
@@ -1388,6 +1459,10 @@ deferred by the owner: the first on 2026-12-04 (D2 of the plan), the others at t
   was on a debug build, and each wheel step here was sent and released, which that day's script may not have done. The
   owner's "before the next release" is met, and v0.10.28 goes ahead. The row stays deferred, the owner, 2026-12-14.
   **Reopen:** a report of a frozen window on Linux, or a web process lost in a walk.
+  **2026-12-23:** in the walk of 2026-12-22 a web process died on the Linux VM, but after its app had exited (a crash on
+  quit, on the control build), not during a session; it is recorded on the row *A WebKitGTK web-process abort on quit,
+  seen once* (`docs/archive/walks/2026-12-22-deps-63-66-67-walk.md`, *The crash file on Linux*). Not counted as this
+  row's trigger, the owner, 2026-12-23. Same reopen trigger.
 - **macOS: History rows are blank for a moment during very fast trackpad coasts.** By the owner's eye on the Mac (an M1
   Pro, macOS 26.7.1, debug builds, 100,000 commits): "the drawing of the commits were delayed while scrolling really
   really fast but they appear when slowed down or coming to a stop". The same on a build of `main` at `0be786e6`, before
@@ -1400,6 +1475,17 @@ deferred by the owner: the first on 2026-12-04 (D2 of the plan), the others at t
   the next walk on the Mac, the next History grid or virtualizer work, or a report. **2026-12-06:** `virtual-core` is at
   3.19.17 since #56, which does not touch the scroll hold (read, not run); the probe still compares a build with the
   hold and one with 3.19.11.
+  **2026-12-22:** #67 moved `virtual-core` to 3.21.1, and the trigger *the next walk on the Mac* fired. The Mac walk
+  coasted History by eye on both builds (the walk tree, and a build of `origin/main` with 3.19.17 as the control). Both
+  showed the blank rows. On the walk tree the owner found them "the same rendering speed behavior as before" and
+  acceptable; of the control the owner said "not sure if placebo but this one seems to render faster". Not measured
+  there: no probe, no frame count, one coast each by eye, the control walked second. A measurement on the Linux VM (the
+  two builds alternating, WebDriver wheel at 600 px every 50 ms and 3000 px every 16 ms, three runs of each on each
+  build) found no blank, gap, overlap or short frame and, in the VM's judgment, no measurable difference. Its limits:
+  Xvfb rendered in software with no vsync and does not reproduce a Mac trackpad coast with momentum or the Mac's
+  compositor, and the faster run was mostly idle (`docs/archive/walks/2026-12-22-deps-63-66-67-walk.md`, *The Mac* and
+  *After the walks: three checks*). The owner ruled to go ahead on what was measured; the probe stays a to-do. Same
+  reopen trigger.
 - **The details pane's side column does not come back to its width after the window was narrow.** In History with a
   commit selected the pane has a layout for each width (`DetailsPane.tsx`): two columns, with a side column of 300 px by
   default, and a narrow one, with a file column of 220 px. Make the window narrow and wide again, and the side column is
@@ -1447,16 +1533,30 @@ neither came with the update.
 
 ## BN. Added 2026-12-19 — Dependabot #63, #64 and #65
 
-- **#63 (`softprops/action-gh-release` 3.0.6), #64 (the cargo group, 4 updates) and #65 (the npm group, 10 updates) wait
-  for their plan.** Opened 2026-12-17 and read on 2026-12-18 (`docs/plans/2026-12-18-deps-63-64-65-plan.md`). #64 brings
-  Tauri 2.13.1, with which an in-app update on Windows waits for the main thread once more, without a limit. #65 brings
-  the Tauri CLI 2.13.1, whose bundler has a changed installer script, and needs the release workflow's CLI pin moved.
-  #63 changes the step that publishes a release. #64's CI is red on macOS (a watcher test) and #65's on Linux (the pin
-  check). Deferred 2026-12-19 by the owner, past v0.10.29, which ships without them (D1 (a) of the plan). **Reopen:**
-  the plan's go. **2026-12-22:** Dependabot closed #64 and #65 on 2026-12-19, minutes after v0.10.29's push, and opened
-  #66 (the cargo group, now 6 updates) and #67 (the npm group, now 11 updates) in their place; #63 is unchanged. #66's
-  CI is green on three systems; #67's is red on Linux at the pin check, as #65's was. The plan covers #63, #66 and #67,
-  and its decisions are ruled. Same reopen trigger.
+From `docs/archive/plans/2026-12-18-deps-63-64-65-plan.md`; the closed row is in `open-items-done.md` §BN.
+
+## BO. Added 2026-12-22 — Dependabot #63, #66 and #67
+
+From `docs/archive/plans/2026-12-18-deps-63-64-65-plan.md` and its walks
+(`docs/archive/walks/2026-12-22-deps-63-66-67-walk.md`); what is closed is in `open-items-done.md` §BN.
+
+- **On Windows the app's process can stay alive with no window when its windows are told to close at once.** A script
+  that posted `WM_CLOSE` to both windows at once closed both repositories, by the log, but the process stayed alive; a
+  later launch, from the Start menu shortcut or the exe, exited with code 0 and showed nothing, and the process had to
+  be killed. Seen 4 times by script, on both builds; closing the windows one at a time, 3 s apart, exited cleanly (2 of
+  2). Real close gestures on the installed v0.10.29 left such a process in 0 of 23 counted tries. Not tried: `taskkill`
+  without `/F` (which posts `WM_CLOSE` to every window), the Restart Manager, sign-out. By reading, the second-start
+  callback in `src-tauri/src/lib.rs` opens nothing once `exiting` is set, which `ExitRequested` does, and that would
+  explain the later launches; whether the flag was set was not read. Why the process does not finish exiting is not
+  known. **To do** (the owner, 2026-12-22): its own plan, right after this round.
+- **macOS: a restored zoomed window, un-zoomed, comes back at the left edge.** A window zoomed through Window > Zoom,
+  quit and restored zoomed, then zoomed again from the menu, got its earlier size back but came back at x = 1 where it
+  had been at 756. Seen once, on the walk tree only; not repeated on the control, so not known whether it is new. `tao`
+  0.38.0, `wry` 0.58.2 and `tauri-plugin-window-state` 2.5.1 are unchanged in both locks; `tauri-runtime-wry` is not
+  (2.13.0 → 2.14.0). Deferred 2026-12-22 by the owner. **Reopen:** the next walk on the Mac reads it on both builds, or
+  a report.
+- **Accepted with a reopen trigger, in §Q:** *The watch test `suppressed_drops_events_and_stop_is_clean` failed once on
+  macOS CI*, and *An in-app update on Windows waits for the main thread without a limit*.
 
 ## Order
 

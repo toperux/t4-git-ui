@@ -754,6 +754,9 @@ they stay clear._
       Walked 2026-12-15 on Windows with a build of the fix that called itself 0.10.27, updating to the published
       0.10.28: pass, dragged during the update and with two windows too
       (`docs/archive/walks/2026-12-15-update-window-state-walk.md`).
+      Walked 2026-12-22 on the Windows VM with a build of `a74d120c` that called itself 0.10.28, updating to the
+      published 0.10.29: pass, moved and resized, maximized, dragged during the update and with two windows
+      (`docs/archive/walks/2026-12-22-deps-63-66-67-walk.md`, *The update's exit (Tauri 2.13.1)*).
 - [x] **Up to date**: on the current build, open Settings → the status line names this build **without**
       claiming anything (`T4 Git UI <v>`, no verdict) → **Check now** → `Checking…` → `T4 Git UI <v> is up
       to date`, and **Update to…** stays disabled reading `Up to date`
@@ -2175,6 +2178,9 @@ trip the installed app's next launch.
       row a4.)* *(Walked again 2026-12-12 on the Windows VM, a release build of `c96e8b8a` with #58, #61 and #62 merged
       in and `react-resizable-panels` 4.27.2: pass; a width dragged to 320 in Changes came back after Alt+1 and Alt+2,
       and a new window opened at the default 260. `docs/archive/walks/2026-12-12-deps-58-61-62-walk.md`, row a4.)*
+      *(Walked again 2026-12-22 on the Windows VM, a release build of `a74d120c` with #63, #66 and #67 merged in and
+      `react-resizable-panels` 4.27.4: pass; a width dragged to 320 in Changes came back after Alt+1 and Alt+2, and a
+      new window opened at the default 260. `docs/archive/walks/2026-12-22-deps-63-66-67-walk.md`, row a4.)*
 - [x] 11. **T8 proxy check** (triage T8): launch with `smoke-launch.ps1 -Proxy http://127.0.0.1:8888` and
       `throttle-proxy.mjs` running; `CONNECT github.com` in the proxy's log.
 - [x] 12. **Update badge in a new window** (optional regression): with an update available, Ctrl+Shift+N shows the
@@ -4120,12 +4126,16 @@ first build. Each machine's store is backed up before its first row and restored
       *(Walked 2026-12-07 on a Windows release build of `bba73655`, on a Linux one (reported 2026-12-08) and, on
       2026-12-08, on a macOS one: pass on all three. On macOS a second launch twice left the terminal in front; twelve
       more, six of them on a build of `origin/main` (`89447ec5`), all brought the app forward.)*
+      *(Walked again 2026-12-22 on release builds of `a74d120c` with #63, #66 and #67 merged in, on the Windows VM, the
+      Linux VM and the Mac: pass on all three. `docs/archive/walks/2026-12-22-deps-63-66-67-walk.md`.)*
 - [x] 2. **Tear-off (every system):** a tab torn off near a screen corner opens wholly on screen; the new window moves,
       resizes and closes (BO 2).
 
       *(Walked 2026-12-07 on a Windows release build of `bba73655`, on a Linux one (reported 2026-12-08) and, on
       2026-12-08, on a macOS one: pass on all three, the new window flush with the screen's right and bottom edges each
       time.)*
+      *(Walked again 2026-12-22 on the same builds, on the Windows VM, the Linux VM and the Mac: pass on all three.
+      `docs/archive/walks/2026-12-22-deps-63-66-67-walk.md`.)*
 - [x] 3. **Restore, plugins, store, updater check (every system):** two windows, one maximized, quit, relaunch → both
       come back, the maximized one maximized (BO 3). A native confirm answers; *Copy SHA* copies; *Open* and *Reveal*
       work; *Save as…* saves a file; the *Open repository…* picker opens and returns a folder; a Settings change
@@ -4138,6 +4148,9 @@ first build. Each machine's store is backed up before its first row and restored
       of `c96e8b8a` with #58, #61 and #62 merged in, on the Windows VM, the Linux VM and the Mac: pass on all three; a
       single window also kept its place and size over three readings with a quit and a start between them.
       `docs/archive/walks/2026-12-12-deps-58-61-62-walk.md`, rows R1 and R2.)*
+      *(Walked again 2026-12-22 on release builds of `a74d120c` with #63, #66 and #67 merged in: pass on the Windows VM;
+      pass on the Linux VM without *Open* and *Reveal*, which were not walked; on the Mac the first sentence (restore)
+      only, pass. `docs/archive/walks/2026-12-22-deps-63-66-67-walk.md`.)*
 - [x] 4. **Stored page data survives the move (every system):** on a build of `main`, set the theme, the diff view mode
       and the file list mode away from their defaults and make a commit with a message; then start the branch's build on
       the same store → all four are as left (the message in the commit message history). On macOS and Linux the page's
@@ -4153,11 +4166,15 @@ first build. Each machine's store is backed up before its first row and restored
       *(Walked 2026-12-07 on a Windows release build of `bba73655`: pass. The text drag gave the same events as a build
       of `origin/main` (`89447ec5`), so the refusal the plan expected could not be told apart from 2.12 (injected input;
       no drag by hand); the file drag gave `tauri://drag-enter`, `drag-over` and `drag-drop` on both builds.)*
+      *(Walked again 2026-12-22 on the Windows VM, a release build of `a74d120c` with #63, #66 and #67 merged in: pass.
+      `docs/archive/walks/2026-12-22-deps-63-66-67-walk.md`.)*
 - [x] 6. **Windows, the focus under a window drag:** with the caret in an input, drag the window by its title bar and
       resize it → the caret stays where it was.
 
       *(Walked 2026-12-07 on a Windows release build of `bba73655`: pass, with no focus or blur event. Not read on a
       build of `origin/main`.)*
+      *(Walked again 2026-12-22 on the Windows VM, the same build: pass, with no focus or blur event; not compared with
+      a build of `origin/main`. `docs/archive/walks/2026-12-22-deps-63-66-67-walk.md`.)*
 - [x] 7. **Windows, the installer:** the branch's NSIS setup, built on the VM as BO 8 says (no updater files, so no
       signing key), with `makensis` not on the VM's `PATH` and `NSIS_PATH` not set, checked first. First the path a user
       takes: the last published release installed and running with two windows, then the branch's setup run over it, as
@@ -4172,6 +4189,10 @@ first build. Each machine's store is backed up before its first row and restored
       uninstall kept the app data with its box unticked. The published v0.10.27 setup put back: file version 0.10.27,
       signature valid. The pages' wording was compared with BO 8 and BO 9 for the running question only; the window's
       title has a trailing space from the install-location page on.)*
+      *(Walked again 2026-12-22 on the Windows VM with the NSIS setup of `a74d120c` (bundler 2.11.1), over the published
+      0.10.29: pass, with BO 8 (i) and (ii), `/P /UPDATE /R` over the published copy, an uninstall and a non-default
+      folder; the published setup put back, file version 0.10.29, signature valid.
+      `docs/archive/walks/2026-12-22-deps-63-66-67-walk.md`, *The new installer*.)*
 - [x] 8. **macOS, *Save as…*:** the Mac's macOS version is recorded first. *Save as…* on a file row → the dialog opens
       in Downloads with the file's name filled in.
 
@@ -4238,6 +4259,8 @@ the Windows VM over CDP, the Linux VM over WebDriver, the Mac by hand.
       and on the Mac by the owner's hand: pass on all three. The toggle in A turned both windows dark and the toggle in
       B both light, read from each root element's `data-theme` on the VMs, and by eye and from screenshots on the Mac,
       where the toggle was the *More* menu's entry. That neither page reloaded was read on Windows alone.)*
+      *(Walked again 2026-12-22 on the Mac, a release build of `a74d120c` with #63, #66 and #67 merged in: pass, read
+      from screenshots; whether a page reloaded was not read. `docs/archive/walks/2026-12-22-deps-63-66-67-walk.md`.)*
 - [x] 2. **Settings (every system):** after row 1, with both windows light: Settings open on General in both, A and B.
       Pick *Dark* in A → both windows turn dark, and B's Theme list reads *Dark*. Pick *Light* in B → both turn light,
       and A's list reads *Light*. Pick *Follow system* in A → both follow the system's theme, and B's list reads

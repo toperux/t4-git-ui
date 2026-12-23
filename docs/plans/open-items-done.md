@@ -1036,6 +1036,13 @@ stays.
   (the runner exit paths triage, `docs/archive/plans/2026-10-09-runner-exit-paths-plan.md`). **Reopen:** a Cancel on
   Windows that doesn't stop git.
   - **Closed 2026-12-18:** fixed: a refusal is logged and git is killed directly, with a test (§BM).
+- **Dependabot's `glib` 0.18 alert, dismissed.** Unsound `VariantStrIter`, fixed in 0.20; reached through Tauri's gtk
+  0.18 pin (`tauri → muda → gtk → atk → glib`), Linux builds only, an API this app never calls. Dismissed
+  2026-09-10. **Reopen:** Tauri's pin starts carrying something this app does call (worth a look at each Tauri
+  bump). *From the done file §B.*
+  - **Closed 2026-12-23:** no longer reached. Since Tauri 2.13.0 (v0.10.28) the lock carries `gtk` 0.19.0 and `glib`
+    0.22.11, past the fix in 0.20, and GitHub marked the alert fixed on 2026-12-11. Found at the look this row asks for,
+    with Tauri 2.13.1 (#66), which moved neither.
 
 ## R. Added 2026-09-29 — close-out Phase 2a's change review: the rows since closed
 
@@ -3569,3 +3576,67 @@ open. What is only reasoned says so.
   being a reorder now name the window's sides (`useTabDrag.tsx`, `TabStrip.tsx`, `src/README.md`).
 - **The four rows this closes** moved from `open-items.md` to this file's §Q, §AT, §AW and §BF, as they stood, each with
   its closing note.
+
+## BN. Added 2026-12-19 — Dependabot #63, #66 and #67, closed
+
+Three updates, #66 and #67 opened on 2026-12-19 in place of #64 and #65: read, walked on a Windows VM, a Linux VM and a
+Mac on 2026-12-22, and merged the same day on the owner's word. Plan:
+`docs/archive/plans/2026-12-18-deps-63-64-65-plan.md`, which has the readings in full; walks:
+`docs/archive/walks/2026-12-22-deps-63-66-67-walk.md`. New in `open-items.md`: two accepted limits in §Q and two rows in
+§BO; several open rows there got a dated note. What is only reasoned says so.
+
+- **#63 (`softprops/action-gh-release` 3.0.5 → 3.0.6) merged,** 2026-12-22, squash, as `463be9ce`.
+- **#66 (the cargo group, 6 updates, `Cargo.lock` only) merged,** 2026-12-22, squash, as `6a02b51a`: among its changes
+  `tauri` 2.13.0 → 2.13.1 and `tauri-runtime-wry` 2.13.0 → 2.14.0.
+- **#67 (the npm group, 11 updates) merged,** 2026-12-22, squash, as `a7293940`, with a commit of ours that moves the
+  release workflow's CLI pin to 2.13.1 and stops fetching the GStreamer plugin.
+- **Read and measured** (details in the walk record):
+  - local gates on the walk tree, on Windows: `tsc` exit 0, `vitest` three times with 85 files and 1355 tests each,
+    `npm run build`, `cargo fmt`, `clippy` and `cargo test` (431 passed) exit 0, and a release build
+    (`docs/archive/walks/2026-12-22-deps-63-66-67-walk.md`, *Before the walks*);
+  - the walks: no row failed on any machine, and nothing seen was shown to come from the three pull requests (*The
+    Windows VM*, *The Linux VM*, *The Mac*, *After the walks*);
+  - CI: #67's run 50971335228 and the walk branch's run 50971333649 (second attempt, after the watcher test failed on
+    macOS) success on three systems; `main`'s run 51128763843 on `a7293940`, success on three systems (*Before the
+    walks*, *The merges and the dry run*);
+  - the Release dry run 51130926333 on `a7293940`: success (*The merges and the dry run*).
+- **The owner's rulings on the plan:**
+  - **D1 (a), 2026-12-19:** v0.10.29 first, as it stood, then this round.
+  - **D2 (b), 2026-12-22:** the watcher test that failed on #64's run is accepted, and prints the report it received.
+    Ruled again the same day, after the walk branch's CI failed in its sibling: the helper is fixed and the print is
+    kept.
+  - **D3 (b):** the Mac is walked too.
+  - **D4 (a):** a Release dry run after the merges.
+  - **D5 (a):** the workflow no longer fetches the GStreamer plugin; the bundler carries it.
+  - **D6 (a):** the update's unbounded wait on Windows is accepted if the update rows pass; they passed.
+- **The clipboard WARN at exit on Linux** — accepted and closed 2026-12-22, the owner. One WARN in the app log, the same
+  on both builds; expected under the virtual display.
+- **The published setup offered the old folder after an uninstall** — accepted and closed 2026-12-22, the owner. By
+  reading the installer scripts, not by a walk: bundler 2.11.0 reads the folder from the product's own registry key,
+  which an uninstall deletes only with "Delete the application data" ticked; 2.11.1 reads it from the uninstall entry,
+  which an uninstall always removes. So from the next release a fresh install after an uninstall offers the default
+  folder.
+- **The Start menu shortcut was not read after every install** — accepted and closed 2026-12-22, the owner. The gap was
+  ruled on as read after 5 of 8 installs; on 2026-12-23 the Windows VM corrected the count to 6 of 9, with the same
+  three installs unread. By reading, bundler 2.11.1's installer skips the shortcut's removal in update mode; two of the
+  three unread installs ran in that mode, and the third replaced the files in a folder whose shortcut had been read
+  after an earlier install (`docs/archive/walks/2026-12-22-deps-63-66-67-walk.md`, *The new installer* and *Triage*,
+  item 10).
+- **Six things not read in the walks** — accepted as limits of this walk and closed 2026-12-22, the owner: *Open* and
+  *Reveal* on Linux; whether a page reloaded on the Mac's theme toggle; the console hook in the Windows update and
+  installer runs; CD 6 and row f on the Windows control; the app's default WebView2 profile on the Windows VM, not
+  backed up or put back; the Linux measurement's hard run, weaker than meant.
+- **Taken as obvious and listed to the owner to overturn:** the high npm advisory on `main` (`parse5`, tests only) is
+  fixed by #67's merge; the "Ctrl+" labels on macOS are already a deferred row, seen again on both builds, no change;
+  the walks' harness slips are in the walk record, with no row.
+- **#63 (`softprops/action-gh-release` 3.0.6), #64 (the cargo group, 4 updates) and #65 (the npm group, 10 updates) wait
+  for their plan.** Opened 2026-12-17 and read on 2026-12-18 (`docs/plans/2026-12-18-deps-63-64-65-plan.md`). #64 brings
+  Tauri 2.13.1, with which an in-app update on Windows waits for the main thread once more, without a limit. #65 brings
+  the Tauri CLI 2.13.1, whose bundler has a changed installer script, and needs the release workflow's CLI pin moved.
+  #63 changes the step that publishes a release. #64's CI is red on macOS (a watcher test) and #65's on Linux (the pin
+  check). Deferred 2026-12-19 by the owner, past v0.10.29, which ships without them (D1 (a) of the plan). **Reopen:**
+  the plan's go. **2026-12-22:** Dependabot closed #64 and #65 on 2026-12-19, minutes after v0.10.29's push, and opened
+  #66 (the cargo group, now 6 updates) and #67 (the npm group, now 11 updates) in their place; #63 is unchanged. #66's
+  CI is green on three systems; #67's is red on Linux at the pin check, as #65's was. The plan covers #63, #66 and #67,
+  and its decisions are ruled. Same reopen trigger.
+  - **Closed 2026-12-22:** the plan's go came that day, and #63, #66 and #67 merged (above).
