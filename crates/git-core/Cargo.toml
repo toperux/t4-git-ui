@@ -8,7 +8,7 @@ edition.workspace = true
 test-util = ["dep:tempfile"]
 
 [dependencies]
-git2 = { version = "0.21", default-features = false, features = ["vendored-libgit2"] }
+git2 = { version = "0.22", default-features = false, features = ["vendored-libgit2"] }
 thiserror.workspace = true
 serde.workspace = true
 tracing.workspace = true
