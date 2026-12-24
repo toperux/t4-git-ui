@@ -37,6 +37,8 @@ approved skip steps 2 and 3. Every other step applies.
      exception is a release (the release skill): it asks once, and that go covers its bump commit, its push of `main`,
      its tag once CI is green, and the approval of its signing gate.
 
+**Who reviews.** Each pass of a review loop (steps 3 and 5) is read by a reader who did not write the work.
+
 ## Decisions
 
 The owner makes every decision: review rulings, skipped findings, accepted limits, deferrals and plan changes. A
