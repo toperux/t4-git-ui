@@ -792,6 +792,11 @@ phases that accepted them; each origin keeps a pointer.
   **2026-12-22:** two triggers fired in the walk of #63, #66 and #67, *a start that opens nothing* and *a report of a
   hidden leftover process*: on Windows, after a script told both windows to close at once, the process stayed alive with
   no window and a later start opened nothing. It has its own row in §BO. The row stands.
+  **2026-12-23:** that row is diagnosed (`docs/archive/walks/2026-12-23-windows-leftover-process-walk.md`): the process
+  was stranded by a close message to a hidden window of `tao`'s, not by a start in the instant after Quit. In the two
+  stranded processes that still had the single-instance window, a second start returned in 75 and 89 ms, opened nothing
+  and did not write `layout.json`, which fits this row's `exiting` check (reasoned from the readings; the flag itself
+  was not read). The row stands.
   - **Timed on the Linux VM** (a debug build; `docs/archive/walks/2026-11-11-deps-41-42-walk.md`, Linux row 3): a
     start 0, 5, 20, 50 and 200 ms after Ctrl+Q, 5 rounds each. In 25 of 25 the new copy came up with a window, and
     the old one was gone 26–51 ms after the new start, so the window was not hit once. Why the old copy wins is
@@ -1541,15 +1546,23 @@ From `docs/archive/plans/2026-12-18-deps-63-64-65-plan.md`; the closed row is in
 From `docs/archive/plans/2026-12-18-deps-63-64-65-plan.md` and its walks
 (`docs/archive/walks/2026-12-22-deps-63-66-67-walk.md`); what is closed is in `open-items-done.md` §BN.
 
-- **On Windows the app's process can stay alive with no window when its windows are told to close at once.** A script
-  that posted `WM_CLOSE` to both windows at once closed both repositories, by the log, but the process stayed alive; a
-  later launch, from the Start menu shortcut or the exe, exited with code 0 and showed nothing, and the process had to
-  be killed. Seen 4 times by script, on both builds; closing the windows one at a time, 3 s apart, exited cleanly (2 of
-  2). Real close gestures on the installed v0.10.29 left such a process in 0 of 23 counted tries. Not tried: `taskkill`
-  without `/F` (which posts `WM_CLOSE` to every window), the Restart Manager, sign-out. By reading, the second-start
-  callback in `src-tauri/src/lib.rs` opens nothing once `exiting` is set, which `ExitRequested` does, and that would
-  explain the later launches; whether the flag was set was not read. Why the process does not finish exiting is not
-  known. **To do** (the owner, 2026-12-22): its own plan, right after this round.
+- **On Windows a close message to `tao`'s hidden window leaves the app unable to exit.** The process has two 16 × 16
+  windows the user never sees, which Windows reports as visible. A `WM_CLOSE` to the one of class `Tao Thread Event
+  Target` destroys it, and when the app's windows are closed afterwards the process stays alive with no window: its exit
+  handlers do not run (reasoned: `.window-state.json` is not written), and a later start opens nothing until the process
+  is killed. Found on 2026-12-22, when a walk's script posted to every visible window of the process, and diagnosed on
+  2026-12-23 on the published v0.10.29 (`docs/archive/walks/2026-12-23-windows-leftover-process-walk.md`): 2 of 2 with
+  that window closed alone and the app then closed by its ×, and 5 of 5 with the script. A close to the app's two
+  windows alone exited cleanly, 5 of 5, and the run with `tao`'s window closed alone stranded the app with its two
+  closes 3 s apart, so two windows closing together is not needed for the fault. Real close gestures left no such
+  process in 23 tries (2026-12-22), and `taskkill` without `/F` closed none of the app's windows, 5 of 5. `tao` knows
+  the fault (its issue 1467, which names real tools that send that window a close, `CloseMainWindow()` among them;
+  reported there, not measured here) and fixed it on 2026-12-22 (its pull request 1485), not yet in a release; the app
+  has `tao` 0.38.0. No change to the app, the owner, 2026-12-23: wait for the library's fix. Until then the walk guide
+  (`docs/smoke/smoke-cdp.md`) forbids a close to every window of the process and `CloseMainWindow()`. Plan:
+  `docs/archive/plans/2026-12-23-windows-leftover-process-plan.md`. **Reopen:** a dependency update brings a `tao`
+  release with that fix: repeat the run that closes `tao`'s window alone, and if the app then exits cleanly, close this
+  row and relax the guide; or a report of the app not opening while its process is alive.
 - **macOS: a restored zoomed window, un-zoomed, comes back at the left edge.** A window zoomed through Window > Zoom,
   quit and restored zoomed, then zoomed again from the menu, got its earlier size back but came back at x = 1 where it
   had been at 756. Seen once, on the walk tree only; not repeated on the control, so not known whether it is new. `tao`

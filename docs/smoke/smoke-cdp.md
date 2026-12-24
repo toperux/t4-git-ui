@@ -24,8 +24,12 @@ and only `Stop-Process` ends it. Two instances with the same arguments — both 
 neither — each open a window; only one of them answers on the port. Connect the
 Playwright MCP server with `--cdp-endpoint http://localhost:9222`; after every relaunch of the app
 call its `browser_close` once to drop the page handle from the previous process. Close the app
-with `CloseMainWindow()` (or the window's ×) so `recents.json` is written; edit that store only
-while the app is closed.
+by its window's ×, or by `WM_CLOSE` to its `Tauri Window` windows (*Several windows*, below), so
+`recents.json` is written; edit that store only while the app is closed. Not with
+`CloseMainWindow()`: the process has hidden windows that count as visible, that call can pick one
+of them instead of the app's (reported in `tao` issue 1467, not measured here), and a close to
+`tao`'s one leaves the app unable to exit. That holds until the app has a `tao` release with that
+issue's fix.
 
 ## Driving it without Playwright
 
@@ -164,7 +168,11 @@ them back with every build closed — then `cmp` them.
   is not a clean start: a launch can open the most recent repository from `lastOpen` instead of the start screen
   (open-items §V, F2), so seed the tabs the walk needs.
 - **Closing a window** the way its × does: `WM_CLOSE` posted to the top-level HWND (`EnumWindows`, filtered
-  by the build's pid and the title). That is what AZ 3 was walked with; a killed process is row 3h, not a close.
+  by the build's pid and by the window's class, `Tauri Window`, or its title). That is what AZ 3 was walked with; a
+  killed process is row 3h, not a close. Never post to every window of the process, nor to every visible one: the
+  process also has two 16 × 16 windows that Windows reports as visible, `Tao Thread Event Target` and one whose class
+  ends in `-sic`. A `WM_CLOSE` to the first leaves the app unable to exit: alive with no window, and later starts open
+  nothing (measured 2026-12-23, `docs/archive/walks/2026-12-23-windows-leftover-process-walk.md`).
 - **The log file is buffered**: a killed process loses its tail. Close the window properly before reading
   the `stage_paths` line.
 - **The CSP blocks an injected `<style>`** — the tag is there and nothing applies. Try a CSS change through
@@ -411,7 +419,9 @@ From the same walk notes, moved here on 2026-12-03, with the same marks: *run* (
 - **A path with `[` in it is not rewritten.** `/c/tmp/ab/x` arrives as `C:/tmp/ab/x`, and `/c/tmp/[ab]/x` arrives as it
   was written (run, with these two paths). Write such a path as `C:/…`.
 - *Not re-tested:* `Start-Process -Wait` on a setup run with `/R` returns only when the app that the setup started again
-  exits, and `taskkill` without `/F` does not close the app.
+  exits.
+- `taskkill` without `/F` does not close the app: it prints "SUCCESS: Sent termination signal", exits with code 0 and
+  closes none of the app's windows (run 2026-12-23 by image name, 5 of 5).
 - *Not re-tested:* `node docs/smoke/cdp.mjs … | grep …` can print nothing at all: node died at exit on a libuv assertion
   and the piped output was lost. Send the output to a file and read the file.
 - *Not re-tested:* the Playwright MCP server's screenshot `filename` only writes under the repository, into
