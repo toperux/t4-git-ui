@@ -122,8 +122,12 @@ call `window.__rec.start()` before the gesture and `window.__rec.stop()` after. 
 What else it holds, and how to read it:
 - `err` must be absent. The probe swallows its own exceptions, so a recorder that threw on every frame returns zero
   faults and only `err` says so.
-- `jumps` counts the frames in which `scrollTop` changed. That is ordinary scrolling, not a fault. `minRows` is the
-  fewest rows in view in any frame.
+- `jumps` counts the frames in which `scrollTop` changed. That is ordinary scrolling, not a fault. A change counts only
+  against the frame before it, and `start()` takes no frame itself, so a scroll that lands before the first frame is not
+  counted: let a few frames pass after `start()` before a key whose scroll is to be counted. (On Linux, 2026-12-25, a
+  real key sent straight after `start()` read `jumps` 0 in two runs, and 1 once 12 frames had passed first; that the
+  scroll beat the first frame in those two runs is reasoned, not timed.) `minRows` is the fewest rows in view in any
+  frame.
 - `ex` has up to eight examples per list, over the three kinds together, each with its time, `scrollTop` and
   `scrollHeight`.
 - `frames` and `ms` for the whole run, the title, and `window.__ch` if a console hook of that name is installed.

@@ -38,7 +38,7 @@ root), recipe under "A window manager: openbox" below.
     nothing when that pointer is already there (a plain `click` does not move it), so hover another element first. WebKit
     does not take it for the real mouse: it sends no move of its own after a scroll under it (measured 2026-11-30).
     For a pointer the engine treats as real, use `DISPLAY=:99 xdotool mousemove <x> <y>`.
-  - `key <Key>[+<Key>…]` (`key Alt+2`, `key Control+,`)
+  - `key <Key>[+<Key>…]` (`key Alt+2`, `key Control+,`). `key " "` sends a Space the app takes (2026-12-25).
   - `drag "x,y x,y …"`: viewport CSS px; a single point clicks there.
   - `shot <out.png>`
   - `window [n]`
@@ -170,6 +170,14 @@ a toolbar button by position.
 - **Open and Reveal reach the live desktop:** the harness isolates `HOME` and the display, not the session bus, so
   *Open* (an editor, through D-Bus activation) and *Reveal* (the file manager) start on the user's own desktop
   (group BO 4, 2026-10-05). Close them after the row.
+- **The frame recorder** (`smoke-cdp.md` § *The frame recorder*) runs here unchanged, through `wd.mjs eval`
+  (2026-12-25). Let it take a few frames before a key, as that section says.
+- **A real Shift+Tab under Xvfb** (`xdotool key shift+Tab`) reaches the page as key `Unidentified` (code `Tab`,
+  `shiftKey` true) and still moves the focus backward. From a staging diff line that was just clicked it moves nothing:
+  that is the app on WebKitGTK under Xvfb, not the way the key or the click is sent (a real desktop keyboard is not
+  tried; `docs/plans/open-items.md` §BQ). To reach the hunk's buttons from a clicked line, press ↓ then ↑ first (probed
+  on BV 5c's line with its header at the view's top: the selection, the bar and scrollTop were kept; elsewhere read
+  scrollTop again), and say so in the record (2026-12-25).
 - **`xdotool search --name` takes a regex:** an unanchored title can match more than the window intended —
   `'other$'` also matched the main window (`"T4 Git UI - other"` vs. the main titles, group BO 11, round 2,
   2026-10-05). Use exact, anchored titles (`^…$`).
@@ -235,7 +243,10 @@ sleep 2; w=$(DISPLAY=:99 xprop -root _NET_SUPPORTING_WM_CHECK | awk '{print $NF}
 - `xdotool search --pid` returns the client windows, not their frames.
 - A bare Xvfb that just ran openbox often never got Ctrl+Shift+N to the app (15 of 25 runs failed) — use a fresh
   Xvfb for the next bare-Xvfb row.
-- Page coordinates equal screen coordinates on a bare Xvfb; under openbox, add the window's frame offset.
+- Page coordinates equal screen coordinates on a bare Xvfb; under openbox, add the window's frame offset. Measure that
+  offset in the page: after an `xdotool mousemove`, a `mousemove` listener gives it as `screenX − clientX` and
+  `screenY − clientY`. The client origin from `xdotool getwindowgeometry` was 22 px off in y (161,130 against the page's
+  160,108, 2026-12-25), and clicks aimed from it missed their line.
 
 ## AT-SPI: GTK's native parts
 

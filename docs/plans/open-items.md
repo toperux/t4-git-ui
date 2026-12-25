@@ -685,14 +685,26 @@ phases that accepted them; each origin keeps a pointer.
   walk was Windows only. Accepted by the owner, 2026-10-17 (T1, D5 (a) of
   `docs/archive/plans/2026-10-17-diff-viewer-polish-plan.md`). **Reopen:** a Linux report about the staging diff or
   the file content view.
-- **Linux is not walked for the scroll anchor.** WebKitGTK's scroll timing and clamp on a reload are unmeasured; the BV
-  walk was Windows only. Accepted by the owner, 2026-10-18 (T1, D5 (a) of
-  `docs/archive/plans/2026-10-17-diff-scroll-anchor-plan.md`). **Reopen:** a Linux report of the diff jumping or
-  blanking on a reload, or the next Linux walk of the diff viewer.
+  **2026-12-25:** the Linux walk of BV 5c found Shift+Tab stuck on the staging diff after a click on a line (§BQ). A
+  pointer, on the owner's ruling of 2026-12-25: it came from a walk of another group, not from a report, and is no walk
+  of this row's points.
+- **The scroll anchor is walked on Linux under Xvfb only, and not on macOS.** WebKitGTK's scroll timing and clamp on a
+  reload were unmeasured, and the BV walk Windows only, until the Linux walk of 2026-12-25 (the last note below).
+  Accepted by the owner, 2026-10-18 (T1, D5 (a) of `docs/archive/plans/2026-10-17-diff-scroll-anchor-plan.md`).
+  **Reopen:** a Linux or macOS report of the diff jumping or blanking on a reload, or a walk of BV on a Linux desktop or
+  on macOS.
   **2026-12-23:** the Linux walk of 2026-12-22 scrolled a diff to its end by wheel and by keys (row i of
   `docs/archive/walks/2026-12-22-deps-63-66-67-walk.md`) but did not reload one, so the anchor is still unmeasured on
   WebKitGTK. **To do** (the owner, 2026-12-23): walk it on the Linux VM, on the builds and fixtures it kept from that
   walk, as its own task after this round.
+  **2026-12-25:** walked on the Linux VM, a release build of `a74d120c` over WebDriver under Xvfb
+  (`docs/archive/walks/2026-12-25-bv-bx-linux-walk.md`). BV 1, 2, 3, 4, 4b, 4c, 5, 5b, 6 and 7 passed on the Windows
+  numbers, the recorder at 0 blank, 0 gap and 0 overlap. BV 5c is not a pass: its pass 7 a and pass 11 passed, and its
+  two Shift+Tab parts did not run as written (§BQ). The clamp was read: with the diff at its end, whitespace on reloaded
+  it shorter and landed at the new end, the last row flush (18 089 = 18 340 − 251); off again, the top row was kept and
+  the view stopped 184 px short of the end (36 305 of 36 740 − 251). The owner took that reading as settling the clamp,
+  2026-12-25. Retitled on the owner's ruling, 2026-12-25, to what is left: the walk drew under Xvfb, so how a real
+  screen draws a reload is not seen, and macOS is not walked. BV 5c's Shift+Tab parts are §BQ's.
 - **A same-row-count reload near the end of a file can land short.** The anchor's clamp reads the body's old height,
   before `measure()` (`DiffBody`'s layout effect), so a reload that keeps the row count but changes the heights can stop
   short of the anchored offset near the end. Reasoned, not seen. Accepted by the owner, 2026-10-18 (T2, the scroll
@@ -705,18 +717,25 @@ phases that accepted them; each origin keeps a pointer.
   seen. Accepted by the owner, 2026-10-18 (L1 of `docs/archive/plans/2026-10-17-diff-scroll-anchor-plan.md`).
   **Reopen:** the top line or the cursor seen landing on an identical twin hunk; then accept a match only when one
   side's start line is unchanged.
-- **Linux and macOS are not walked for the diff viewer's deferred rows.** The view switch's kept top line, the bar
-  that moves a covered cursor line, Escape clearing a line selection and the whitespace default that follows another
-  window were walked on Windows only (BX). Reasoned, not seen: the app styles its scrollbars
-  (`src/theme/base.css:32-35`), which WebKit likely draws taking room, as on Windows; with overlay scrollbars the bar's
-  scrollbar term would be 0 and a transient overlay could cover a line's last pixels. Accepted by the owner, 2026-10-19
-  (D4 (a) and the triage of `docs/archive/plans/2026-10-18-diff-viewer-deferred-plan.md`).
-  **Reopen:** a Linux or macOS report about the view switch, the bar, Escape or the whitespace default, or the next
-  Linux or macOS walk of the diff viewer.
+- **macOS is not walked for the diff viewer's deferred rows.** The view switch's kept top line, the bar that moves a
+  covered cursor line, Escape clearing a line selection and the whitespace default that follows another window were
+  walked on Windows (BX) and, on 2026-12-25, on Linux under Xvfb (the last note below). Reasoned, not seen: the app
+  styles its scrollbars (`src/theme/base.css:32-35`), which WebKit likely draws taking room, as on Windows; with overlay
+  scrollbars the bar's scrollbar term would be 0 and a transient overlay could cover a line's last pixels. Accepted by
+  the owner, 2026-10-19 (D4 (a) and the triage of `docs/archive/plans/2026-10-18-diff-viewer-deferred-plan.md`).
+  **Reopen:** a Linux or macOS report about the view switch, the bar, Escape or the whitespace default, or a macOS walk
+  of the diff viewer.
   **2026-12-23:** the walks of 2026-12-22 scrolled a diff on the Linux VM (row i) and coasted one on the Mac
   (`docs/archive/walks/2026-12-22-deps-63-66-67-walk.md`), and walked none of the four things this row names. **To do**
   (the owner, 2026-12-23): walk them on the Linux VM, on the builds and fixtures it kept from that walk, as its own task
   after this round. macOS stays unwalked: the Mac has no scripted page.
+  **2026-12-25:** Linux is walked: BX 1 to 8 passed on the Linux VM, a release build of `a74d120c` over WebDriver under
+  Xvfb (`docs/archive/walks/2026-12-25-bv-bx-linux-walk.md`), so the title names macOS alone. BX 5 passed on its second
+  run: the first run's clicks missed the line, which the owner ruled a void attempt, 2026-12-25. BX 8 was walked as its
+  totals. The scrollbar reasoning above is not settled by it: no row of BV or BX has a horizontal scrollbar in it
+  (reasoned from the fixture's short lines; the walk read none). The two Linux readings of a diff's horizontal
+  scrollbar, 10 px with the last row ending above it, are rows i of `docs/archive/walks/2026-12-05-deps-54-55-walk.md`
+  and `docs/archive/walks/2026-12-22-deps-63-66-67-walk.md`.
 - **A tab moved to another window can still be lost, or lose what it carries, in a few narrow cases.** The hand-over
   carries the tab's draft, filter, selection, view and grid top row
   (`docs/archive/plans/2026-10-21-tabs-grid-deferred-plan.md`, Design 2), but:
@@ -1597,6 +1616,35 @@ From `docs/archive/plans/2026-12-18-deps-63-64-65-plan.md` and its walks
   named a user, 17 lines in 10 files, were changed to `me` on 2026-12-25; git history keeps what it has (the owner's
   ruling of 2026-10-03). Deferred by the owner, 2026-12-25: a scrub of the rest first needs a ruling on which names
   count, and an agreed list of patterns. **Reopen:** the next close-out pass over the repository's public text.
+
+## BQ. Added 2026-12-25 — the Linux walk of the diff viewer (BV and BX)
+
+- **On Linux, Shift+Tab does nothing from a diff line that was just clicked (seen under Xvfb).** In the staging diff,
+  after a click on a changed line, Shift+Tab does not move the focus to the hunk's buttons. Plain Tab moves it on, to
+  the next hunk's Stage hunk, and Shift+Tab works again once the focus has moved by a key (↓ then ↑, or Tab and back).
+  Found by the Linux walk of BV 5c and probed the same day on WebKitGTK under Xvfb
+  (`docs/archive/walks/2026-12-25-bv-bx-linux-walk.md`, *BV 5c: the Shift+Tab probe*); its reading, reasoned from the
+  cases it ran: the focus is stuck exactly when it reached the line by a mouse press on a node inside it (its text,
+  number or sign; a real click or WebDriver's), and free after a focus move by a key, after a script `focus()` from
+  elsewhere, or after `blur()` then `focus()` on the line, which kept scrollTop, the line selection and the bar.
+  Clearing or moving the text selection did not free it. Reasoned, not verified: WebKit keeps the pressed node as the
+  place Tab starts from. Windows passed BV 5c's click and two Shift+Tab presses (2026-10-18); macOS is not walked, and
+  neither is a Linux desktop with a real keyboard: every reading is under Xvfb, where Shift+Tab reaches the page as key
+  `Unidentified`. Not fixed: `blur()` then `focus()` on a click would pass through the region's blur handler, which
+  drops its hold on the focus a microtask later, after the `focus()` has taken it back
+  (`src/screens/RepoWindow/DiffViewer/DiffViewer.tsx`, `held`; read, not run), and its effect on a dragged text
+  selection and on the cursor's ring is not measured; a fix needs a plan, a Linux walk of BV 5c and a Windows walk of
+  the rows that hold the focus. Deferred by the owner, 2026-12-25, who asked for a fix only if it was quick. **Reopen:**
+  a report of Shift+Tab or another key not reaching a hunk's buttons on Linux or macOS, a reading of it on a Linux
+  desktop, the next change to the diff viewer's focus handling, or a macOS walk of BV 5c.
+- **Line references from the checklist into the walk guides have gone stale, and the Linux guide does not say how to
+  load the frame recorder.** `docs/smoke/smoke-test-post-v1.md` cites `smoke-cdp.md` and `smoke-linux.md` by line number
+  in twelve places (groups AE, BP, BW, BX and BY). Those of BW, BX and BY into `smoke-cdp.md` (84-89, 96-104, 115-118
+  and 129) no longer point at what they name, checked 2026-12-25; the others were not checked. `smoke-cdp.md` gives the
+  recorder's install as `--eval @docs/smoke/recorder.js`, which is `cdp.mjs`'s form: `wd.mjs eval` takes an expression
+  and no `@file`, and `smoke-linux.md` only points to that section. Found by the review of the Linux walk's texts,
+  2026-12-25; the references are older than that walk. Deferred by the owner, 2026-12-25. **Reopen:** the next edit of
+  either guide or of those checklist groups, or a walker misled by one.
 
 ## Order
 

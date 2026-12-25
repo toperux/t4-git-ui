@@ -3346,9 +3346,11 @@ A console.error / warn and unhandledrejection hook installed before row 1; the a
 ## BV. A reloaded diff keeps the same line at the top
 
 Plan: `docs/archive/plans/2026-10-17-diff-scroll-anchor-plan.md` (D1–D5). The same `DiffBody` as BU, on a fixture of its
-own. Windows VM over CDP on a local `tauri build --no-bundle` of `diff-scroll-anchor`
-(`docs/smoke/smoke-cdp.md`: other instances closed, store backed up and restored, `smoke-launch.ps1`,
-`cdp.mjs --inner 1280x800`, readings through `--eval`). Linux and macOS: not walked (D5 (a)).
+own. Windows VM over CDP on a local `tauri build --no-bundle` of `diff-scroll-anchor` (`docs/smoke/smoke-cdp.md`: other
+instances closed, store backed up and restored, `smoke-launch.ps1`, `cdp.mjs --inner 1280x800`, readings through
+`--eval`). Linux: walked on 2026-12-25 on a release build of `a74d120c`, over WebDriver under Xvfb with openbox
+(`docs/smoke/smoke-linux.md`), with the per-frame recorder `docs/smoke/recorder.js` in place of the 10 ms one
+(`docs/archive/walks/2026-12-25-bv-bx-linux-walk.md`). macOS: not walked (D5 (a)).
 
 Fixture: `docs/smoke/fixtures/bv-fixture.sh` in Git Bash on the VM (`T4_ROOT`, default `/c/tmp/t4`), a fresh repo
 `C:\tmp\t4\bv` (deleted after the walk):
@@ -3363,27 +3365,36 @@ text); how many pixels of that row are scrolled off; and, through each reload, t
 (`docs/archive/walks/2026-10-16-npm-group-32-walk.md`: blank, gap and overlapping rows). A console.error / warn and
 onerror hook installed before row 1; the app log read for WARN / ERROR after. Git appends a function-context suffix to
 each hunk header (`@@ -817,7 +817,7 @@ line 816`): the headers below are the `@@ … @@` part, and the walk matches that
-prefix. The numbers assume 184 px hunks (a 24 px header, 7 lines of 20 px); if the walk reads another hunk height (a
-font or zoom setting), it recomputes them from the measured one and says so.
+prefix. The numbers assume 184 px hunks (a 24 px header and 8 rows of 20 px: six context lines, the deleted line and the
+added one); if the walk reads another hunk height (a font or zoom setting), it recomputes them from the measured one and
+says so.
 
 - [x] 1. **Whitespace, unified:** History › `ws` › `w.txt`. At scrollTop 15 000, Ignore whitespace on → scrollTop
       7 456, top row the deleted line 820, 12 px off. Off → 15 000, the same row.
       *(Walked 2026-10-18 on a Windows release build of `c87ecc2c` over CDP: pass, pane H 251, hunks 184 px (24 + 7 ×
       20). 15 000 → 7 456 → 15 000, top row the deleted 820, 12 px off each time.)*
+      *(Walked 2026-12-25 on a Linux release build of `a74d120c` over WebDriver under Xvfb: pass, pane H 251, hunks 184
+      px (24 + 8 × 20). 15 000 → 7 456 → 15 000, top row the deleted 820, 12 px off each time.)*
 - [x] 2. **A hidden line:** at 14 816 (top row: the deleted line 810), on → 7 360, top row the header
       `@@ -817,7 +817,7 @@`. Off → 14 904, the same header.
       *(Walked 2026-10-18 on a Windows release build of `c87ecc2c` over CDP: pass. 14 816 (deleted 810, 12 px off) →
       7 360, header `@@ -817,7 +817,7 @@ line 816` at 0 → off: 14 904, the same header. The app shows git's suffix.)*
+      *(Walked 2026-12-25 on a Linux release build of `a74d120c` over WebDriver under Xvfb: pass. 14 816 (deleted 810,
+      12 px off) → 7 360, header `@@ -817,7 +817,7 @@ line 816` at 0 → off: 14 904, the same header.)*
 - [x] 3. **Split view, and the dialog:** the same commit in Split view, at 13 380 (top row: line 820's pair, 12 px off;
       split hunks are 164 px). Ignore whitespace on → 6 656, the same pair, 12 px off; off → 13 380. Then the same in
       **Open diff window**: the dialog's view gives the same numbers, and after closing it the pane's view does too.
       *(Walked 2026-10-18 on a Windows release build of `c87ecc2c` over CDP: pass. Pane, dialog (H 696) and the pane
       again after Close: 13 380 → 6 656 → 13 380, the 820 pair 12 px off in all three.)*
+      *(Walked 2026-12-25 on a Linux release build of `a74d120c` over WebDriver under Xvfb: pass. Pane, dialog (H 696)
+      and the pane again after Close: 13 380 → 6 656 → 13 380, the 820 pair 12 px off in all three.)*
 - [x] 4. **An edit above:** Changes › `a.txt` (unstaged). At 12 000 (top row: context line 657, 16 px off), insert 7
       lines right after `line 100 changed` from a shell (+140 px; after line 101 would add a context row and merge two
       hunks) → the reload → 12 140, top row old 657 / new 664, 16 px off. Restore the file → 12 000, 657 / 657.
       *(Walked 2026-10-18 on a Windows release build of `c87ecc2c` over CDP: pass, H 643. 12 000 (657/657, 16 px) →
       12 140, 657/664, 16 px → restore → 12 000, 657/657.)*
+      *(Walked 2026-12-25 on a Linux release build of `a74d120c` over WebDriver under Xvfb: pass. 12 000 (657/657, 16
+      px) → 12 140, 657/664, 16 px → restore → 12 000, 657/657.)*
 - [x] 4b. **The same, with the focus held (F1):** after a click on `line 670 changed` (in view), so the cursor sits
       there with the focus. Edit → 12 140; the recorder sees one scrollTop change. `document.activeElement` is still
       that line, and it is in view. Then ↓ → the cursor moves to the next change, the deleted `line 680`, at
@@ -3392,6 +3403,9 @@ font or zoom setting), it recomputes them from the measured one and says so.
       *(Walked 2026-10-18 on a Windows release build of `c87ecc2c` over CDP: pass, H 619. Edit: one scrollTop change,
       12 000 → 12 140; focus still `line 670 changed` (12 388–12 408), in view. ↓ → deleted `line 680` at
       12 552–12 572, in view, scrollTop 12 140. Restore → 12 000.)*
+      *(Walked 2026-12-25 on a Linux release build of `a74d120c` over WebDriver under Xvfb: pass, H 619. Edit: one
+      scrollTop change, 12 000 → 12 140; focus still `line 670 changed` (12 388–12 408), in view. ↓ → deleted `line 680`
+      at 12 552–12 572, in view, scrollTop 12 140. Restore → 12 000.)*
 - [x] 4c. **The cursor pushed below the view, then Space (pass 3, F6):** at 12 000, click `line 670 changed`
       (12 248–12 268) so the cursor sits there with the focus; the click selects it too. From a shell, insert 40 lines
       right after `line 660 changed`: inside the top row's own hunk, so the anchor goes by line number, and the
@@ -3405,6 +3419,10 @@ font or zoom setting), it recomputes them from the measured one and says so.
       Space → 12 425 = 13 068 − 643 (unselecting hid the selection bar, so H became 643), the line on the bottom
       edge, `aria-selected="false"`, focused. Second Space → selected again; the bar came back (H 619) and covers the
       line.)*
+      *(Walked 2026-12-25 on a Linux release build of `a74d120c` over WebDriver under Xvfb: pass. Click → selected,
+      focused. Insert 40 → 12 000 kept, 657/657, 16 px; the cursor line at 13 048–13 068, out of view. Space → 12 425 =
+      13 068 − 643, the line on the bottom edge, `aria-selected="false"`, focused. Second Space → selected again, H 619,
+      and 12 449 = 13 068 − 619: the line sits just above the bar, not under it.)*
 - [x] 5. **Stage the hunk at the top (D3):** at 11 960 (the header of line 660's hunk at the top), hover → Stage hunk
       → the unstaged diff stays at 11 960 with `@@ -667,7 +667,7 @@` at the top. Then
       `git -C <fixture>/bv reset -q a.txt` → the staged hunk comes back above → 12 144, the same `@@ -667,7 +667,7 @@`
@@ -3415,12 +3433,18 @@ font or zoom setting), it recomputes them from the measured one and says so.
       selected first; B, nothing selected. Both: 11 960 kept, `@@ -667,7 +667,7 @@` at 0; `[data-cursor]` and the focus
       on the deleted `line 670`; `line 670 changed` `aria-selected` true in A (its selection outline is the ring the
       first walk saw), false in B. Reset → 12 144, the same header.)*
+      *(Walked 2026-12-25 on a Linux release build of `a74d120c` over WebDriver under Xvfb: pass. Stage hunk →
+      `git diff --cached` `@@ -657,7 +657,7 @@`; the view stays 11 960, `@@ -667,7 +667,7 @@` at 0. Reset → 12 144, the
+      same header.)*
 - [x] 5b. **Enter on selected lines, with the focus held (F1, F2):** at 11 960, click `line 660` (the deleted line)
       and press Enter → it is staged alone. The hunk's text changes, so the anchor goes by line number, to the same
       hunk's header: the view stays at 11 960 with `@@ -657,6 +657,7 @@` at the top, and the recorder sees no scroll
       from the cursor. Then `git -C <fixture>/bv reset -q a.txt` → back to `@@ -657,7 +657,7 @@`.
       *(Walked 2026-10-18 on a Windows release build of `c87ecc2c` over CDP: pass. Enter → `git diff --cached` is
       `-line 660` alone; 11 960 kept, `@@ -657,6 +657,7 @@` at 0, no scrollTop change. Reset → `@@ -657,7 +657,7 @@`.)*
+      *(Walked 2026-12-25 on a Linux release build of `a74d120c` over WebDriver under Xvfb: pass. Enter →
+      `git diff --cached` is `-line 660` alone; 11 960 kept, `@@ -657,6 +657,7 @@` at 0, no scrollTop change. Reset →
+      `@@ -657,7 +657,7 @@`.)*
 - [x] 5c. **Keys on a hunk button (triage T8):** at 11 960, click `line 660` (the deleted line), so it is selected.
       Shift+Tab twice: the header's Discard hunk, then its Stage hunk (the header comes before its lines; plain Tab
       goes on to the next hunk's buttons) → Stage hunk has the focus, the buttons shown. Space → `git diff --cached`
@@ -3450,10 +3474,20 @@ font or zoom setting), it recomputes them from the measured one and says so.
       Pass 7, a: 11 555; after the edit 11 695, focus on `line 660 changed`; Tab → Stage hunk (12 284–12 308); Enter →
       `@@ -667,7 +667,7 @@` staged, one scroll to 11 745, the stage's reload moved nothing. Pass 11: Ctrl+Enter →
       nothing staged, 11 695 kept, the focus on Stage hunk. Pass 7, b: Ctrl+Enter → `-line 660` alone.)*
+      *(Walked 2026-12-25 on a Linux release build of `a74d120c` over WebDriver under Xvfb: not a pass. Shift+Tab from
+      the clicked line moved no focus, so the two Shift+Tab parts did not run as written; with Stage hunk focused by
+      script instead, Space and then Enter staged the whole `@@ -657,7 +657,7 @@` hunk, and Ctrl+Enter with `line 660`
+      selected staged `-line 660` alone. Pass 7, a: pass on the third run, H 643: 11 555; after the edit 11 695, focus
+      on `line 660 changed`; Tab → Stage hunk (12 284–12 308); Enter → `@@ -667,7 +667,7 @@` staged, one scroll to
+      11 745 (in the first two runs the recorder counted no scroll, ruled a measuring fault). Pass 11: Ctrl+Enter →
+      nothing staged, 11 695 kept, the focus on Stage hunk. A probe the same day reads it (reasoned) as stuck only after
+      a mouse press inside the line, until the focus next moves; `docs/plans/open-items.md` §BQ.)*
 - [x] 6. **Context lines:** Settings › Diff & merge › context 10, with `a.txt` at 12 000 → 14 460, top row context line
       657, 16 px off. Back to 3 → 12 000.
       *(Walked 2026-10-18 on a Windows release build of `c87ecc2c` over CDP: pass. 12 000 → 14 460, 657/657, 16 px →
       back to 3 → 12 000, 657/657.)*
+      *(Walked 2026-12-25 on a Linux release build of `a74d120c` over WebDriver under Xvfb: pass. 12 000 → 14 460,
+      657/657, 16 px → back to 3 → 12 000, 657/657.)*
 - [x] 7. **What must not change:** another file → scrollTop 0; `touch a.txt` → nothing moves for 4 s; every recorder
       sample through rows 1–6 (4b, 4c, 5b and 5c included): 0 blank, 0 gap, 0 overlap; the console hook catches nothing;
       the app log shows 0 WARN and 0 ERROR.
@@ -3462,6 +3496,10 @@ font or zoom setting), it recomputes them from the measured one and says so.
       0 overlap. Console hook empty; app log 0 WARN, 0 ERROR.)*
       *(Walked 2026-10-18 on a Windows release build of `38d55fab` over CDP, for rows 5 and 5c: pass. Row 5: 1 120
       samples, 5c: 4 475, 0 blank, 0 gap, 0 overlap. Console hook empty; app log 0 WARN, 0 ERROR.)*
+      *(Walked 2026-12-25 on a Linux release build of `a74d120c` over WebDriver under Xvfb: pass. `base` › `a.txt` at
+      5 000 → `w.txt` → 0. `touch` → 270 frames over 4.4 s, scrollTop unchanged. Rows 1–6 (of 5c, the parts that ran),
+      read with the per-frame recorder `docs/smoke/recorder.js`: 0 blank, 0 gap, 0 overlap in every answer. Console hook
+      empty; app log 0 WARN, 0 ERROR.)*
 - *Observation, no box (D2 (a)):* Unified ↔ Split at 15 000 → scrollTop 0, recorded as it is.
   *(2026-10-18, `c87ecc2c`: Unified → Split at 15 000 → 0; Split → Unified at 15 000 → 0.)*
 
@@ -3556,8 +3594,11 @@ fix changed the path they walk: as written, every dropped tab appearing first at
 
 Plan: `docs/archive/plans/2026-10-18-diff-viewer-deferred-plan.md` (D1, D2, D4). The same `DiffBody` as BV, on a fixture
 of its own. Windows VM over CDP on a local `tauri build --no-bundle` of `diff-viewer-deferred`
-(`docs/smoke/smoke-cdp.md`: `smoke-launch.ps1`, `cdp.mjs --inner 1280x800`, readings through `--eval`). Linux and macOS:
-not walked (D4 (a)).
+(`docs/smoke/smoke-cdp.md`: `smoke-launch.ps1`, `cdp.mjs --inner 1280x800`, readings through `--eval`). Linux: walked on
+2026-12-25 on a release build of `a74d120c`, over WebDriver under Xvfb with openbox (`docs/smoke/smoke-linux.md`): `bx`
+copied from `bv` in a fixtures root of its own, a scratch home in place of the store backup, the per-frame recorder
+`docs/smoke/recorder.js` and a frame sampler (`docs/archive/walks/2026-12-25-bv-bx-linux-walk.md`). macOS: not walked
+(D4 (a)).
 
 Fixture: `docs/smoke/fixtures/bv-fixture.sh` in Git Bash on the VM (`T4_ROOT=/c/tmp/t4`), then
 `rm -rf /c/tmp/t4/bx && cp -r /c/tmp/t4/bv /c/tmp/t4/bx` (both `bv` and `bx` deleted after the walk), so the two
@@ -3579,9 +3620,13 @@ so the default may be on.
       line 820's pair, 12 px off.
       *(Walked 2026-10-19 on a Windows release build of `13d6b50f` over CDP: pass, pane H 238. 15 000 (deleted 820,
       12 px off) → Split → 13 380, the 820 pair, 12 px off.)*
+      *(Walked 2026-12-25 on a Linux release build of `a74d120c` over WebDriver under Xvfb: pass, pane H 238. 15 000
+      (deleted 820, 12 px off) → Split → 13 380, the 820 pair, 12 px off.)*
 - [x] 2. **AO4, Split → Unified:** at 13 380 → Unified → 15 000, the deleted line 820, 12 px off.
       *(Walked 2026-10-19 on a Windows release build of `13d6b50f` over CDP: pass. 13 380 → Unified → 15 000, the
       deleted 820, 12 px off.)*
+      *(Walked 2026-12-25 on a Linux release build of `a74d120c` over WebDriver under Xvfb: pass. 13 380 → Unified →
+      15 000, the deleted 820, 12 px off.)*
 - [x] 3. **AO3, another window:** the default is off (setup). Make `bx` the active tab and tear it off into a window of
       its own (Ctrl+Shift+N). In `bv`'s window (`CDP_TITLE="- bv"`), `ws` › `w.txt` at 15 000, whitespace off. In
       `bx`'s window (`CDP_TITLE="- bx"`), Settings › Diff & merge › "Ignore whitespace by default" on → `bv`'s toggle
@@ -3589,6 +3634,9 @@ so the default may be on.
       hook.
       *(Walked 2026-10-19 on a Windows release build of `13d6b50f` over CDP: pass. Set on in `bx`'s window → `bv`'s
       toggle on, its diff reloaded to 7 456, the same row; off → 15 000, the same row. `bx`'s console hook empty.)*
+      *(Walked 2026-12-25 on a Linux release build of `a74d120c` over WebDriver under Xvfb: pass. `bx` torn off with a
+      real Ctrl+Shift+N. Set on in `bx`'s window → `bv`'s toggle on, its diff reloaded to 7 456, the same row; off →
+      15 000, the same row. `bx`'s console hook empty.)*
 - [x] 4. **AR1, the keyboard:** `bv`, Changes › `a.txt`, nothing selected; H = the region's `clientHeight` with no bar
       (643 in BV). At 12 000, click `line 670 changed` (12 248–12 268), Space to unselect it (as BV 4c); set scrollTop
       (`--eval`) = 12 268 − H (11 625 at H 643), so it sits on the bottom edge; Space → the bar shows, scrollTop =
@@ -3598,6 +3646,9 @@ so the default may be on.
       *(Walked 2026-10-19 on a Windows release build of `13d6b50f` over CDP: pass, H 643. 11 625 → Space → 11 649, the
       line in view and focused. 11 405 (the line about 10 rows below the view) → Space → 11 405 kept, the line
       selected.)*
+      *(Walked 2026-12-25 on a Linux release build of `a74d120c` over WebDriver under Xvfb: pass, H 643. 11 625 → a real
+      Space → 11 649, the line in view and focused. 11 405 (the line 10 rows below the view) → Space → 11 405 kept, the
+      line selected.)*
 - [x] 4b. **AR1, Shift+↓ from the bottom edge (an observation; change review pass 1):** Space to unselect row 4's line
       (the selection's anchor stays on it), so nothing is selected; scrollTop (`--eval`) = 12 248 − H (11 605 at H 643),
       so the deleted `line 670` (12 228–12 248) sits on the bottom edge; ↑ onto it (the cursor moves, nothing scrolls);
@@ -3611,6 +3662,8 @@ so the default may be on.
       the walk.)*
       *(Walked 2026-10-20 on a Windows release build of `eb447e70` over CDP: pass, twice: 11 605 → 11 649 in one frame,
       no frame under the bar.)*
+      *(Walked 2026-12-25 on a Linux release build of `a74d120c` over WebDriver under Xvfb: pass: a real Shift+↓, 11 605
+      → 11 649 in one change, `line 670 changed` alone selected; no frame under the bar in 114 sampled frames.)*
 - [x] 5. **AR1, the mouse (D2 (a)):** Space to unselect row 4's line, so nothing is selected; the cursor line (from row
       4) on the bottom edge (`--eval`, as row 4); click it → selected, the bar shows, scrollTop = its bottom − (H − 24),
       the line in view. Then Space to unselect it, so nothing is selected; another changed line (not the cursor) on the
@@ -3619,6 +3672,9 @@ so the default may be on.
       click → 11 649; the deleted `line 680` on the edge at 11 789 → click → 11 813.)*
       *(Walked 2026-10-20 on a Windows release build of `eb447e70` over CDP: pass, no frame under the bar: 11 625 →
       11 649, 11 789 → 11 813.)*
+      *(Walked 2026-12-25 on a Linux release build of `a74d120c` over WebDriver under Xvfb: pass on the second run, no
+      frame under the bar: 11 625 → click → 11 649; the deleted `line 680` on the edge at 11 789 → click → 11 813. Real
+      clicks at a point; the first run's clicks missed the line and count for nothing.)*
 - [x] 6. **AR2, the Changes view:** select 3 lines by keyboard (click a deleted line, Shift+↓, then plain ↓ into the
       next hunk and Space: every `a.txt` hunk has two changed lines, Shift+↓ stops at the hunk's edge, and `cdp.mjs`
       can't Ctrl+click) → Escape → the bar gone, `aria-selected` false on all, the focus on the cursor line. Escape
@@ -3626,6 +3682,9 @@ so the default may be on.
       *(Walked 2026-10-19 on a Windows release build of `13d6b50f` over CDP: pass. `line 680`, Shift+↓, then ↓ and Space
       on the deleted `line 690`: 3 selected. Escape → none selected, the bar gone, H 643, the focus on the cursor line;
       Escape again → no change.)*
+      *(Walked 2026-12-25 on a Linux release build of `a74d120c` over WebDriver under Xvfb: pass. The deleted
+      `line 680`, Shift+↓, then ↓ and Space on the deleted `line 690`: 3 selected. A real Escape → none selected, the
+      bar gone, H 643, the focus on the cursor line; Escape again → no change.)*
 - [x] 6b. **A tab drag:** close `bx`'s window (Ctrl+W) and reopen `bx` from Repository › recents as a tab in `bv`'s
       window, then make `bv` active. Lines selected in `bv`'s `a.txt`; a one-off script in a single CDP session presses
       on the `bx` tab, moves down off the strip (the drag detaches), sends Escape, and releases there, not over a tab
@@ -3634,15 +3693,25 @@ so the default may be on.
       *(Walked 2026-10-19 on a Windows release build of `13d6b50f` over CDP: pass. The focus on the `bx` tab once
       pressed, then `<body>` off the strip, after Escape and after the release; `bv` still active, the 2 lines still
       selected, no new window.)*
+      *(Walked 2026-12-25 on a Linux release build of `a74d120c` over WebDriver under Xvfb: pass. `bx`'s window closed
+      with a real Ctrl+W, `bx` reopened from the recents as a tab. The focus on the `bx` tab once pressed, then `<body>`
+      off the strip, after Escape and after the release; `bv` still active, the 2 lines still selected, one window.)*
 - [x] 7. **AR2, a dialog:** the commit dialog on `bv` with `a.txt`'s diff; select a line → Escape → selection cleared,
       the dialog still open; Escape → the dialog closes.
       *(Walked 2026-10-19 on a Windows release build of `13d6b50f` over CDP: pass. Escape → the dialog's selected line
       cleared, the dialog open, the focus on the line; Escape → the dialog closed, the main view's selection kept.)*
+      *(Walked 2026-12-25 on a Linux release build of `a74d120c` over WebDriver under Xvfb: pass. Escape → the dialog's
+      selected line cleared, the dialog open, the focus on the line; Escape → the dialog closed, the main view's
+      selection kept.)*
 - [x] 8. **What must not change:** BV rows 1–6 again in short (whitespace, context, an edit, a stage keep the top
       line); recorder 0 blank / gap / overlap through rows 1–7; console hook empty; app log 0 WARN / 0 ERROR.
       *(Walked 2026-10-19 on a Windows release build of `13d6b50f` over CDP: pass. Context 12 000 → 14 460 → 12 000; the
       edit 12 140 → 12 000; the stage keeps 11 960, the reset 12 144. The recorder ran through rows 1–4 and 8 (4b–7 used
       frame samplers instead): 0 blank / gap / overlap; console hook empty; app log 0 WARN / 0 ERROR.)*
+      *(Walked 2026-12-25 on a Linux release build of `a74d120c` over WebDriver under Xvfb: pass, as totals: BV's rows
+      were walked on the same build the same day (group BV above) and not walked again here. The recorder through rows
+      1–7: 0 blank / gap / overlap; the frame samplers of 4b and 5: no frame under the bar; console hooks empty; app log
+      0 WARN / 0 ERROR.)*
 
 ## BY. The new HEAD after a commit, a moved tab's state, a tab's diff and scroll, the line above the scrollbar
 

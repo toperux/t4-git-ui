@@ -3664,3 +3664,16 @@ Mac on 2026-12-22, and merged the same day on the owner's word. Plan:
   CI is green on three systems; #67's is red on Linux at the pin check, as #65's was. The plan covers #63, #66 and #67,
   and its decisions are ruled. Same reopen trigger.
   - **Closed 2026-12-22:** the plan's go came that day, and #63, #66 and #67 merged (above).
+
+## BQ. Added 2026-12-25 — the Linux walk of the diff viewer (BV and BX), closed
+
+- **What the Linux walk of BV and BX left as it is, accepted with no reopen trigger** (the owner, 2026-12-25, triage of
+  the walk's change review; `docs/archive/walks/2026-12-25-bv-bx-linux-walk.md`). The Shift+Tab probe read a pane height
+  of 611 where the walk read 643, not explained. Crash files of other programs on the Linux VM were not opened. The
+  Windows note under BV 1 keeps its sum as written, "24 + 7 × 20", above the Linux note's "24 + 8 × 20". Three wordings
+  a reader weighed and did not count stay: BV 7 passes on the parts of 5c that ran; BX 8 gives the recorder for rows 1–7
+  as a total, with figures per row for six of them; the real click of the Shift+Tab row (`open-items.md` §BQ) was on a
+  line's text only. Seven unclear points in the VM's own report are in the record as written. The observation with no
+  box, Unified ↔ Split at 15 000, was not walked on Linux. The walk's and the probe's files stay on the Linux VM, with
+  the builds kept since 2026-12-22. *From the triage of the Linux walk; what stays open is in `open-items.md` §BQ and
+  §Q.*
