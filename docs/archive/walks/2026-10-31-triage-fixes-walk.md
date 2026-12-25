@@ -37,7 +37,7 @@ unexpectedly; every screenshot was read. CI run 41183797920 on `8d66df27` was gr
    - **Cancelled clone, addendum, same day, same build — pass.**
      - Clone… from the start screen with `file:///C:/tmp/t4bw/perf-big`. Cancel pressed about 1 s in, while git was
        enumerating objects (112 723 and 115 028 counted). Two runs; the first went into the dialog's default parent
-       folder, `C:\Users\tophe`.
+       folder, `C:\Users\me`.
      - Within 150 ms the dialog went back to idle with no toast (by design: the dialog's cancel returns to the form;
        `[role=alert]` and `[role=status]` empty at +0.15, +0.55 and +2.05 s).
      - Log: `cancel requested op_id="op-1" found=true` and `cancelling git command` for both. No git process left;

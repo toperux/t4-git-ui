@@ -9,7 +9,7 @@ builds of `phase-5` the fixes went through. Findings were triaged with the owner
 - **Mac:** the owner's own (`topher-osx.local`, macOS 26.7.1 25G241, Apple silicon), input source U.S. Not a VM: the
   walks ran on the owner's desktop, from its Remote Control session `topher-osx-local-noble-seahorse`. Times are UTC
   (local UTC+8).
-- **Mac builds:** in a separate clone, `$S/wt` (`S=/Users/topher/t4-phase5`), never the owner's checkout;
+- **Mac builds:** in a separate clone, `$S/wt` (`S=/Users/me/t4-phase5`), never the owner's checkout;
   `npm run tauri build -- --debug --no-bundle --config '{"identifier":"dev.topher.t4gitui.smoke"}'`, launched with
   `HOME=$S/home`. M1–M4 on `a6a7a76` (`main`, the v0.10.17 gate record); BN on `ef1855d`, `02c04f6` and `cac41ed` of
   `phase-5`, pushed for the Mac (D4).

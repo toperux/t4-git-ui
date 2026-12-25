@@ -90,7 +90,7 @@ but still keep the tags in the proper commits"; "add the commit rules to claude.
 - Old hashes in tracked files: 572 mentions of a commit in this repo (`docs/archive` 316, `docs/plans` 217,
   `docs/smoke` 38, `.claude` 1).
 - Clones: this PC; the Windows VM (`test-pc`, `C:\src\t4-git-ui`); the Linux VM (`topher-ubuntu-vm`,
-  `/home/toperux/src/t4-git-ui`); the Mac (a local clone, path not yet checked). WSL's clone was removed after use.
+  `/home/me/src/t4-git-ui`); the Mac (a local clone, path not yet checked). WSL's clone was removed after use.
 - `git-filter-repo` 2.47.0 is installed as a Python module (Python 3.14.7). It translates hashes in a message at
   L3950 and calls the commit callback at L4108.
 

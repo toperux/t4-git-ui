@@ -19,9 +19,9 @@ re-walked on `75aecc3` after the N4 and N5 fixes landed.
   desktop with the owner's own `HOME` and session bus. The re-walk on `75aecc3` rebuilt the `.smoke` debug binary
   (49 s) and the AppImage (89.40 MiB).
 - **Mac (`noble-seahorse`, `topher-osx.local`, macOS 26.7.1 25G241, arm64), ~19:42–19:50Z:** a scratch clone
-  `/Users/topher/t4-bo/wt` detached at `102b47e`; tauri-cli 2.12.1; rustc 1.99.0 (Cargo.lock: tauri 2.12.1, tao
+  `/Users/me/t4-bo/wt` detached at `102b47e`; tauri-cli 2.12.1; rustc 1.99.0 (Cargo.lock: tauri 2.12.1, tao
   0.37.1, wry 0.57.0, updater 2.13.1). `npm run tauri build -- --debug --no-bundle --config
-  '{"identifier":"dev.topher.t4gitui.smoke"}'`, exit 0, 57.86 s, `HOME=$S/home` (`S=/Users/topher/t4-bo`), fixtures
+  '{"identifier":"dev.topher.t4gitui.smoke"}'`, exit 0, 57.86 s, `HOME=$S/home` (`S=/Users/me/t4-bo`), fixtures
   `smoke-fixtures.sh $S/t4`. Screen 1512 × 982, visible 0,34–1512,982. BO 1, 2, 6 and 7 only (the plan's D5 (a)). The
   re-walk on `75aecc3` (BO 4's *Save as…*) rebuilt the same `.smoke` debug binary with `HOME=$S/home`.
 
@@ -66,7 +66,7 @@ not walked on the Mac (not in D5 (a)'s subset).
 - *Save as…* (re-walk, `75aecc3`): exists only on a commit's file — the working-tree file menu has none.
   - Windows: History › HEAD "odd files" › Changes › `crlf.txt` › *Save as…* → dialog "Save crlf.txt", address
     "Downloads" (= `%USERPROFILE%\Downloads`, list matched), file name "crlf" (extensions hidden), saved as
-    `crlf.txt`; toast "Saved crlf.txt C:\Users\tophe\Downloads\crlf.txt"; sha256 `6adc129c…` = `git show
+    `crlf.txt`; toast "Saved crlf.txt C:\Users\me\Downloads\crlf.txt"; sha256 `6adc129c…` = `git show
     HEAD:crlf.txt`, CRLFs kept.
   - Linux (Xvfb, isolated `HOME` without `user-dirs.dirs`, XTEST): commit `c6df552` `a.txt` → "Save a.txt", name
     `a.txt`, folder = the isolated home (the fallback, no Downloads entry) → saved, md5 = the blob.
@@ -335,7 +335,7 @@ Kept on the owner's word, for cleanup when said:
 - **Windows:** store backups `-bo`/`-p1`/`-p2`/`-p5`, `C:\tmp\setups`, `C:\tmp\bo8.json`, `C:\tmp\t4`, the clone on
   `deps/tauri-2.12` with `target\release` in place.
 - **Linux:** worktrees `tauri212` and `main-control`, and their scratch dirs; `/tmp/t4`.
-- **Mac:** `/Users/topher/t4-bo` ($S above).
+- **Mac:** `/Users/me/t4-bo` ($S above).
 
 All stores were restored byte-exact (`cmp`/`diff -r`) after every walk and control; no app was left running on any
 machine; `gnome-text-editor` and `nautilus`, opened by BO 4's Linux pass, were closed before cleanup.
