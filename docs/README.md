@@ -19,7 +19,7 @@ smoke/
   HISTORY.md               what the four smoke docs said about past walks
   cdp.mjs                  the CDP driver (Windows), steps in argv order; see smoke-cdp.md
   wd.mjs                   the WebDriver driver (Linux); see smoke-linux.md
-  fixtures/                smoke-fixtures.ps1 (builds C:\tmp\t4), smoke-dialog.ps1, ad7-*.sh, irebase-fixture.sh, linked-fixture.sh, bd-fixture.sh, bd2-fixture.sh, dogfood-fixture.sh, throttle-proxy.mjs, perf-repo.mjs, sandbox/ (Windows Sandbox scripts)
+  fixtures/                smoke-fixtures.ps1 (builds C:\tmp\t4), smoke-fixtures.sh, smoke-launch.ps1, smoke-dialog.ps1, smoke-picker.ps1, smoke-close.ps1, xdialog.sh, xclose.py, direct.sh, ad7-*.sh, ba-fixture.sh, bd-fixture.sh, bd2-fixture.sh, bq-fixture.sh, bv-fixture.sh, irebase-fixture.sh, linked-fixture.sh, dogfood-fixture.sh, throttle-proxy.mjs, perf-repo.mjs, sandbox/ (Windows Sandbox scripts)
 archive/
   plans/     executed plans and their review records (v1 plan, interactive rebase, Files/blame/history,
              CI alignment, the 2026-09-12 consolidated findings, review2-A–D, the 2026-09-20 review

@@ -9,7 +9,8 @@ The checklists are `docs/smoke/smoke-test.md` (v1, sections §0–§7) and `docs
 (groups A–…). Their ticks are the record: a ticked step was walked and passed in its last walk. This skill
 runs a walk; the how-to lives in the docs it names, so read them rather than working from memory.
 
-- Windows: `docs/smoke/smoke-cdp.md` — WebView2 over CDP, `cdp.mjs`, the `.ps1` fixtures and dialog script.
+- Windows: `docs/smoke/smoke-cdp.md` — WebView2 over CDP, `cdp.mjs`, the `.ps1` fixtures and the dialog, picker and
+  closing scripts.
 - Linux: `docs/smoke/smoke-linux.md` — WebKitGTK over WebDriver (`wd.mjs`, tauri-driver, Xvfb), `xdialog.sh`.
   Multi-window, restore and WebDriver rows run under openbox (its section *A window manager: openbox*); bare Xvfb can
   stall them.
@@ -19,8 +20,8 @@ runs a walk; the how-to lives in the docs it names, so read them rather than wor
 The user names a group or section, or asks what is open: list the unticked rows with
 `grep -nE '^\s*([0-9]+[a-z]?\. )?- \[ \]' docs/smoke/smoke-test*.md` (some rows are numbered: `9. - [ ]`). Read the whole group (its setup notes sit in the
 prose above the boxes) and the latest `docs/archive/walks/*` record for it — that is the template for the
-one you write. Say up front which rows this OS cannot reach (the docs' "not reachable" lists: native
-pickers on Windows, DPI, live Wayland, package updates) and leave those for a hand walk.
+one you write. Say up front which rows this OS cannot reach (the docs' "not reachable" lists: a Save
+dialog under another name or folder on Windows, DPI, live Wayland, package updates) and leave those for a hand walk.
 
 ## 2. Fixtures
 
@@ -52,8 +53,9 @@ One row at a time, one driver call at a time (parallel calls race on the same wi
 - Check outcomes in git, not in the UI's word for it: `git -C <fixture> diff --cached`, `status`, the
   file's bytes (`md5sum`, `od -c` for CRLF rows).
 - Read every screenshot you take.
-- Native dialogs: `smoke-dialog.ps1` (Windows) / `xdialog.sh` (Linux). Start it right after the click
-  that opens the box, and check its last line — an unanswered confirm looks like an action that did nothing.
+- Native dialogs: `smoke-dialog.ps1` for message boxes and `smoke-picker.ps1` for file dialogs (Windows) /
+  `xdialog.sh` (Linux). Start it right after the click that opens the box, and check its last line — an
+  unanswered confirm looks like an action that did nothing.
 
 ## 5. Record
 
@@ -66,7 +68,8 @@ One row at a time, one driver call at a time (parallel calls race on the same wi
 
 ## 6. Clean up
 
-- Windows: close the app properly, restore the store folder and `cmp` it; delete `.playwright-mcp/`.
+- Windows: close the app with `smoke-close.ps1` or by its window's ×, restore the store folder and `cmp` it;
+  delete `.playwright-mcp/`.
 - Linux: quit through the app, stop tauri-driver / WebKitWebDriver / Xvfb, and check `pgrep` is empty
   (`smoke-linux.md` §4).
 

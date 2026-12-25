@@ -2730,6 +2730,30 @@ branch: run 41032359500, green on three OS.
   2026-10-21 rule. **Reopen:** the next start-screen layout work, or a report. *From the same record.*
   - **Closed 2026-12-18:** fixed: at 800×600 the Start cards keep 320 px and nothing scrolls sideways (§BM). "The same
     record" is `docs/archive/walks/2026-11-17-v0.10.27-update-walk.md`.
+- **The Windows picker driver lives only in the VM's scratchpad** (`WM_SETTEXT` + `BM_CLICK`; `smoke-cdp.md:5-6`
+  still lists pickers as hand-walked). Deferred 2026-11-11 under the owner's 2026-10-21 rule, and again on 2026-11-13
+  (D3 of `docs/archive/plans/2026-11-12-deps-npm-group-plan.md`), when the frame recorder and the `cdp.mjs` options
+  that were deferred with it came into `docs/smoke/` (`open-items-done.md` §AW). **Reopen:** the next walk that needs
+  a Windows picker: bring it into `docs/smoke/` then.
+  **2026-12-23:** the trigger fired, and had fired once before unnoticed: the Windows VM used the folder picker in the
+  walks of 2026-12-07 (`docs/archive/walks/2026-12-07-tauri-2.13-walk.md`, *The Windows VM*) and of 2026-12-22
+  (`docs/archive/walks/2026-12-22-deps-63-66-67-walk.md`, CD 3, where the first try sent the path to the wrong control).
+  The driver is still not in `docs/smoke/`. **To do** (the owner, 2026-12-23): bring it in, as its own task after this
+  round.
+  - **Closed 2026-12-25:** the driver is in the repository as `docs/smoke/fixtures/smoke-picker.ps1`, with
+    `smoke-close.ps1` beside it for closing the app. It was written anew from a probe of the dialogs, not copied from
+    the VM's scratch scripts (seven, from five walks; there was no one driver), and both scripts passed a trial on the
+    Windows VM on 2026-12-24 (`docs/archive/walks/2026-12-24-windows-picker-driver-walk.md`). The "wrong control" of
+    2026-12-22 named above was no control: that day's script wrote to id 1148, which a folder picker does not have.
+    `docs/smoke/smoke-cdp.md`, *File dialogs*, says what it does and what was not tried; a Save dialog is confirmed
+    under its default name only. Plan: `docs/archive/plans/2026-12-24-windows-picker-driver-plan.md`. *From
+    `open-items.md` §AW.*
+- **Three reasoned limits of the two scripts, accepted with no reopen trigger** (the owner, 2026-12-25, triage of the
+  picker driver's change review). None was seen. `smoke-close.ps1` asks no window to close and exits 1 when the app runs
+  in another Windows session; it prints a count of 0 when dot-sourced inside a function; and `smoke-picker.ps1` checks
+  once, when the dialog is seen gone, whether the app is still there, so it does not see a crash after that, which the
+  walk's next step over CDP would show. *From the reviews of `docs/smoke/fixtures/smoke-close.ps1` and
+  `smoke-picker.ps1`.*
 
 ## AX. Added 2026-11-13 — the output dock's resize bar and the keyboard focus, closed
 

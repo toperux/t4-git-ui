@@ -946,6 +946,32 @@ phases that accepted them; each origin keeps a pointer.
   exit (Tauri 2.13.1)*). Accepted by the owner, 2026-12-22 (D6 (a) of
   `docs/archive/plans/2026-12-18-deps-63-64-65-plan.md`). **Reopen:** an update that leaves the app hung at 100 %, in a
   walk or a report, or an upstream release that bounds the wait.
+- **The Windows picker driver takes two mistyped calls for a path.** A value given without its option name
+  (`-Title "Open repository" Confirm`) binds to `-Path`; and a quoted path that ends in a backslash, called from
+  `cmd.exe`, or from Windows PowerShell 5.1 when the path has a space in it, arrives with the rest of the line inside it
+  and no `-Button`. Either way, on a folder or file picker, `docs/smoke/fixtures/smoke-picker.ps1` writes that text into
+  the dialog's box, presses nothing and exits 0 (read in its code); its output shows it, *path set and read back* with
+  no *posted* line. Both bindings were measured with a script that only prints its arguments, under both PowerShells
+  (2026-12-24 and 2026-12-25); the driver itself was not run on them. `docs/smoke/smoke-cdp.md`, *File dialogs*, warns
+  of the backslash. Accepted by the owner, 2026-12-25 (triage of
+  `docs/archive/plans/2026-12-24-windows-picker-driver-plan.md`). **Reopen:** a walk step that misfires because of
+  either.
+- **What the trial of the Windows picker driver did not try.** The list is in `docs/smoke/smoke-cdp.md`, *File dialogs*,
+  *Not tried*: under PowerShell 7 anything of the driver but one confirm of each kind of dialog; the pickers other than
+  *Open repository*, *Clone into folder* and *Locate the git executable*; `-Path` with no `-Button` on a folder or file
+  picker; several refusals and failures the code has; a missing file in a folder that exists; saving over an existing
+  file; a dialog of an elevated program; any display language but English. Accepted by the owner, 2026-12-25 (triage of
+  `docs/archive/plans/2026-12-24-windows-picker-driver-plan.md`;
+  `docs/archive/walks/2026-12-24-windows-picker-driver-walk.md`, *Not tried*). **Reopen:** the first walk that needs one
+  of them, or a step of the driver that behaves otherwise than the guide says: record what it did and correct the guide.
+- **The Windows picker driver cannot give a Save dialog another name or folder.** `WM_SETTEXT` on the dialog's name box
+  changes what the box reads back, not what is saved (5 of 5 confirms after a write: four writes to the box and one to
+  its combo box; the one path into another folder named a folder that does not exist), so `smoke-picker.ps1` confirms a
+  Save dialog under its default name only, and a row that needs another name or folder is a hand walk. Typing into the
+  box and UI Automation were not tried. Accepted by the owner, 2026-12-24 (the probe's ruling) and 2026-12-25 (triage of
+  `docs/archive/plans/2026-12-24-windows-picker-driver-plan.md`;
+  `docs/archive/walks/2026-12-24-windows-picker-driver-walk.md`, *The Save dialog*). **Reopen:** a walk row that needs a
+  Save under another name or folder: try typed characters or UI Automation then.
 
 ## S. Added 2026-09-29 — v0.10.13's AppImage release walk
 
@@ -1322,16 +1348,6 @@ fixed (`open-items-done.md` §AX).
   **2026-12-22:** the walk's four updates left four more such folders, and the Windows VM removed all nine in its
   cleanup, the five from 2026-12-15 and the four from this day (`docs/archive/walks/2026-12-22-deps-63-66-67-walk.md`,
   *Cleanup*). The trigger did not fire. Same reopen trigger.
-- **The Windows picker driver lives only in the VM's scratchpad** (`WM_SETTEXT` + `BM_CLICK`; `smoke-cdp.md:5-6`
-  still lists pickers as hand-walked). Deferred 2026-11-11 under the owner's 2026-10-21 rule, and again on 2026-11-13
-  (D3 of `docs/archive/plans/2026-11-12-deps-npm-group-plan.md`), when the frame recorder and the `cdp.mjs` options
-  that were deferred with it came into `docs/smoke/` (`open-items-done.md` §AW). **Reopen:** the next walk that needs
-  a Windows picker: bring it into `docs/smoke/` then.
-  **2026-12-23:** the trigger fired, and had fired once before unnoticed: the Windows VM used the folder picker in the
-  walks of 2026-12-07 (`docs/archive/walks/2026-12-07-tauri-2.13-walk.md`, *The Windows VM*) and of 2026-12-22
-  (`docs/archive/walks/2026-12-22-deps-63-66-67-walk.md`, CD 3, where the first try sent the path to the wrong control).
-  The driver is still not in `docs/smoke/`. **To do** (the owner, 2026-12-23): bring it in, as its own task after this
-  round.
 - **A timer left behind under fake timers stops `jsdom`'s focus check and `requestAnimationFrame` for the rest of a test
   file.** Since 31.0.0 both run from one interval that `jsdom` starts with the global `setInterval`. If it is created
   while `vitest`'s fake timers are on and never advanced, `jsdom` still counts it as running after `vi.useRealTimers()`,

@@ -77,7 +77,7 @@ $title = @($A::RootElement.FindAll([System.Windows.Automation.TreeScope]::Childr
   CdpAnswer = if ($version) { 'yes' } else { 'no - give it longer, or check for another instance' }
 } | Format-List
 
-# Close by the window's x, or by WM_CLOSE to the app's "Tauri Window" windows, so recents.json is
-# written. Not with CloseMainWindow(): it can pick one of the process's hidden windows (tao issue
+# Close by the window's x, or with smoke-close.ps1 (WM_CLOSE to the app's "Tauri Window" windows), so
+# recents.json is written. Not with CloseMainWindow(): it can pick one of the process's hidden windows (tao issue
 # 1467, not measured here), and a close to tao's one leaves the app unable to exit
 # (smoke-cdp.md, "Launch").

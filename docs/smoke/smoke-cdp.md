@@ -1,8 +1,10 @@
 # Driving the smoke tests over CDP
 
 How to drive the walks of `smoke-test.md` and `smoke-test-post-v1.md` from a script instead of by hand. WebView2 exposes
-the Chrome DevTools Protocol, so Playwright can click and read the real installed app; the few native pieces (folder
-pickers, `ask()` message boxes, the OS theme, DPI) are the steps this cannot reach — they stay hand-walked.
+the Chrome DevTools Protocol, so Playwright can click and read the real installed app. The native dialogs, which the
+page cannot see, have scripts of their own (*Native dialogs*, below): `ask()` message boxes and the file dialogs. The
+few native pieces left (a Save dialog under another name or folder, the OS theme, DPI) are the steps this cannot
+reach — they stay hand-walked.
 
 This file's history is in `docs/smoke/HISTORY.md`.
 
@@ -24,7 +26,8 @@ and only `Stop-Process` ends it. Two instances with the same arguments — both 
 neither — each open a window; only one of them answers on the port. Connect the
 Playwright MCP server with `--cdp-endpoint http://localhost:9222`; after every relaunch of the app
 call its `browser_close` once to drop the page handle from the previous process. Close the app
-by its window's ×, or by `WM_CLOSE` to its `Tauri Window` windows (*Several windows*, below), so
+by its window's ×, or with `docs/smoke/fixtures/smoke-close.ps1`, which posts `WM_CLOSE` to its
+`Tauri Window` windows (*Several windows*, below) and waits for the process to end, so
 `recents.json` is written; edit that store only while the app is closed. Not with
 `CloseMainWindow()`: the process has hidden windows that count as visible, that call can pick one
 of them instead of the app's (reported in `tao` issue 1467, not measured here), and a close to
@@ -151,7 +154,8 @@ It prints the pid, the profile directory and whether the port answered.
 `.window-state.json` — is one folder for every build on the machine, and a local build rewrites all three: opening a
 fixture pushes it into the installed app's recents, and closing the walk's windows replaces the installed app's saved
 session. Before a walk that opens or closes anything: close the installed app, copy the folder's files aside, and copy
-them back with every build closed — then `cmp` them.
+them back with every build closed — then `cmp` them. Copying back removes nothing: a file the app made since the copy
+(`layout.json`, where the store had none) has to be deleted by hand, or the folder no longer equals the copy.
 
 ### Several windows, and what else group AZ needed
 
@@ -367,15 +371,67 @@ hunk confirm: **Cancel** kept the edit and **Discard** reverted it.
   unanswered confirm looks exactly like an action that silently did nothing, so check that line.
 - **Matching:** only the app's own windows match, so a box with the same title from another program is
   never pressed.
-- **The Save dialog** (*Save as…* on a commit's file): its file-name box and **Save** button aren't in UI
-  Automation, so the script can neither read the name nor press Save. Read the name with `WM_GETTEXT` on the
-  dialog's `Edit` control with id 1001, and press Save by sending the dialog `WM_COMMAND` with `IDOK` (group BO 4,
-  2026-10-05). Setting a name should be `WM_SETTEXT` on the same control; not tried yet.
+- **File dialogs** (a folder picker, a file picker, Save) have a script of their own, `smoke-picker.ps1`
+  (*File dialogs*, below).
 - **Never focus a window with a synthetic lone Alt tap** (`keybd_event VK_MENU`): if an app window already holds
   the foreground, the tap puts it into its system-menu modal loop. A second launch's new window then stays hidden,
-  `WM_CLOSE` is ignored, and CDP dies (diagnosed in BO 12.2, `GetGUIThreadInfo` flags `0xc`). Focus a window with
-  `AttachThreadInput` + `SetForegroundWindow` instead, and check `GetGUIThreadInfo` flags read 0 before a launch
-  (group BO 12, round 2, 2026-10-05).
+  `WM_CLOSE` is ignored, and CDP dies (diagnosed in BO 12.2, `GetGUIThreadInfo` flags `0xc`). Focus one of the
+  app's windows with `AttachThreadInput` + `SetForegroundWindow` instead, and check `GetGUIThreadInfo` flags read 0
+  before a launch (group BO 12, round 2, 2026-10-05). That call did not bring another program's window forward
+  (`SetForegroundWindow` answered False); raising it without activating it, checking that it is the window under the
+  point, then one real click on its title bar, did (2026-12-24).
+
+### File dialogs
+
+The folder picker (*Open repository*, *Clone into folder*), the file picker (*Locate the git executable*) and the Save
+dialog (*Save as…*, titled `Save <name>`) are native too. `docs/smoke/fixtures/smoke-picker.ps1` lists them, sets the
+path, and confirms or cancels:
+
+```powershell
+pwsh -File docs/smoke/fixtures/smoke-picker.ps1                                          # what is open
+pwsh -File docs/smoke/fixtures/smoke-picker.ps1 -Title "Open repository"                 # its kind, folder and box
+pwsh -File docs/smoke/fixtures/smoke-picker.ps1 -Title "Open repository" -Path "C:\some\repo" -Button Confirm
+pwsh -File docs/smoke/fixtures/smoke-picker.ps1 -Title "Save a.txt" -Button Confirm      # under its default name
+pwsh -File docs/smoke/fixtures/smoke-picker.ps1 -Title "Open repository" -Button Cancel
+```
+
+It writes the path into the dialog's box with `WM_SETTEXT`, reads it back, and posts `BM_CLICK` to the dialog's own
+button; it sends no keys and moves no pointer. Tried on 2026-12-24 against the installed v0.10.29 on an English
+Windows, under Windows PowerShell 5.1 (`powershell -NoProfile -ExecutionPolicy Bypass -File`); under PowerShell 7
+only one confirm of each kind of dialog was tried (`docs/archive/walks/2026-12-24-windows-picker-driver-walk.md`).
+
+- **Timing and matching:** start it right after the click that opens the dialog. With `-Title` it waits up to
+  `-WaitSeconds` (default 10) for a file dialog whose title is exactly that (`smoke-dialog.ps1` also takes the start
+  of a title). Only the app's own dialogs match, and after a `-Button` its last line says whether the dialog went
+  away. Exit 1 means a step was refused or failed, and the last line says why.
+- **Give `-Path` in full.** A folder or file picker opens with an empty box, in a folder set by what ran before it,
+  so a confirm with no `-Path` on one is refused.
+- **Do not end a quoted path with a backslash.** Called from `cmd.exe`, or from Windows PowerShell 5.1 when the path has
+  a space in it, a call ending in `-Path "C:\some folder\" -Button Confirm` reaches the script with the path
+  `C:\some folder" -Button Confirm` and no `-Button`; by the script's code that text then goes into a folder or file
+  picker's box, nothing is pressed, and the exit is 0. Called from PowerShell 7.7.1 or Git Bash it arrived whole
+  (measured 2026-12-24 and 2026-12-25 with a script that only prints its arguments; the driver was not run on it).
+- **A Save dialog is confirmed under its default name only.** `WM_SETTEXT` on its name box (the `Edit` with id 1001)
+  changes what the box reads back, but the dialog still saved under its default name, into the folder it opened in,
+  in 5 of 5 confirms after a write (four writes to the box and one to its combo box; four by the button and one by
+  `WM_COMMAND`), so the script refuses `-Path` on it. In the trial its listing showed the name without its extension
+  (`crlf` for `crlf.txt`, as where Explorer hides extensions; the setting was not read) and the folder by name
+  (*Downloads*), not as a path. Check the saved file there and delete it. A row that needs another name or folder
+  stays a hand walk. Setting the name through UI Automation or by typed characters was not tried.
+- **A folder that does not exist,** picked or in a file's path, leaves the dialog open under a box from Windows
+  (*Path does not exist*). The script exits 1 with the box's text, refuses another path while the box is up, and
+  `-Button Cancel` closes the box and then the dialog.
+- **Press the button, not `IDOK`.** `WM_COMMAND` with `IDOK` posted to a folder picker goes into the typed folder and
+  leaves the dialog open (2 of 2).
+- **No foreground window is needed:** the confirm and the cancel of a folder picker worked with another program's
+  window in front, 2 of 2 each.
+- **Not tried:** the other pickers (*Initialize repository in folder*, *Add the worktree in*, the signing program, a
+  tool); under PowerShell 7 a cancel, a refusal and a path that does not exist; a file that does not exist in a folder
+  that does; `-Path` with no `-Button` on a folder or file picker; the refusals for a dialog of unknown kind, for two
+  file dialogs under one title, for a confirm with no `-Path` on a file picker and for a bad or incomplete argument; the
+  exit 1 for a path that does not read back, and for a dialog still there after 3 s with no box from Windows; either
+  script with the app not running; `smoke-close.ps1` with a process left (its exit 1); saving over an existing file; a
+  dialog of an elevated program; any display language but English.
 
 ## Proof outside the page
 

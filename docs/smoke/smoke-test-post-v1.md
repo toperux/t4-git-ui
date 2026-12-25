@@ -1340,6 +1340,12 @@ tab lives on that row is an open decision (plan §1 status)._
 - [x] **Save as…** (§3): the native save dialog titled `Save a.txt` → name a path → the file lands
       there with the blob's bytes. The Win32 helper (`WM_SETTEXT` on the dialog's `Edit`, `BM_CLICK`
       on `&Save`) drives it; `SendKeys` and UI Automation both failed to reach the dialog
+      *(2026-12-24: a probe of this dialog on the installed v0.10.29 found the opposite for the name. After
+      `WM_SETTEXT` on its name box (four tries) or on that box's combo box (one), the dialog still saved under its
+      default name, into the folder it had opened in, in 5 of 5 confirms that followed a write, and no file of the
+      name asked for (`docs/archive/walks/2026-12-24-windows-picker-driver-walk.md`, *The Save dialog*). No record
+      says on which machine or control this row was driven on 2026-09-13, or how its result was checked, so the two
+      are not reconciled; the tick stays. `smoke-picker.ps1` confirms this dialog under its default name only.)*
 - [x] **Diff window** (§2): open it → the same strip, Files list, filter and content view inside the
       dialog; switching tabs and picking `b.txt` there is the same store, so closing the dialog leaves
       the pane on Files with `b.txt` selected
