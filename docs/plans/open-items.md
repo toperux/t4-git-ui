@@ -991,6 +991,20 @@ phases that accepted them; each origin keeps a pointer.
   `docs/archive/plans/2026-12-24-windows-picker-driver-plan.md`;
   `docs/archive/walks/2026-12-24-windows-picker-driver-walk.md`, *The Save dialog*). **Reopen:** a walk row that needs a
   Save under another name or folder: try typed characters or UI Automation then.
+- **macOS: a band of bare background at the pane's edge during very fast trackpad coasts in History.** While a fast
+  coast runs in the middle of the list, the edge the rows move in from shows empty background for a moment, then fills
+  in. Seen by the owner on the Mac on 2026-12-05 and 2026-12-22 as blank or late-drawn rows, their form not recorded,
+  and on 2026-12-30 as this band; on builds with `virtual-core` 3.19.11, 3.19.16, 3.19.17 and 3.21.1; called acceptable
+  each time. The look of 2026-12-30, on a release build of `origin/main` `366bcc86` with 100,000 commits: no row without
+  its data (no faint dash), coasting down into rows not seen or back up, so, by eye, it is not the grid's paging. The
+  band fits the scroll getting ahead of the 20 rows kept ready beyond the view (`RevisionGrid.tsx:26`), through the
+  library's list of rows or through WebKit moving the picture first; the eye does not tell the two apart
+  (`docs/archive/plans/2026-12-25-mac-history-blank-rows-probe-plan.md`, its review record). Not measured: no probe ran,
+  and whether a version of `virtual-core` changes it is not known; a measurement on Linux, by scripted wheel and not a
+  trackpad coast, found no blank frame (`docs/archive/walks/2026-12-22-deps-63-66-67-walk.md`, *After the walks*).
+  Accepted by the owner, 2026-12-30, who dropped the measured probe this row carried as a to-do. **Reopen:** a report
+  that it gets in someone's way, or work on the History grid's virtualizer or its overscan. If it is taken up, the first
+  thing to try is more rows kept ready, by eye. *From §BF.*
 
 ## S. Added 2026-09-29 — v0.10.13's AppImage release walk
 
@@ -1504,29 +1518,6 @@ deferred by the owner: the first on 2026-12-04 (D2 of the plan), the others at t
   quit, on the control build), not during a session; it is recorded on the row *A WebKitGTK web-process abort on quit,
   seen once* (`docs/archive/walks/2026-12-22-deps-63-66-67-walk.md`, *The crash file on Linux*). Not counted as this
   row's trigger, the owner, 2026-12-23. Same reopen trigger.
-- **macOS: History rows are blank for a moment during very fast trackpad coasts.** By the owner's eye on the Mac (an M1
-  Pro, macOS 26.7.1, debug builds, 100,000 commits): "the drawing of the commits were delayed while scrolling really
-  really fast but they appear when slowed down or coming to a stop". The same on a build of `main` at `0be786e6`, before
-  #55. The last row is reached, and no jump was reported. The owner: "the rendering is acceptable though, I didn't even
-  notice something was wrong until I asked what a missing line is". Not measured: no probe and no frame count, so
-  whether `virtual-core` 3.19.16's 150 ms scroll hold in WebKit makes it better or worse than 3.19.11 is not known.
-  Deferred 2026-12-05 by the owner. **To do** (the owner's ruling): a measured probe on the Mac, on both builds, one
-  with each `virtual-core`. How, proposed here and not ruled: count the frames with a blank row during a coast;
-  WKWebView has no CDP, so the probe has to be built into the app. **Reopen** (proposed here; the ruling named none):
-  the next walk on the Mac, the next History grid or virtualizer work, or a report. **2026-12-06:** `virtual-core` is at
-  3.19.17 since #56, which does not touch the scroll hold (read, not run); the probe still compares a build with the
-  hold and one with 3.19.11.
-  **2026-12-22:** #67 moved `virtual-core` to 3.21.1, and the trigger *the next walk on the Mac* fired. The Mac walk
-  coasted History by eye on both builds (the walk tree, and a build of `origin/main` with 3.19.17 as the control). Both
-  showed the blank rows. On the walk tree the owner found them "the same rendering speed behavior as before" and
-  acceptable; of the control the owner said "not sure if placebo but this one seems to render faster". Not measured
-  there: no probe, no frame count, one coast each by eye, the control walked second. A measurement on the Linux VM (the
-  two builds alternating, WebDriver wheel at 600 px every 50 ms and 3000 px every 16 ms, three runs of each on each
-  build) found no blank, gap, overlap or short frame and, in the VM's judgment, no measurable difference. Its limits:
-  Xvfb rendered in software with no vsync and does not reproduce a Mac trackpad coast with momentum or the Mac's
-  compositor, and the faster run was mostly idle (`docs/archive/walks/2026-12-22-deps-63-66-67-walk.md`, *The Mac* and
-  *After the walks: three checks*). The owner ruled to go ahead on what was measured; the probe stays a to-do. Same
-  reopen trigger.
 - **The details pane's side column does not come back to its width after the window was narrow.** In History with a
   commit selected the pane has a layout for each width (`DetailsPane.tsx`): two columns, with a side column of 300 px by
   default, and a narrow one, with a file column of 220 px. Make the window narrow and wide again, and the side column is
@@ -1539,6 +1530,8 @@ deferred by the owner: the first on 2026-12-04 (D2 of the plan), the others at t
   layout and restores from it the panels that hold a pixel size) and from `DetailsPane.tsx:57-58`: the pane's three
   layouts share one root group, which survives the change. The owner ruled on 2026-12-05 to merge with this row.
   **Reopen:** the next details-pane layout work, or a report.
+- **Accepted with a reopen trigger, in §Q:** *macOS: a band of bare background at the pane's edge during very fast
+  trackpad coasts in History*.
 
 ## BG. Added 2026-12-06 — the `notify` hold lifted
 
