@@ -1604,11 +1604,12 @@ From `docs/archive/plans/2026-12-18-deps-63-64-65-plan.md` and its walks
 
 - **Machine and session names in the archived records.** Archived plans and walk records name the machines the walks ran
   on and the sessions that ran them, several with the owner's name in them: by pattern, 72 lines in 36 files under
-  `docs/archive/` (counted 2026-12-25, not all read). Two records also give a Mac's OS build and chip, and one a
-  certificate's city. They are older than the practice of keeping such names out of new records. The home paths that
-  named a user, 17 lines in 10 files, were changed to `me` on 2026-12-25; git history keeps what it has (the owner's
-  ruling of 2026-10-03). Deferred by the owner, 2026-12-25: a scrub of the rest first needs a ruling on which names
-  count, and an agreed list of patterns. **Reopen:** the next close-out pass over the repository's public text.
+  `docs/archive/` (counted 2026-12-25, not all read). Seven records also give a Mac's OS build or chip, ten its OS
+  version, and one a certificate's city. They are older than the practice of keeping such names out of new records. The
+  home paths that named a user, 17 lines in 10 files, were changed to `me` on 2026-12-25; git history keeps what it has
+  (history is not rewritten: R2 of `docs/archive/plans/2026-10-01-phase-3-plan.md`). Deferred by the owner, 2026-12-25:
+  a scrub of the rest first needs a ruling on which names count, and an agreed list of patterns. **Reopen:** the next
+  close-out pass over the repository's public text.
 
 ## BQ. Added 2026-12-25 — the Linux walk of the diff viewer (BV and BX)
 

@@ -262,9 +262,9 @@ Written for D1 (A) answered "blank on the way back too", and D2 to D6 as recomme
   the session's wording: while coasting in the middle of the list, a band of empty background shows at the top or bottom
   edge of the pane, on the side the rows move in from, and then fills in. Nothing else was reported. So, by eye: no
   skeleton rows, which leaves (a) out; what is seen is at the pane's leading edge and fits (b) or (c), which the eye
-  does not tell apart. A screen recording of five minutes ran through it, on the owner's yes, and is kept on the Mac
-  unread, in a folder a restart may clear. The clone, the build, the fixture and the `.smoke` folders were deleted on
-  the owner's word; app log 0 WARN, 0 ERROR.
+  does not tell apart. A screen recording, capped at five minutes from just after the launch, was made on the owner's
+  yes, and was kept on the Mac unread, in a folder a restart may clear, until the ruling below. The clone, the build,
+  the fixture and the `.smoke` folders were deleted on the owner's word; app log 0 WARN, 0 ERROR.
 - **2026-12-30, the owner's ruling:** stop here. What was seen does not bother the owner, as said before; the measured
   probe is dropped and the limit accepted. The row of §BF is replaced by a row among the accepted limits
   (`docs/plans/open-items.md` §Q, *macOS: a band of bare background at the pane's edge during very fast trackpad coasts
@@ -274,3 +274,5 @@ Written for D1 (A) answered "blank on the way back too", and D2 to D6 as recomme
   band seen on three dates, where only the look of 2026-12-30 told its form; §BF kept no pointer to the row that left
   it; "by eye" and the Linux measurement's limit were missing. The reader's four replacements went in word for word, on
   the owner's confirm, which closes the check.
+- **2026-12-31, a last reading before the push** of this plan's status line and its entries of 2026-12-30: one note, on
+  the recording's length, put right above.

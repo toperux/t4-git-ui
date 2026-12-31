@@ -2,7 +2,8 @@
 
 _Drafted 2026-12-24 against `main` `fcdcf7ee`. Status: **executed. The walk ran on 2026-12-25 and its record is
 `docs/archive/walks/2026-12-25-bv-bx-linux-walk.md`; the change review loop is closed and the triage is ruled (the
-review record, below). Step 9, the commit, waits for the owner's word. D1, D2 and D3 were ruled A, A, A.**_
+review record, below). Step 9, the commit, was made on the owner's word on 2026-12-25 (`cb50f82b`). D1, D2 and D3 were
+ruled A, A, A.**_
 
 ## Goal
 
@@ -337,10 +338,10 @@ shows. **Ruled A by the owner, 2026-12-24:** the added reading.
   reasoned). Shift+Tab from a clicked line: a fix only if it is quick, and otherwise a Linux finding with a backlog row.
   The clamp reading settles the clamp question.
 - **2026-12-25, the Shift+Tab probe.** Read-only, on the walk's build and fixture, on the owner's go at the VM; nine
-  probes, in the record. The focus is stuck only after a mouse press inside the line, until it next moves (reasoned from
-  the cases run, under Xvfb only). Judged not quick: the repair that worked by script, blur then focus, would leave the
-  region not holding the focus (`DiffViewer.tsx`, read, not run), and two side effects are unmeasured. Deferred:
-  `docs/plans/open-items.md` §BQ.
+  probes, one of them not reachable, in the record. The focus is stuck only after a mouse press inside the line, until
+  it next moves (reasoned from the cases run, under Xvfb only). Judged not quick: the repair that worked by script, blur
+  then focus, would leave the region not holding the focus (`DiffViewer.tsx`, read, not run), and two side effects are
+  unmeasured. Deferred: `docs/plans/open-items.md` §BQ.
 - **2026-12-25, step 8, the texts,** each set shown to the owner as exact text and confirmed before it was applied: the
   Linux notes and set-up lines of BV and BX and the sum in the checklist; the recorder's `jumps` bullet in
   `smoke-cdp.md`; four bullets in `smoke-linux.md`; in `open-items.md` section BQ and the notes on the two rows of §Q.
@@ -353,15 +354,20 @@ shows. **Ruled A by the owner, 2026-12-24:** the added reading.
   contradiction, a misleading instruction, a broken reference, private data); the record, no must-fix, 2 should-fix, 4
   notes, then a narrow check of the seven corrected sentences, no findings, "Clean pass: yes". The loop is closed.
 - **2026-12-25, taken as obvious and listed for the owner:** the record's corrections from the three passes (5, 9 and 7,
-  the last set in the reader's own words), each checked against the VM's reports first.
-- **2026-12-25, triage,** 13 items, all at the recommendation on the owner's word and confirmed from a summary with the
-  exact texts. The scroll anchor's row of §Q is retitled to what remains (Xvfb only; not macOS). The deferred rows' row
-  has its body and trigger brought up to date. The row on the diff viewer polish gets a pointer to §BQ, its trigger not
-  taken as fired. Two older slips in the guides' cross-references are deferred as §BQ's second row. Accepted with no
-  reopen trigger, one row in `open-items-done.md` §BQ: the probe's pane height of 611 against the walk's 643; the crash
-  files not opened; the Windows note's sum left as written; three wordings a reader weighed and did not count; seven
-  unclear points of the VM's report; the observation with no box not walked; the files left on the VM. No action: a
-  clean-up slip on the VM.
+  the last set in the reader's own words), the first set checked against the VM's report first.
+- **2026-12-25, triage,** 13 items, at the recommendation on the owner's word (one, the files left on the VM, had none
+  and was taken as leave them, flagged in the summary), and confirmed from a summary with the exact texts. The scroll
+  anchor's row of §Q is retitled to what remains (Xvfb only; not macOS). The deferred rows' row has its body and trigger
+  brought up to date. The row on the diff viewer polish gets a pointer to §BQ, its trigger not taken as fired. Two older
+  slips in the guides' cross-references are deferred as §BQ's second row. Accepted with no reopen trigger, one row in
+  `open-items-done.md` §BQ: the probe's pane height of 611 against the walk's 643; the crash files not opened; the
+  Windows note's sum left as written; four wordings a reader weighed and did not count (the closed row names three; the
+  fourth is "the walk read none" in the deferred rows' note of §Q); seven unclear points of the VM's report; the
+  observation with no box not walked; the files left on the VM. No action: a clean-up slip on the VM.
 - **2026-12-25, the triage texts' check,** by a reader who wrote none of them: no must-fix, 1 should-fix, no notes. The
   four texts in `open-items.md` were sound; in the closed row of `open-items-done.md` a bare "§BQ" read as that file's
   own section. The reader's replacement went in word for word, on the owner's confirm, which closes the check.
+- **2026-12-31, a last reading before the push,** by a reader who had written none of it, of this plan's status line and
+  its entries of 2026-12-25: no must-fix, 2 should-fix, 3 notes here. Put right in the reader's words: the commit was
+  made; four wordings were weighed, not three; one triage item had no recommendation; one probe was not reachable; only
+  the first set of record corrections is logged as checked against the VM's report.
